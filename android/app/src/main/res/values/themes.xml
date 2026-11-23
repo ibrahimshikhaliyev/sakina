@@ -1,0 +1,39 @@
+<resources>
+    <!-- DeviceDefault = the phone's own look (One UI on Samsung), light or dark with the system. -->
+    <style name="Theme.Zikr" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/zikr_accent</item>
+        <item name="android:colorControlActivated">@color/zikr_accent</item>
+        <item name="android:windowBackground">@color/page_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Zikr</item>
+    </style>
+
+    <!-- Calm screen changes: the new screen rises and fades in; closing it sinks and fades. -->
+    <style name="Animation.Zikr" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_stay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_return</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_exit</item>
+    </style>
+
+    <!-- The reminder card: see-through, dimmed background, opens like a dialog. -->
+    <style name="Theme.Zikr.Card" parent="Theme.Zikr">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+
+    <!-- Invisible: only its dialog shows (pause choices from a widget). -->
+    <style name="Theme.Zikr.Invisible" parent="Theme.Zikr">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

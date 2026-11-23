@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vertical bar (fills from the bottom) for the 7-day widget. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape><corners android:radius="5dp" /><solid android:color="@color/widget_track" /></shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip android:clipOrientation="vertical" android:gravity="bottom">
+            <shape><corners android:radius="5dp" /><solid android:color="@color/zikr_accent" /></shape>
+        </clip>
+    </item>
+</layer-list>

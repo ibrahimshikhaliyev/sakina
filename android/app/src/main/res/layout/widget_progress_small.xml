@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today's progress (small size): a ring towards the daily goal. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/progress_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+
+    <FrameLayout
+        android:layout_width="80dp"
+        android:layout_height="80dp">
+
+        <ProgressBar
+            android:id="@+id/progress_ring"
+            style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:max="100"
+            android:progress="70"
+            android:progressDrawable="@drawable/widget_ring" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/progress_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="42"
+                android:textColor="@color/widget_text"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/progress_goal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="/ 100"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</LinearLayout>

@@ -1,0 +1,15 @@
+<resources>
+    <!-- Calm palette (see Palette in Ui.kt). Fills with white text on top: -->
+    <color name="zikr_green">#2E7560</color>
+    <!-- Green text, icons, rings and bars (lighter in dark mode): -->
+    <color name="zikr_accent">#2E7560</color>
+    <!-- Completed things (goal reached), used sparingly: -->
+    <color name="zikr_gold">#8F6B25</color>
+    <color name="page_background">#F5F3EE</color>
+    <color name="widget_bg">#FFFDF9</color>
+    <color name="widget_text">#1F2623</color>
+    <color name="widget_secondary">#68716D</color>
+    <!-- Empty part of rings and bars, and the soft highlight behind the next prayer. -->
+    <color name="widget_track">#E3EEE8</color>
+    <color name="shortcut_background">#E3EEE8</color>
+</resources>

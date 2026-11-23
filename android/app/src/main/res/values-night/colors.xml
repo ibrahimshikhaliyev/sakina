@@ -1,0 +1,9 @@
+<resources>
+    <color name="zikr_accent">#86C7AA</color>
+    <color name="zikr_gold">#D2B36E</color>
+    <color name="page_background">#0F1412</color>
+    <color name="widget_bg">#1A211E</color>
+    <color name="widget_text">#E6EBE8</color>
+    <color name="widget_secondary">#98A29D</color>
+    <color name="widget_track">#1D3329</color>
+</resources>

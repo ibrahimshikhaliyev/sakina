@@ -1,0 +1,46 @@
+<resources>
+    <!-- Names in the widget picker and sample text for widget previews. The app's own text is in Strings.kt. -->
+    <string name="app_name">Zikr Reminder</string>
+    <string name="widget_description">Current zikr, today\'s count and a Done button</string>
+    <string name="widget_zikr_label">Current zikr</string>
+    <string name="widget_tasbih_label">Tasbih</string>
+    <string name="widget_tasbih_description">Tap to count 33 · 33 · 34 after namaz</string>
+    <string name="widget_prayer_label">Next prayer</string>
+    <string name="widget_prayer_description">Time left until the next prayer. Make it taller to see all prayer times.</string>
+    <string name="widget_times_label">Prayer times</string>
+    <string name="widget_times_description">All of today\'s prayer times with icons; the next prayer is highlighted</string>
+    <string name="widget_done_label">Done button</string>
+    <string name="widget_done_description">One tap counts one zikr</string>
+    <string name="widget_adhkar_label">Adhkar</string>
+    <string name="widget_adhkar_description">Morning or evening adhkar: how many you\'ve read</string>
+    <string name="widget_progress_label">Today</string>
+    <string name="widget_progress_description">Progress towards your daily goal, and your streak</string>
+    <string name="widget_week_label">Last 7 days</string>
+    <string name="widget_week_description">Your zikr count for each of the last 7 days</string>
+    <string name="widget_status_label">Reminders</string>
+    <string name="widget_status_description">When the next reminder comes, with a Pause button</string>
+    <string name="tile_label">Zikr</string>
+    <string name="preview_done">Done</string>
+    <string name="preview_today">Today</string>
+    <string name="preview_streak">🌿 18 of 20 days</string>
+    <string name="preview_next_prayer">Next prayer</string>
+    <string name="preview_countdown">in 1:12:05</string>
+    <string name="preview_fajr">Fajr</string>
+    <string name="preview_sunrise">Sunrise</string>
+    <string name="preview_dhuhr">Dhuhr</string>
+    <string name="preview_asr">Asr</string>
+    <string name="preview_maghrib">Maghrib</string>
+    <string name="preview_isha">Isha</string>
+    <string name="preview_morning_adhkar">Morning adhkar</string>
+    <string name="preview_adhkar_progress">3 of 12</string>
+    <string name="preview_week_title">History · 7 days</string>
+    <string name="preview_week_average">Average: 52 a day</string>
+    <string name="preview_mon">Mon</string>
+    <string name="preview_tue">Tue</string>
+    <string name="preview_wed">Wed</string>
+    <string name="preview_thu">Thu</string>
+    <string name="preview_fri">Fri</string>
+    <string name="preview_sat">Sat</string>
+    <string name="preview_sun">Sun</string>
+    <string name="preview_next_at">Next at</string>
+</resources>

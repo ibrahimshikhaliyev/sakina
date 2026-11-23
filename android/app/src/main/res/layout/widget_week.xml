@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4×2: a bar for each of the last 7 days (today on the right). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/week_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/week_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:text="@string/preview_week_title"
+            android:textColor="@color/widget_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/week_average"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:text="@string/preview_week_average"
+            android:textColor="@color/widget_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/week_value0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="40"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/week_bar0"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+                android:layout_width="14dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="2dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="40"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/week_day0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:text="@string/preview_mon"
+                android:textColor="@color/widget_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/week_value1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="75"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/week_bar1"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+                android:layout_width="14dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="2dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="75"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/week_day1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:text="@string/preview_tue"
+                android:textColor="@color/widget_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/week_value2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="100"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/week_bar2"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+                android:layout_width="14dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="2dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="100"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/week_day2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:text="@string/preview_wed"
+                android:textColor="@color/widget_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/week_value3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="33"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/week_bar3"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+                android:layout_width="14dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="2dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="33"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/week_day3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:text="@string/preview_thu"
+                android:textColor="@color/widget_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/week_value4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="60"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/week_bar4"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+                android:layout_width="14dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="2dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="60"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/week_day4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:text="@string/preview_fri"
+                android:textColor="@color/widget_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/week_value5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="20"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/week_bar5"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+                android:layout_width="14dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="2dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="20"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/week_day5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:text="@string/preview_sat"
+                android:textColor="@color/widget_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/week_value6"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="42"
+                android:textColor="@color/widget_secondary"
+                android:textSize="10sp" />
+
+            <ProgressBar
+                android:id="@+id/week_bar6"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal" android:indeterminate="false" android:minHeight="0dp" android:maxHeight="1000dp" android:minWidth="0dp" android:maxWidth="1000dp" android:progressTint="@color/zikr_accent" android:progressBackgroundTint="@color/widget_track"
+                android:layout_width="14dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="2dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="42"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/week_day6"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:text="@string/preview_sun"
+                android:textColor="@color/widget_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

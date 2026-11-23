@@ -1,0 +1,428 @@
+package app.zikrreminder
+
+import android.app.AlertDialog
+import android.app.NotificationManager
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import android.text.TextUtils
+import android.text.format.DateFormat
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ScrollView
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/**
+ * Today: the Hijri date, today's zikr in a glowing ring, the next reminder with Remind me now and Pause,
+ * prayer times, today's adhkar as tiles, and the next special day.
+ */
+class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
+    private val store get() = host.store
+    private val content = vertical()
+    private val scroll = ScrollView(host).apply {
+        isVerticalScrollBarEnabled = false
+        clipToPadding = false
+        addView(content)
+    }
+    override val view: View get() = scroll
+
+    /** The count the ring showed last, so a change animates from there. */
+    private var shownCount = -1
+    private var rendering = false
+
+    /** Gold text: a little lighter in the dark so it glows. */
+    private val bright get() = if (Palette.isDark(this)) blend(Palette.accent(this), Color.WHITE, 0.22f) else Palette.accent(this)
+
+    override fun applyInsets(top: Int, bottom: Int) {
+        content.setPadding(dp(20), top + dp(16), dp(20), bottom + dp(4))
+    }
+
+    override fun onShow() = render(animate = true)
+    override fun onStoreChanged() = render(animate = false)
+
+    private fun render(animate: Boolean) {
+        if (rendering) return // saving inside render (the goal's celebration) calls back here
+        rendering = true
+        val y = scroll.scrollY
+        content.removeAllViews()
+        addHeader()
+        addHero(animate)
+        addReminderCard()
+        addNotices()
+        addPrayers()
+        addAdhkarTiles()
+        addComingUp()
+        addQuote()
+        scroll.post { scroll.scrollTo(0, y) }
+        if (animate) for (i in 0 until content.childCount) content.getChildAt(i).enter(delay = 45L * i.coerceAtMost(10))
+        rendering = false
+    }
+
+    private val locale get() = Locale(store.translationLanguage.code)
+
+    // MARK: Header: the special day or weekday, the Hijri date, the moon.
+
+    private fun addHeader() {
+        val s = store.s
+        val language = store.translationLanguage
+        val now = Date()
+        val date = Hijri.today(store)
+        val special = IslamicCalendarDays.on(System.currentTimeMillis(), store.hijriOffset).firstOrNull()
+        val weekday = SimpleDateFormat("EEEE", locale).format(now).replaceFirstChar { it.titlecase(locale) }
+        val dayMonth = SimpleDateFormat("d MMMM", locale).format(now)
+
+        val texts = vertical()
+        texts.addView(caps(special?.name(language) ?: weekday, Palette.accent(this), 11.5f).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        })
+        texts.addView(display("${date.day} ${Hijri.monthName(date.month, language)}", 31f).lp(top = 7))
+        texts.addView(label("${s.hijriYear(date.year)} · ${if (special != null) "$weekday, " else ""}$dayMonth", 13.5f, Palette.secondary(this)).lp(top = 7))
+        if (special != null) texts.setOnClickListener { showDay(special) }
+
+        val row = horizontal().apply { gravity = Gravity.TOP }
+        row.addView(texts.lp(width = 0, weight = 1f, end = 12))
+        row.addView(FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = dpf(28f)
+                colors = intArrayOf(withAlpha(Palette.goldShape(context), if (Palette.isDark(context)) 0.32f else 0.18f), Color.TRANSPARENT)
+            }
+            addView(MoonView(context, date.day).flp(dp(30), dp(30), Gravity.CENTER))
+        }.lp(width = dp(56), height = dp(56)))
+        content.addView(row.lp(top = 4))
+    }
+
+    // MARK: Today's zikr
+
+    private fun addHero(animate: Boolean) {
+        val s = store.s
+        val count = store.todayCount
+        val goal = store.dailyGoal
+        val hero = FrameLayout(this).apply {
+            background = glass(28)
+            clipToOutline = true
+        }
+        hero.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = dpf(150f)
+                colors = intArrayOf(withAlpha(Palette.accent(context), if (Palette.isDark(context)) 0.2f else 0.1f), Color.TRANSPARENT)
+            }
+        }, FrameLayout.LayoutParams(dp(300), dp(300), Gravity.CENTER_HORIZONTAL).apply { topMargin = -dp(80) })
+
+        val column = vertical().apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(14), dp(20), dp(14), dp(14))
+        }
+        val ring = ProgressRing(this).apply {
+            thickness = dpf(9f)
+            capsSub = true
+            progress = count / goal.toFloat()
+            centerText = "$count"
+            subText = s.ofGoalToday(goal)
+        }
+        column.addView(ring.lp(width = dp(196), height = dp(196)))
+        if (animate || shownCount in 0 until count) {
+            val from = if (animate) 0 else shownCount
+            ring.animateTo(count / goal.toFloat(), from / goal.toFloat(), count, from, duration = if (animate) 1000 else 450)
+        }
+        shownCount = count
+        if (count >= goal) {
+            column.addView(horizontal().apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(99).toFloat()
+                    setColor(withAlpha(Palette.accent(context), 0.1f))
+                    setStroke(dp(1), withAlpha(Palette.accent(context), 0.45f))
+                }
+                setPadding(dp(14), dp(7), dp(14), dp(7))
+                addView(icon(R.drawable.ic_ui_check, 15, bright))
+                addView(label(s.goalReached, 13f, bright, bold = true).lp(width = WRAP, start = 6))
+            }.lp(width = WRAP, top = 8))
+            if (store.celebratedDay != Store.dayKey()) {
+                store.celebratedDay = Store.dayKey()
+                ring.postDelayed({ Sparkles.burst(host, ring, gold = true) }, if (animate) 900 else 300)
+            }
+        }
+
+        val (active, days) = store.monthConsistency
+        val goalDays = store.thisMonthCounts().count { it >= goal }
+        val stats = horizontal().lp(top = 16)
+        stats.addView(stat(R.drawable.ic_ui_leaf, "$active/$days", s.statThisMonth).lp(width = 0, weight = 1f, end = 4))
+        stats.addView(stat(R.drawable.ic_ui_target, "$goalDays", s.statGoalDays).lp(width = 0, weight = 1f, start = 4, end = 4))
+        stats.addView(stat(R.drawable.ic_ui_spark, NumberFormat.getIntegerInstance(locale).format(store.totalCount), s.statAllTime).lp(width = 0, weight = 1f, start = 4))
+        column.addView(stats)
+        hero.addView(column, FrameLayout.LayoutParams(MATCH, WRAP))
+        content.addView(hero.lp(top = 18))
+    }
+
+    private fun stat(res: Int, value: String, name: String): View = vertical().apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(4), dp(12), dp(4), dp(12))
+        background = RippleDrawable(
+            ColorStateList.valueOf(Color.argb(40, 255, 255, 255)),
+            GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(if (Palette.isDark(context)) Color.argb(10, 255, 255, 255) else Palette.greenSoft(context))
+                setStroke(dp(1), Palette.hairline(context))
+            }, null,
+        )
+        addView(icon(res, 18, Palette.accent(context)))
+        addView(label(value, 17f, bold = true).apply { maxLines = 1 }.lp(width = WRAP, top = 5))
+        addView(label(name, 11f, Palette.secondary(context)).apply { gravity = Gravity.CENTER; maxLines = 2 }.lp(width = WRAP, top = 1))
+        setOnClickListener { host.show(Tab.PROGRESS) }
+    }
+
+    // MARK: Next reminder, Remind me now, Pause
+
+    private fun addReminderCard() {
+        val s = store.s
+        val card = card().apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
+        val (title, value) = Widgets.statusParts(this, store)
+        if (value.isNotEmpty()) {
+            val row = horizontal()
+            row.addView(iconTile(if (store.isPaused) R.drawable.ic_ui_pause else R.drawable.ic_ui_bell, 42, 20))
+            val texts = vertical()
+            if (title.isNotEmpty()) texts.addView(label(title, 12.5f, Palette.secondary(this)))
+            texts.addView(label(value, 22f, bold = true))
+            row.addView(texts.lp(width = 0, weight = 1f, start = 12))
+            card.addView(row)
+        }
+        if (store.fatigueLevel > 0) {
+            card.addView(label("${s.fatigueNote} · ${s.remindAsUsual} ›", 13.5f, bright).apply {
+                setPadding(0, dp(4), 0, dp(4))
+                setOnClickListener { store.resetFatigue(); Scheduler.reschedule(host, store) }
+            }.lp(top = 10))
+        } else if (store.isReturning) {
+            card.addView(label(s.welcomeBack, 13.5f, bright).lp(top = 10))
+        }
+        val buttons = horizontal().lp(top = if (card.childCount > 0) 14 else 0)
+        buttons.addView(pillButton(s.remindNow, primary = true) { ReminderActions.remindNow(host) }.lp(width = 0, weight = 1f, end = 5))
+        val second = if (store.isPaused) {
+            pillButton(s.resume, primary = false) { ReminderActions.resume(host) }
+        } else {
+            pillButton(s.pause, primary = false) { ReminderActions.pauseDialog(host, store).show() }
+        }
+        buttons.addView(second.lp(width = 0, weight = 1f, start = 5))
+        card.addView(buttons)
+        content.addView(card.lp(top = 12))
+    }
+
+    private fun addNotices() {
+        val s = store.s
+        if (!getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+            content.addView(notice(s.notificationsOffTitle, s.notificationsOffBody, s.turnOn) {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            })
+        }
+        if (store.stayOnScreen && !Notifier.canStayOnScreen(this)) {
+            content.addView(notice(s.fullScreenTitle, s.fullScreenBody, s.allow) {
+                try {
+                    startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
+                } catch (e: Exception) {
+                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+            })
+        }
+        if (!getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) {
+            content.addView(notice(s.batteryTitle, s.batteryBody, s.allow) {
+                try {
+                    startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                } catch (e: Exception) {
+                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                }
+            })
+        }
+    }
+
+    private fun notice(title: String, body: String, button: String, onClick: () -> Unit): View = card().apply {
+        background = glass(24, highlight = true)
+        setPadding(dp(20), dp(16), dp(20), dp(16))
+        addView(label(title, 16f, bold = true))
+        addView(label(body, 13.5f, Palette.secondary(context)).lp(top = 4))
+        addView(pillButton(button, primary = true, onClick = onClick).lp(top = 12, width = WRAP))
+    }
+
+    // MARK: Prayer times
+
+    private fun addPrayers() {
+        val s = store.s
+        val times = PrayerTimes.today(store)
+        if (times == null) {
+            content.addView(card().apply {
+                addView(settingRow(s.setUpPrayer, s.setUpPrayerHint) { host.show(Tab.SETTINGS) })
+            })
+            return
+        }
+        val now = System.currentTimeMillis()
+        val next = PrayerTimes.PRAYERS.firstOrNull { times[it] > now }
+        val header = horizontal().lp(top = 24, start = 4, end = 4)
+        header.addView(caps("${s.prayerTimes} · ${store.placeName}").apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }.lp(width = 0, weight = 1f, end = 8))
+        if (next != null) {
+            val minutes = ((times[next] - now + 59_999) / 60_000).toInt()
+            header.addView(label("${s.prayerNames[next]} ${s.inTime(s.durationShort(minutes))}", 12.5f, bright, bold = true).lp(width = WRAP))
+        }
+        content.addView(header)
+
+        val format = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "H:mm" else "h:mm", Locale.getDefault())
+        val grid = horizontal().apply {
+            background = RippleDrawable(ColorStateList.valueOf(Color.argb(30, 255, 255, 255)), glass(22), null)
+            setPadding(dp(6), dp(8), dp(6), dp(8))
+            setOnClickListener { host.show(Tab.SETTINGS) }
+        }
+        val icons = listOf(R.drawable.ic_prayer_fajr, R.drawable.ic_prayer_sunrise, R.drawable.ic_prayer_dhuhr, R.drawable.ic_prayer_asr, R.drawable.ic_prayer_maghrib, R.drawable.ic_prayer_isha)
+        for (i in listOf(PrayerTimes.FAJR, PrayerTimes.SUNRISE, PrayerTimes.DHUHR, PrayerTimes.ASR, PrayerTimes.MAGHRIB, PrayerTimes.ISHA)) {
+            val highlight = i == next
+            val color = when {
+                highlight -> bright
+                i == PrayerTimes.SUNRISE -> Palette.secondary(this)
+                else -> Palette.text(this)
+            }
+            grid.addView(vertical().apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(0, dp(9), 0, dp(9))
+                if (highlight) background = glass(14, highlight = true)
+                addView(icon(icons[i], 18, if (highlight) bright else Palette.secondary(context)))
+                addView(label(s.prayerNames[i], 10.5f, if (highlight) bright else Palette.secondary(context), bold = true).apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, TypedValue.COMPLEX_UNIT_SP)
+                }.lp(top = 5))
+                addView(label(format.format(Date(times[i])), 13.5f, color, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    setAutoSizeTextTypeUniformWithConfiguration(9, 14, 1, TypedValue.COMPLEX_UNIT_SP)
+                }.lp(top = 2))
+            }.lp(width = 0, weight = 1f, start = 1, end = 1))
+        }
+        content.addView(grid.lp(top = 10))
+
+        // The Qibla: its direction from here, and the compass.
+        val bearing = Qibla.bearing(store.prayerLat, store.prayerLon).roundToInt()
+        val km = Qibla.distanceKm(store.prayerLat, store.prayerLon).roundToInt()
+        content.addView(horizontal().apply {
+            background = RippleDrawable(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), glass(20), null)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            addView(iconTile(R.drawable.ic_ui_compass, 38, 19))
+            addView(vertical().apply {
+                addView(label(s.qibla, 14.5f, bold = true))
+                addView(label(s.qiblaSummary(bearing, km), 12.5f, Palette.secondary(context)).lp(top = 2))
+            }.lp(width = 0, weight = 1f, start = 12, end = 8))
+            addView(icon(R.drawable.ic_ui_right, 16, Palette.secondary(context)).apply { alpha = 0.7f })
+            contentDescription = "${s.qibla}, ${s.qiblaSummary(bearing, km)}"
+            setOnClickListener { startActivity(Intent(this@TodayPage, QiblaActivity::class.java)) }
+        }.lp(top = 10))
+    }
+
+    // MARK: Today's adhkar
+
+    private fun addAdhkarTiles() {
+        content.addView(caps(store.s.todaysAdhkar).lp(top = 24, start = 4))
+        val now = if (Events.isEvening(store)) AdhkarSet.EVENING else AdhkarSet.MORNING
+        listOf(AdhkarSet.MORNING, AdhkarSet.EVENING, AdhkarSet.WIRD, AdhkarSet.SLEEP).chunked(2).forEach { pair ->
+            val row = horizontal().apply { gravity = Gravity.TOP }
+            pair.forEachIndexed { j, set ->
+                row.addView(tile(set, set == now).lp(width = 0, weight = 1f, start = if (j == 1) 5 else 0, end = if (j == 0) 5 else 0))
+            }
+            content.addView(row.lp(top = 10))
+        }
+    }
+
+    private fun doneOf(set: AdhkarSet): Pair<Int, Int> {
+        if (set == AdhkarSet.WIRD) return store.wirdDone to Wird.list.size
+        val list = set.list()
+        val progress = store.progress(set)
+        return list.count { (progress[it.id] ?: 0) >= it.repeat } to list.size
+    }
+
+    private fun tile(set: AdhkarSet, isNowSet: Boolean): View {
+        val s = store.s
+        val (done, total) = doneOf(set)
+        val complete = done == total
+        val now = isNowSet && !complete
+        val (res, title) = when (set) {
+            AdhkarSet.MORNING -> R.drawable.ic_ui_sunrise to s.morningAdhkar
+            AdhkarSet.EVENING -> R.drawable.ic_ui_sunset to s.eveningAdhkar
+            AdhkarSet.WIRD -> R.drawable.ic_ui_spark to s.wird
+            else -> R.drawable.ic_ui_moon to s.sleepAdhkar
+        }
+        return vertical().apply {
+            background = RippleDrawable(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), glass(22, highlight = now), null)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            val top = horizontal()
+            top.addView(iconTile(res, 36, 18))
+            top.addView(View(context).lp(width = 0, weight = 1f))
+            when {
+                complete -> top.addView(badge(s.done, filled = false))
+                now -> top.addView(badge(s.badgeNow, filled = true))
+            }
+            addView(top)
+            addView(label(title, 15f, bold = true).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }.lp(top = 12))
+            addView(label(s.ofGoal(done, total), 12.5f, Palette.secondary(context)).lp(top = 2))
+            addView(thinBar(done / total.toFloat()).lp(top = 12, height = dp(4)))
+            contentDescription = "$title, ${s.ofGoal(done, total)}"
+            setOnClickListener { host.openAdhkar(set) }
+        }
+    }
+
+    // MARK: The next special day, and the verse
+
+    private fun addComingUp() {
+        val s = store.s
+        val language = store.translationLanguage
+        val (day, inDays) = IslamicCalendarDays.upcoming(store, 1).firstOrNull() ?: return
+        val row = horizontal().apply {
+            background = RippleDrawable(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), glass(20), null)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setOnClickListener { showDay(day) }
+        }
+        row.addView(iconTile(R.drawable.ic_ui_cal, 38, 19))
+        val texts = vertical()
+        texts.addView(label(day.name(language), 14.5f, bold = true))
+        if (inDays == 0) texts.addView(label(day.note(language), 12.5f, Palette.secondary(this)).apply {
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }.lp(top = 2))
+        row.addView(texts.lp(width = 0, weight = 1f, start = 12, end = 8))
+        row.addView(label(s.inDays(inDays), 13f, bright, bold = true).lp(width = WRAP))
+        content.addView(row.lp(top = 12))
+    }
+
+    private fun addQuote() {
+        content.addView(label("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", 22f, withAlpha(Palette.accent(this), 0.85f)).apply {
+            gravity = Gravity.CENTER
+        }.lp(top = 26))
+        content.addView(label(store.s.quote, 12f, Palette.secondary(this)).apply {
+            gravity = Gravity.CENTER
+        }.lp(top = 4, start = 12, end = 12))
+    }
+
+    private fun showDay(day: SacredDay) {
+        val language = store.translationLanguage
+        AlertDialog.Builder(host)
+            .setTitle(day.name(language))
+            .setMessage("${day.note(language)}\n\n${day.source.text(language)}")
+            .setPositiveButton("OK", null)
+            .show()
+    }
+}

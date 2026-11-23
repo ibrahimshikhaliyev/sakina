@@ -1,0 +1,45 @@
+<resources>
+    <!-- Русские названия для списка виджетов и их превью. -->
+    <string name="widget_description">Текущий зикр, счёт за сегодня и кнопка «Готово»</string>
+    <string name="widget_zikr_label">Текущий зикр</string>
+    <string name="widget_tasbih_label">Тасбих</string>
+    <string name="widget_tasbih_description">Нажимайте, чтобы считать 33 · 33 · 34 после намаза</string>
+    <string name="widget_prayer_label">Следующий намаз</string>
+    <string name="widget_prayer_description">Сколько осталось до следующего намаза. Если растянуть — все времена.</string>
+    <string name="widget_times_label">Время намаза</string>
+    <string name="widget_times_description">Все времена намаза на сегодня со значками; следующий выделен</string>
+    <string name="widget_done_label">Кнопка «Готово»</string>
+    <string name="widget_done_description">Одно нажатие — один зикр</string>
+    <string name="widget_adhkar_label">Азкары</string>
+    <string name="widget_adhkar_description">Утренние или вечерние азкары: сколько прочитано</string>
+    <string name="widget_progress_label">Сегодня</string>
+    <string name="widget_progress_description">Прогресс к цели на день и сколько дней подряд</string>
+    <string name="widget_week_label">Последние 7 дней</string>
+    <string name="widget_week_description">Сколько зикров в каждый из последних 7 дней</string>
+    <string name="widget_status_label">Напоминания</string>
+    <string name="widget_status_description">Когда следующее напоминание, и кнопка паузы</string>
+    <string name="tile_label">Зикр</string>
+    <string name="preview_done">Готово</string>
+    <string name="preview_today">Сегодня</string>
+    <string name="preview_streak">🌿 18 из 20 дней</string>
+    <string name="preview_next_prayer">Следующий намаз</string>
+    <string name="preview_countdown">через 1:12:05</string>
+    <string name="preview_fajr">Фаджр</string>
+    <string name="preview_sunrise">Восход</string>
+    <string name="preview_dhuhr">Зухр</string>
+    <string name="preview_asr">Аср</string>
+    <string name="preview_maghrib">Магриб</string>
+    <string name="preview_isha">Иша</string>
+    <string name="preview_morning_adhkar">Утренние азкары</string>
+    <string name="preview_adhkar_progress">3 из 12</string>
+    <string name="preview_week_title">История · 7 дней</string>
+    <string name="preview_week_average">В среднем: 52 в день</string>
+    <string name="preview_mon">Пн</string>
+    <string name="preview_tue">Вт</string>
+    <string name="preview_wed">Ср</string>
+    <string name="preview_thu">Чт</string>
+    <string name="preview_fri">Пт</string>
+    <string name="preview_sat">Сб</string>
+    <string name="preview_sun">Вс</string>
+    <string name="preview_next_at">Следующее в</string>
+</resources>
