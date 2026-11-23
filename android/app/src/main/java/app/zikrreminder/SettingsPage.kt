@@ -42,6 +42,11 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
     override val view: View get() = scroll
 
     private val intervalChoices = listOf(1, 2, 5, 10, 15, 30, 60)
+    private val lockedChoices = listOf(15, 20, 30, 45, 60, 90, 120)
+
+    private var padTop = 0
+    private val sections = mutableMapOf<SettingsSection, View>()
+    private var revealing: SettingsSection? = null
 
     private companion object {
         const val REQUEST_HOME_FINE = 10
@@ -52,6 +57,7 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
     }
 
     override fun applyInsets(top: Int, bottom: Int) {
+        padTop = top
         content.setPadding(dp(18), top + dp(12), dp(18), bottom + dp(4))
     }
 
@@ -80,10 +86,19 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         content.removeAllViews()
         content.addView(pageTitle(s.settings).lp(top = 6, start = 2))
 
+        // Zikr list: first, so the zikr in reminders are easy to see and to add to
+        content.addView(sectionTitle(s.zikrList, R.drawable.ic_ui_beads))
+        content.addView(card().apply {
+            addView(settingRow(zikrPreview(), s.zikrInReminders(store.enabledCount, store.allZikrs.size)) { openZikrList(add = false) })
+            addView(pillButton(s.addZikr, primary = true) { openZikrList(add = true) }.lp(start = 16, end = 16, bottom = 16))
+        })
+
         // Reminders
         content.addView(sectionTitle(s.sectionReminders, R.drawable.ic_ui_bell))
         content.addView(card().apply {
             addView(settingRow(s.interval, if (store.randomInterval) s.randomInterval else s.intervalValue(store.intervalMinutes)) { chooseInterval() })
+            addView(divider())
+            addView(settingRow(s.lockedInterval, lockedName(store.lockedIntervalMinutes)) { chooseLockedInterval() })
             addView(divider())
             addView(settingRow(s.alert, alertName(store.alertStyle)) { chooseAlert() })
             addView(divider())
@@ -113,18 +128,14 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             addView(settingRow(s.changeHours, describe(store.quietSleep)) { editPeriod(work = false) })
         })
 
-        // Goal and zikr
+        // Goal
         content.addView(sectionTitle(s.sectionGoal, R.drawable.ic_ui_target))
         content.addView(card().apply {
             addView(settingRow(s.dailyGoal, s.zikrCount(store.dailyGoal)) { chooseGoal() })
-            addView(divider())
-            addView(settingRow(s.zikrList, s.zikrInReminders(store.enabledCount, store.allZikrs.size)) {
-                startActivity(Intent(this@SettingsPage, ZikrListActivity::class.java))
-            })
         })
 
         // Prayer times
-        content.addView(sectionTitle(s.sectionPrayer, R.drawable.ic_ui_sun))
+        content.addView(section(SettingsSection.PRAYER, s.sectionPrayer, R.drawable.ic_ui_sun))
         content.addView(card().apply {
             addView(settingRow(s.location, if (store.hasLocation) store.placeName else s.locationNotSet) { chooseLocation() })
             addView(divider())
@@ -197,7 +208,7 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         })
 
         // Sunnah moments
-        content.addView(sectionTitle(s.sectionMoments, R.drawable.ic_ui_leaf))
+        content.addView(section(SettingsSection.MOMENTS, s.sectionMoments, R.drawable.ic_ui_leaf))
         content.addView(card().apply {
             addView(label(s.momentsHint, 14f, Palette.secondary(context)).apply { setPadding(dp(20), dp(14), dp(20), dp(4)) })
             val homeReady = store.momentHome && store.homeWifi.isNotEmpty() && MomentWatch.hasHomePermission(context)
@@ -218,7 +229,7 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         })
 
         // Islamic calendar
-        content.addView(sectionTitle(s.sectionCalendar, R.drawable.ic_ui_cal))
+        content.addView(section(SettingsSection.CALENDAR, s.sectionCalendar, R.drawable.ic_ui_cal))
         content.addView(card().apply {
             val language = store.translationLanguage
             addView(settingRow(s.hijriAdjust, "${s.daysOffset(store.hijriOffset)} · ${Hijri.format(Hijri.today(store), language)}") { chooseHijriOffset() })
@@ -240,7 +251,7 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         })
 
         // Pause before apps
-        content.addView(sectionTitle(s.sectionAppPause, R.drawable.ic_ui_pause))
+        content.addView(section(SettingsSection.APP_PAUSE, s.sectionAppPause, R.drawable.ic_ui_pause))
         content.addView(card().apply {
             val ready = AppPause.ready(context)
             addView(switchRow(s.appPause, store.appPause && ready && store.pauseApps.isNotEmpty(), s.appPauseHint) { on ->
@@ -261,7 +272,7 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         })
 
         // Widgets and shortcuts
-        content.addView(sectionTitle(s.sectionWidgets, R.drawable.ic_ui_grid))
+        content.addView(section(SettingsSection.WIDGETS, s.sectionWidgets, R.drawable.ic_ui_grid))
         content.addView(card().apply {
             Widgets.Kind.entries.forEachIndexed { i, kind ->
                 if (i > 0) addView(divider())
@@ -296,7 +307,34 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             addView(settingRow(s.language, store.translationLanguage.displayName) { chooseLanguage() })
         })
 
-        content.post { scroll.scrollTo(0, scrollY) }
+        // The feature tour, again whenever wanted
+        content.addView(sectionTitle(s.featuresSection, R.drawable.ic_ui_spark))
+        content.addView(card().apply {
+            val count = Features.welcome.size + Features.tips.size
+            addView(settingRow(s.featuresRow, s.featuresRowHint(count)) {
+                startActivity(TourActivity.intent(this@SettingsPage, all = true))
+            })
+        })
+
+        // Back where it was, or at the section a tip's Try it asked for.
+        val target = revealing?.let { sections[it] }
+        revealing = null
+        if (target == null) content.post { scroll.scrollTo(0, scrollY) }
+        else target.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                v.removeOnLayoutChangeListener(this)
+                scroll.smoothScrollTo(0, (v.top - padTop - dp(8)).coerceAtLeast(0))
+            }
+        })
+    }
+
+    /** A section heading that a tip's Try it can scroll to. */
+    private fun section(key: SettingsSection, title: String, icon: Int): View =
+        sectionTitle(title, icon).also { sections[key] = it }
+
+    /** The next time this page is drawn, it scrolls to [section] (MainActivity shows the page right after). */
+    fun reveal(section: SettingsSection) {
+        revealing = section
     }
 
     // MARK: Helpers
@@ -345,6 +383,28 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             if (which == items.lastIndex) store.randomInterval = true
             else { store.randomInterval = false; store.intervalMinutes = intervalChoices[which] }
             Scheduler.reschedule(this, store)
+        }
+    }
+
+    /** The ticked zikr by name, your own first: "Alhamdulillah · Allahu Akbar · La ilaha illallah …". */
+    private fun zikrPreview(): String {
+        val names = (store.customZikrs + ZikrLibrary.builtIn).filter { store.isEnabled(it) }
+            .map { it.transliteration.ifEmpty { it.arabic } }
+        return names.take(3).joinToString(" · ") + if (names.size > 3) " …" else ""
+    }
+
+    /** The zikr list; with [add], its Add form opens straight away. */
+    private fun openZikrList(add: Boolean) =
+        startActivity(Intent(this, ZikrListActivity::class.java).putExtra(ZikrListActivity.EXTRA_ADD, add))
+
+    private fun lockedName(minutes: Int) = if (minutes == 0) store.s.lockedSame else store.s.intervalValue(minutes)
+
+    /** As usual, or its own interval while the phone is locked (more or less often than usual). */
+    private fun chooseLockedInterval() {
+        val minutes = listOf(0) + lockedChoices
+        choose(store.s.lockedInterval, minutes.map { lockedName(it) }, minutes.indexOf(store.lockedIntervalMinutes).coerceAtLeast(0)) {
+            store.lockedIntervalMinutes = minutes[it]
+            Scheduler.recheck(this, store) // the alarm's next check depends on it
         }
     }
 

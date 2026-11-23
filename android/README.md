@@ -11,7 +11,7 @@ and its meaning. Say it, then **tap the reminder**. While you're using the phone
 you answer**, so you never have to pull down the notification panel.
 
 Beyond reminders, the app has a **tasbih counter**, **morning and evening adhkar** (after Fajr and Asr),
-a **daily wird**, the **adhkar before sleep**, **duas at sunnah moments** (leaving and coming home, the car,
+**100 a day** (four zikr, a hundred times each), the **adhkar before sleep**, **duas at sunnah moments** (leaving and coming home, the car,
 bedtime), an **Islamic calendar** with fasting reminders, a **pause before distracting apps**, **prayer times**
 with a pause during namaz, **home screen widgets**, a **daily goal** with a **month garden** and **history**,
 **quiet hours** for work and sleep, a **Qibla compass** and the **azan**. It **reminds less when
@@ -39,7 +39,7 @@ so someone you trust can check them.
 - [Quiet hours (work and sleep)](#quiet-hours-work-and-sleep)
 - [Tasbih counter](#tasbih-counter)
 - [Morning and evening adhkar](#morning-and-evening-adhkar)
-- [Daily wird](#daily-wird)
+- [100 a day](#100-a-day)
 - [Before sleep](#before-sleep)
 - [Sunnah moments: home, car, bedtime](#sunnah-moments-home-car-bedtime)
 - [Islamic calendar](#islamic-calendar)
@@ -110,16 +110,24 @@ The virtual phone keeps its own counts and settings, separate from your real pho
 
 ## First start
 
-1. **Allow notifications** when asked.
-2. Tap **Allow** on any cards that appear on the main screen:
+1. A short **welcome tour**: three cards on what a reminder is, how the app treats your day and where things
+   are. Swipe or tap through, or **Skip**. It appears only once.
+2. **Allow notifications** when asked (after the tour).
+3. Tap **Allow** on any cards that appear on the main screen:
    - **Keep the reminder on screen**: turn on *Full screen notifications*, so the reminder waits at the top.
    - **Keep reminders on time**: lets the app run in the background, so Samsung doesn't delay reminders.
-3. Open **⚙ Settings** and check:
+4. Open **⚙ Settings** and check:
    - **Quiet hours.** By default the phone is quiet **Mon–Fri 08:00–17:00** (your Mac reminds you at work)
      and **every night 23:00–06:00**. Change them to match your day.
    - **Prayer times → Location.** Tap **Use my location** (or enter coordinates) to turn on prayer times.
    - **Language**: English or Русский.
-4. Optional: add [widgets](#widgets-shortcuts-and-the-pause-button) from **⚙ Settings → Widgets and shortcuts**.
+5. Optional: add [widgets](#widgets-shortcuts-and-the-pause-button) from **⚙ Settings → Widgets and shortcuts**.
+
+**Did you know?** From the next day, Today shows **one tip a day** about a feature you don't use yet (pause
+before apps, sunnah moments, adhkar one by one, prayer times, the Islamic calendar, widgets). **×** hides it
+until tomorrow, **Try it** opens where it's set up, and after six tips there are no more. To see everything
+again at any time: **⚙ Settings → Features → Feature tour**. People who used the app before this tour skip
+it and only get the tips.
 
 ---
 
@@ -147,7 +155,10 @@ The virtual phone keeps its own counts and settings, separate from your real pho
 
 - While you're using the phone, the reminder **stays at the top until you answer**. To get it out of the
   way, **swipe it up**. It moves to the notification panel.
-- When the phone is locked, the reminder waits on the lock screen and never turns the screen on.
+- When the phone is locked, the reminder waits on the lock screen and never turns the screen on. While it's
+  locked, reminders follow their own interval (**When the phone is locked**): by default one every 30 minutes, so
+  homework, work or time with family isn't interrupted every few minutes. It can also be shorter than usual.
+  Once you unlock the phone, your usual interval applies again.
 - If you ignore a reminder, it's replaced by a new zikr at the next interval, so reminders don't pile up.
 - On **Fridays**, salawat comes up in about half of the reminders (you can turn this off). On
   [special days](#islamic-calendar), about half show that day's zikr instead: takbir in the first days of
@@ -182,7 +193,7 @@ From top to bottom:
   you've lost anything.
 - **Status**: when the next reminder comes, or *Paused* / *Quiet hours until 17:00*.
 - **Remind me now** and **Pause** (30 minutes, 1 hour, or until you resume).
-- **Tasbih counter**, **Morning adhkar**, **Evening adhkar**, **Daily wird** (with *2 of 4 done today*) and
+- **Tasbih counter**, **Morning adhkar**, **Evening adhkar**, **100 a day** (with *2 of 4 done today*) and
   **Before sleep**.
 - **Islamic calendar**: the next special days, e.g. *The white days · in 3 days*. Tap one for what the sunnah
   is and its source.
@@ -259,14 +270,15 @@ work), the reminder comes when the quiet hours end, as long as it's still before
 
 ---
 
-## Daily wird
+## 100 a day
 
 <p align="center">
-  <img src="images/wird.png" width="300" alt="The daily wird">
+  <img src="images/wird.png" width="300" alt="100 a day">
 </p>
 
-Four daily sunnah counts, each with a number in an authentic hadith, counted the same calm way as the adhkar
-(tap anywhere or press a volume button):
+Four sunnah zikr, each said a hundred times a day as in an authentic hadith (traditionally called a *wird*).
+In the Adhkar switcher it's **×100**. They're counted the same calm way as the adhkar (tap anywhere or
+press a volume button):
 
 | Zikr | Times | Virtue |
 |---|---|---|
@@ -275,10 +287,10 @@ Four daily sunnah counts, each with a number in an authentic hadith, counted the
 | *La ilaha illallahu wahdahu…* | 100 | Like freeing ten slaves; protection from Shaytan until evening (al-Bukhari 6403, Muslim 2691) |
 | *Astaghfirullaha wa atubu ilayh* | 100 | "I repent to Him a hundred times a day" (Muslim 2702) |
 
-What you already said in the morning or evening adhkar (the same words) **counts towards the wird**, so
+What you already said in the morning or evening adhkar (the same words) **counts towards them**, so
 nothing is said twice by accident. Progress is kept for the day.
 
-**Reminder:** at **21:00** if the wird isn't finished (**⚙ Settings → Adhkar → Wird reminder**).
+**Reminder:** at **21:00** if they aren't finished (**⚙ Settings → Adhkar → “100 a day” reminder**).
 
 ---
 
@@ -584,10 +596,12 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 
 ## Your own zikr, export and import
 
-**⚙ Settings → Zikr list**:
+**⚙ Settings → Zikr list**, the first card in Settings. It shows the ticked zikr by name and has an
+**+ Add zikr** button that opens the list with the form already open.
 
 - **Tick or untick** zikr to choose which ones appear (at least one must stay ticked).
-- **Add zikr**: Arabic and/or transliteration, plus English and/or Russian meanings.
+- **Add zikr** (the button stays at the bottom of the list while you scroll): Arabic and/or transliteration,
+  plus English and/or Russian meanings.
   To enter Arabic without an Arabic keyboard, copy it from a Quran app, then long-press the field → **Paste**.
 - Tap your own zikr to **edit** or **delete** it.
 - **Export** saves your own zikr to a file (`zikr-list.json`). **Import** adds zikr from such a file and
@@ -600,7 +614,9 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 
 | Section | Setting | What it does |
 |---|---|---|
+| Zikr list | **Zikr list**, **+ Add zikr** | Choose, add, export and import zikr ([details](#your-own-zikr-export-and-import)) |
 | Reminders | **How often** | Every 1, 2, 5, 10, 15, 30 or 60 minutes, or **random every 5–15 minutes** |
+| | **When the phone is locked** | Every 15, 20, 30, 45, 60, 90 or 120 minutes, or **same as usual**; longer or shorter than **How often**. Until you choose: 30 minutes if **How often** is shorter, otherwise same as usual |
 | | **Alert** | Sound and vibration / vibration only / silent |
 | | **Stay on screen until answered** | The reminder waits at the top while you use the phone |
 | | **Mindful Готово** | Tapping the reminder opens a card; Готово works after 2 seconds ([details](#the-reminder)) |
@@ -609,13 +625,12 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 | | **Remind less when I'm busy** | After 3 unanswered reminders in a row, ×2 then ×3 the gap for the day |
 | Quiet hours | **Work**, **Sleep** | No reminders during these hours ([details](#quiet-hours-work-and-sleep)) |
 | Daily goal | **Daily goal** | 33 to 1000 a day |
-| | **Zikr list** | Choose, add, export and import zikr |
 | Prayer times | **Location, method, Asr** | For calculating prayer times |
 | | **Pause reminders during namaz** | Off, 10, 15, 20, 30 or 45 minutes |
 | | **Tasbih reminder after namaz** | On / off |
 | | **Azan**, **Azan sound**, **Fajr sound**, **Even on silent** | [Details](#azan) |
 | Adhkar | **Morning and evening reminders** | On / off; **after Fajr and Asr** (0–90 min) or **at set times** |
-| | **Wird reminder** | At 21:00 (or your time) if the daily wird isn't finished |
+| | **“100 a day” reminder** | At 21:00 (or your time) if 100 a day isn't finished |
 | Sunnah moments | **Leaving and coming home**, **Getting into the car**, **Before sleep** | [Details](#sunnah-moments-home-car-bedtime) |
 | Islamic calendar | **Hijri date** | Adjust by −2…+2 days for local moon sighting |
 | | **Fasting reminders**, **Mondays and Thursdays**, time | [Details](#islamic-calendar) |
@@ -625,6 +640,7 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 | | **Pause button in the quick panel** | Adds the **Зикр** button to the quick panel (Android 13+) |
 | Appearance | **Theme** | Шалфей, Море, Песок, Небо, Ночь, Изумруд, Сумерки or Луна ([details](#calm-colours-and-themes)) |
 | Language | **Language** | English or Русский, for the whole app |
+| Features | **Feature tour** | The welcome tour and all six tips again, each with **Try it** |
 
 ---
 
@@ -635,7 +651,7 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 | Reminder | Card in the top-right corner | Pop-up at the top that stays until answered |
 | Done | Button or keyboard shortcut | Tap the reminder, its Готово button, or a widget |
 | When it reminds | Mon–Fri 08:00–17:00 (*active hours*) | Outside quiet hours |
-| Extras | Settings window, history, Hijri date, pause before apps, waits until you stop typing | Tasbih counter, adhkar, wird, before sleep, sunnah moments, fasting reminders, prayer times, 9 widgets, icon shortcuts, quick panel button, month garden, history, pause before apps |
+| Extras | Settings window, history, Hijri date, pause before apps, waits until you stop typing | Tasbih counter, adhkar, 100 a day, before sleep, sunnah moments, fasting reminders, prayer times, 9 widgets, icon shortcuts, quick panel button, month garden, history, pause before apps |
 | Counts and zikr list | Saved on the Mac | Saved on the phone. Lists can be moved with export/import. |
 
 ---
@@ -735,6 +751,7 @@ android/app/src/main/
 │   ├── MainActivity.kt        Main screen
 │   ├── SettingsActivity.kt    Settings
 │   ├── ZikrListActivity.kt    Zikr list, add/edit form, export/import
+│   ├── Tour.kt                Welcome tour (TourActivity), daily tips (Tips), the cards (Features)
 │   ├── TasbihActivity.kt      Tasbih counter
 │   ├── AdhkarActivity.kt      One-by-one counter for adhkar, wird, before sleep and moments
 │   ├── ReminderActivity.kt    Reminder card (full-screen intent, and the "Remind me now" shortcut)
@@ -755,6 +772,11 @@ android/app/src/main/
   sets it to *now (or pause end) + interval*; if that lands in quiet hours it moves to *quiet end + interval*.
   When it fires, `ReminderReceiver` skips if paused or quiet, and otherwise posts the reminder and sets the
   next alarm.
+- **Locked interval.** With one set, each alarm decides by the phone's state (`Notifier.isPhoneInUse`: screen on
+  and unlocked): in use, a reminder is due at `nextDue`; locked, at `Store.lockedDue` (last reminder + locked
+  interval). Not due: nothing is posted, it doesn't count as unanswered, and `Scheduler.recheck` sets the alarm by
+  `nextCheck`: the sooner due time, or the shorter of the two intervals from now, never inside a pause or quiet
+  hours. Checking instead of catching the lock and unlock means no service and no permanent notification.
 - **Quiet periods** are stored as `enabled,daysMask,startMinute,endMinute` (Monday = bit 0). If end < start,
   the period runs overnight and belongs to the day it starts.
 - **Staying on screen.** While the phone is unlocked and interactive, the reminder gets a full-screen intent,

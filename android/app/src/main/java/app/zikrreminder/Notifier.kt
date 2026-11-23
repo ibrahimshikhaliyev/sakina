@@ -64,6 +64,7 @@ object Notifier {
         val virtue = if (store.showVirtues) Virtues.forReminder(zikr, store.lastVirtueKey) else null
         store.lastVirtueKey = virtue?.let { Virtues.key(it) }
         store.reminderPending = true
+        store.lastReminderAt = System.currentTimeMillis()
         return zikr to virtue
     }
 
@@ -256,7 +257,8 @@ object Notifier {
     fun canStayOnScreen(context: Context): Boolean =
         Build.VERSION.SDK_INT < 34 || manager(context).canUseFullScreenIntent()
 
-    private fun isPhoneInUse(context: Context): Boolean =
+    /** The screen is on and unlocked. Off, or on at the lock screen, counts as locked. */
+    fun isPhoneInUse(context: Context): Boolean =
         context.getSystemService(PowerManager::class.java).isInteractive &&
             !context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
 

@@ -72,6 +72,8 @@ abstract class Strings {
     abstract val interval: String
     abstract fun intervalValue(minutes: Int): String
     abstract val randomInterval: String
+    abstract val lockedInterval: String
+    abstract val lockedSame: String
     abstract val alert: String
     abstract val alertSound: String
     abstract val alertVibrate: String
@@ -338,6 +340,36 @@ abstract class Strings {
     abstract val undoOne: String
     abstract fun hijriYear(year: Int): String
     abstract val freeVerseMeaning: String
+
+    // Feature tour and daily tips (Tour.kt)
+    abstract val tourLabel: String
+    abstract val tipLabel: String
+    abstract val tourClose: String
+    abstract val tourNext: String
+    abstract val tourStart: String
+    abstract val tipTry: String
+    abstract fun tipCount(n: Int, total: Int): String
+    abstract val tourReminderTitle: String
+    abstract val tourReminderBody: String
+    abstract val tourDayTitle: String
+    abstract val tourDayBody: String
+    abstract val tourAppTitle: String
+    abstract fun tourAppBody(tabs: List<String>): String
+    abstract val tipAppPauseTitle: String
+    abstract val tipAppPauseBody: String
+    abstract val tipMomentsTitle: String
+    abstract val tipMomentsBody: String
+    abstract val tipAdhkarTitle: String
+    abstract val tipAdhkarBody: String
+    abstract val tipPrayerTitle: String
+    abstract val tipPrayerBody: String
+    abstract val tipCalendarTitle: String
+    abstract val tipCalendarBody: String
+    abstract val tipWidgetsTitle: String
+    abstract val tipWidgetsBody: String
+    abstract val featuresSection: String
+    abstract val featuresRow: String
+    abstract fun featuresRowHint(count: Int): String
 }
 
 /** Russian plural: 1 минута, 2 минуты, 5 минут. */
@@ -417,9 +449,12 @@ object En : Strings() {
     override fun intervalValue(minutes: Int) = when (minutes) {
         1 -> "Every minute"
         60 -> "Every hour"
+        120 -> "Every 2 hours"
         else -> "Every $minutes minutes"
     }
     override val randomInterval = "Random, every 5–15 minutes"
+    override val lockedInterval = "When the phone is locked"
+    override val lockedSame = "Same as usual"
     override val alert = "Alert"
     override val alertSound = "Sound and vibration"
     override val alertVibrate = "Vibration only"
@@ -586,8 +621,8 @@ object En : Strings() {
 
     override val fatigueNote = "Reminding less often — you seem busy"
     override val remindAsUsual = "Remind as usual"
-    override val wird = "Daily wird"
-    override val wirdComplete = "Today's wird is complete"
+    override val wird = "100 a day"
+    override val wirdComplete = "All said 100 times for today"
     override fun wirdProgress(done: Int, total: Int) = "$done of $total done today"
     override val sleepAdhkar = "Before sleep"
     override val sleepAdhkarHint = "Ayat al-Kursi, the end of al-Baqarah, the three Quls and tasbih"
@@ -623,8 +658,8 @@ object En : Strings() {
     override val adhkarNeedsLocation = "Needs your location (Prayer times). Until it's set, the set times are used."
     override fun afterFajr(minutes: Int) = if (minutes == 0) "At Fajr" else "$minutes min after Fajr"
     override fun afterAsr(minutes: Int) = if (minutes == 0) "At Asr" else "$minutes min after Asr"
-    override val wirdReminder = "Wird reminder"
-    override fun wirdReminderHint(time: String) = "At $time, if the daily wird isn't finished"
+    override val wirdReminder = "“100 a day” reminder"
+    override fun wirdReminderHint(time: String) = "At $time, if it isn't finished"
     override val reminderTime = "Reminder time"
     override val sectionMoments = "Sunnah moments"
     override val momentsHint = "A short dua at the moment it's sunnah. These come even in quiet hours, because they follow something you just did."
@@ -691,7 +726,7 @@ object En : Strings() {
         minutes % 60 == 0 -> "${minutes / 60} h"
         else -> "${minutes / 60} h ${minutes % 60} min"
     }
-    override val wirdShort = "Wird"
+    override val wirdShort = "×100"
     override val sleepShort = "Sleep"
     override val swipeHint = "Swipe for the next · tap the card to count"
     override fun round(n: Int) = "Round $n · 33 beads a round"
@@ -705,6 +740,35 @@ object En : Strings() {
     override val undoOne = "Undo one"
     override fun hijriYear(year: Int) = "$year AH"
     override val freeVerseMeaning = "Remember Allah with much remembrance. (Al-Ahzab 33:41)"
+
+    override val tourLabel = "Welcome"
+    override val tipLabel = "Did you know?"
+    override val tourClose = "Close"
+    override val tourNext = "Next"
+    override val tourStart = "Get started"
+    override val tipTry = "Try it"
+    override fun tipCount(n: Int, total: Int) = "$n of $total"
+    override val tourReminderTitle = "A reminder that waits"
+    override val tourReminderBody = "At your interval, a zikr appears at the top of the screen: the Arabic, the transliteration and the meaning. Say it and tap the reminder to count it. While you use the phone, it waits at the top instead of hiding in the panel."
+    override val tourDayTitle = "Gentle with your day"
+    override val tourDayBody = "Quiet hours for work and sleep, and a pause during namaz. Fewer reminders while the phone is locked or you're busy. And no streaks: a missed day takes nothing away."
+    override val tourAppTitle = "Everything at hand"
+    override fun tourAppBody(tabs: List<String>) = "At the bottom: ${tabs.dropLast(1).joinToString(", ")} and ${tabs.last()}. Add your own zikr in Settings, in the first card. And once a day, Today shows one tip about what else the app can do."
+    override val tipAppPauseTitle = "Pause before apps"
+    override val tipAppPauseBody = "Before Instagram, YouTube or any app you choose: one zikr and a calm breath. Then carry on, or go back to the home screen."
+    override val tipMomentsTitle = "Sunnah at the right moment"
+    override val tipMomentsBody = "Duas when leaving and coming home, in the car and before sleep. The phone notices the moment by your home Wi-Fi, the car's Bluetooth and your bedtime."
+    override val tipAdhkarTitle = "Adhkar like stories"
+    override val tipAdhkarBody = "Morning and evening adhkar one card at a time: tap as you say them, or count with the volume buttons. In ×100, what you said in the adhkar already counts."
+    override val tipPrayerTitle = "Prayer times and the azan"
+    override val tipPrayerBody = "Set your location to see prayer times, hear the azan, pause reminders during namaz and get a tasbih reminder after it. Plus a Qibla compass."
+    override val tipCalendarTitle = "Islamic calendar"
+    override val tipCalendarBody = "The white days, Arafah, Tasu'a and Ashura, and Mondays and Thursdays if you like: the evening before, the app reminds you to fast."
+    override val tipWidgetsTitle = "Widgets and a quick button"
+    override val tipWidgetsBody = "Zikr, tasbih and prayer times right on your home screen, and a Pause button in the quick settings panel."
+    override val featuresSection = "Features"
+    override val featuresRow = "Feature tour"
+    override fun featuresRowHint(count: Int) = "$count cards on what the app can do"
 }
 
 object Ru : Strings() {
@@ -774,9 +838,12 @@ object Ru : Strings() {
     override fun intervalValue(minutes: Int) = when (minutes) {
         1 -> "Каждую минуту"
         60 -> "Каждый час"
+        120 -> "Каждые 2 часа"
         else -> "Каждые $minutes ${ruPlural(minutes, "минуту", "минуты", "минут")}"
     }
     override val randomInterval = "Случайно, каждые 5–15 минут"
+    override val lockedInterval = "Когда телефон заблокирован"
+    override val lockedSame = "Как обычно"
     override val alert = "Оповещение"
     override val alertSound = "Звук и вибрация"
     override val alertVibrate = "Только вибрация"
@@ -943,8 +1010,8 @@ object Ru : Strings() {
 
     override val fatigueNote = "Напоминаю реже — похоже, вы заняты"
     override val remindAsUsual = "Напоминать как обычно"
-    override val wird = "Ежедневный вирд"
-    override val wirdComplete = "Вирд на сегодня выполнен"
+    override val wird = "Сто раз в день"
+    override val wirdComplete = "На сегодня всё сказано по 100 раз"
     override fun wirdProgress(done: Int, total: Int) = "Сегодня выполнено $done из $total"
     override val sleepAdhkar = "Перед сном"
     override val sleepAdhkarHint = "Аят аль-Курси, конец «аль-Бакары», три суры «Куль» и тасбих"
@@ -980,8 +1047,8 @@ object Ru : Strings() {
     override val adhkarNeedsLocation = "Нужно указать место (раздел «Время намаза»). Пока его нет — в выбранное время."
     override fun afterFajr(minutes: Int) = if (minutes == 0) "Во время Фаджра" else "Через $minutes мин после Фаджра"
     override fun afterAsr(minutes: Int) = if (minutes == 0) "Во время Асра" else "Через $minutes мин после Асра"
-    override val wirdReminder = "Напоминание о вирде"
-    override fun wirdReminderHint(time: String) = "В $time, если вирд не закончен"
+    override val wirdReminder = "Напоминание «Сто раз в день»"
+    override fun wirdReminderHint(time: String) = "В $time, если не закончено"
     override val reminderTime = "Время напоминания"
     override val sectionMoments = "Сунна в течение дня"
     override val momentsHint = "Короткая мольба в тот момент, когда это сунна. Приходит и в тихие часы — ведь вы только что это сделали."
@@ -1048,7 +1115,7 @@ object Ru : Strings() {
         minutes % 60 == 0 -> "${minutes / 60} ч"
         else -> "${minutes / 60} ч ${minutes % 60} мин"
     }
-    override val wirdShort = "Вирд"
+    override val wirdShort = "×100"
     override val sleepShort = "Сон"
     override val swipeHint = "Листайте к следующему · нажмите на карточку, чтобы считать"
     override fun round(n: Int) = "Круг $n · 33 бусины в круге"
@@ -1062,4 +1129,33 @@ object Ru : Strings() {
     override val undoOne = "Отменить один"
     override fun hijriYear(year: Int) = "$year г. х."
     override val freeVerseMeaning = "Поминайте Аллаха многократно. (Аль-Ахзаб 33:41)"
+
+    override val tourLabel = "Добро пожаловать"
+    override val tipLabel = "Знаете ли?"
+    override val tourClose = "Закрыть"
+    override val tourNext = "Далее"
+    override val tourStart = "Начать"
+    override val tipTry = "Попробовать"
+    override fun tipCount(n: Int, total: Int) = "$n из $total"
+    override val tourReminderTitle = "Напоминание, которое ждёт"
+    override val tourReminderBody = "В выбранный интервал вверху экрана появляется зикр: арабский текст, транслитерация и перевод. Скажите его и нажмите на напоминание — он засчитается. Пока вы пользуетесь телефоном, оно ждёт вверху, а не прячется в панели."
+    override val tourDayTitle = "Бережёт ваш день"
+    override val tourDayBody = "Тихие часы для работы и сна, пауза на время намаза. Когда телефон заблокирован или вы заняты, напоминаний меньше. И никаких серий: пропущенный день ничего не отнимает."
+    override val tourAppTitle = "Всё под рукой"
+    override fun tourAppBody(tabs: List<String>) = "Внизу: ${tabs.dropLast(1).joinToString(", ")} и ${tabs.last()}. Свои зикры добавляются в Настройках, в первой карточке. А на главном экране раз в день будет одна подсказка о том, что ещё умеет приложение."
+    override val tipAppPauseTitle = "Пауза перед приложениями"
+    override val tipAppPauseBody = "Перед Instagram, YouTube или другим приложением, которое вы выберете, — один зикр и спокойный вдох. Потом можно продолжить или вернуться на главный экран."
+    override val tipMomentsTitle = "Сунна в нужный момент"
+    override val tipMomentsBody = "Дуа при выходе из дома и возвращении, в машине и перед сном. Телефон сам замечает момент: по домашнему Wi-Fi, Bluetooth машины и времени сна."
+    override val tipAdhkarTitle = "Азкары как истории"
+    override val tipAdhkarBody = "Утренние и вечерние азкары по одной карточке: нажимайте, пока произносите, или считайте кнопками громкости. В «×100» сказанное в азкарах уже засчитано."
+    override val tipPrayerTitle = "Время намаза и азан"
+    override val tipPrayerBody = "Укажите место — и приложение покажет время намаза, позовёт азаном, приостановит напоминания на время намаза и напомнит о тасбихе после него. А ещё компас киблы."
+    override val tipCalendarTitle = "Исламский календарь"
+    override val tipCalendarBody = "Белые дни, Арафа, Тасуа и Ашура, а по желанию — понедельники и четверги: вечером накануне приложение напомнит о посте."
+    override val tipWidgetsTitle = "Виджеты и кнопка паузы"
+    override val tipWidgetsBody = "Зикр, тасбих и время намаза прямо на главном экране телефона, а кнопка «Пауза» — в панели быстрых настроек."
+    override val featuresSection = "Возможности"
+    override val featuresRow = "Обзор возможностей"
+    override fun featuresRowHint(count: Int) = "$count ${ruPlural(count, "карточка", "карточки", "карточек")} о том, что умеет приложение"
 }

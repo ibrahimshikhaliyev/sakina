@@ -26,10 +26,16 @@ import android.window.OnBackInvokedDispatcher
 class MainActivity : Activity() {
     companion object {
         const val EXTRA_TAB = "tab"
+        private const val EXTRA_SECTION = "section"
         private const val REQUEST_NOTIFICATIONS = 1
+        private const val REQUEST_TOUR = 2
 
         fun intent(context: Context, tab: Tab): Intent =
             Intent(context, MainActivity::class.java).putExtra(EXTRA_TAB, tab.name)
+
+        /** Opens Settings scrolled to [section] (a tip's Try it). */
+        fun settings(context: Context, section: SettingsSection): Intent =
+            intent(context, Tab.SETTINGS).putExtra(EXTRA_SECTION, section.name)
 
         /** Opens the Adhkar tab on a list ([set]), on morning or evening, or on one sunnah moment's [dhikr]. */
         fun adhkar(context: Context, set: AdhkarSet? = null, evening: Boolean? = null, dhikr: String? = null): Intent =
@@ -59,6 +65,7 @@ class MainActivity : Activity() {
         store = Store(this)
         store.forgetMacLink()
         if (store.adoptNightGoldOnce()) Themes.applyNightMode(this, store.appTheme)
+        val tour = store.wantsTour() // before scheduling: a scheduled reminder means the app was used before
         Notifier.createChannels(this)
         Scheduler.ensureScheduled(this, store)
         Shortcuts.update(this)
@@ -103,11 +110,23 @@ class MainActivity : Activity() {
         val restored = savedInstanceState?.getString("tab")?.let { runCatching { Tab.valueOf(it) }.getOrNull() }
         if (restored != null) show(restored, animate = false) else handle(intent, animate = false)
 
+        // The very first start: the welcome tour, and Android's notification question only after it.
+        if (tour && savedInstanceState == null) startActivityForResult(TourActivity.intent(this, all = false), REQUEST_TOUR)
+        else askForNotifications()
+    }
+
+    private fun askForNotifications() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
         }
+    }
+
+    /** Settings, scrolled to [section] (a tip's Try it). */
+    fun openSettings(section: SettingsSection) {
+        (page(Tab.SETTINGS) as SettingsPage).reveal(section)
+        show(Tab.SETTINGS)
     }
 
     /** What pages keep free at the bottom: the floating bar above the navigation bar. */
@@ -126,6 +145,11 @@ class MainActivity : Activity() {
             val set = intent.getStringExtra(AdhkarActivity.EXTRA_SET)?.let { runCatching { AdhkarSet.valueOf(it) }.getOrNull() }
             val evening = if (intent.hasExtra(AdhkarActivity.EXTRA_EVENING)) intent.getBooleanExtra(AdhkarActivity.EXTRA_EVENING, false) else null
             if (set != null || evening != null) (page(Tab.ADHKAR) as AdhkarPage).open(set, evening, intent.getStringExtra(AdhkarActivity.EXTRA_DHIKR))
+        }
+        val section = intent?.getStringExtra(EXTRA_SECTION)?.let { runCatching { SettingsSection.valueOf(it) }.getOrNull() }
+        if (wanted == Tab.SETTINGS && section != null) {
+            intent?.removeExtra(EXTRA_SECTION) // only once, not again after a rotation
+            (page(Tab.SETTINGS) as SettingsPage).reveal(section)
         }
         show(wanted ?: if (current == null) Tab.TODAY else tab, animate)
     }
@@ -230,6 +254,7 @@ class MainActivity : Activity() {
     /** The phone's sound picker (Settings → Azan sound) answered. */
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_TOUR) askForNotifications()
         (pages[Tab.SETTINGS] as? SettingsPage)?.onActivityResult(requestCode, resultCode, data)
     }
 
