@@ -1,18 +1,43 @@
 package app.zikrreminder
 
 import org.json.JSONObject
+import java.util.Locale
 import java.util.UUID
 
 /** The app's language: the whole interface plus each zikr's meaning. */
 enum class TranslationLanguage(val code: String, val displayName: String) {
     ENGLISH("en", "English"),
-    RUSSIAN("ru", "Русский");
+    RUSSIAN("ru", "Русский"),
+    AZERBAIJANI("az", "Azərbaycanca"),
+    TURKISH("tr", "Türkçe");
 
     /** All interface text in this language. */
     val s: Strings
         get() = when (this) {
             ENGLISH -> En
             RUSSIAN -> Ru
+            AZERBAIJANI -> Az
+            TURKISH -> Tr
+        }
+
+    /** For dates, numbers and upper case (Turkish and Azerbaijani i → İ). */
+    val locale: Locale get() = Locale.forLanguageTag(code)
+
+    /** The text in this language, from one given per language. */
+    fun <T> pick(english: T, russian: T, azerbaijani: T, turkish: T): T = when (this) {
+        ENGLISH -> english
+        RUSSIAN -> russian
+        AZERBAIJANI -> azerbaijani
+        TURKISH -> turkish
+    }
+
+    /** Where to look when a text you typed has no version in this language: the closest language first. */
+    val fallbacks: List<TranslationLanguage>
+        get() = when (this) {
+            ENGLISH -> listOf(ENGLISH, RUSSIAN, TURKISH, AZERBAIJANI)
+            RUSSIAN -> listOf(RUSSIAN, ENGLISH, AZERBAIJANI, TURKISH)
+            AZERBAIJANI -> listOf(AZERBAIJANI, TURKISH, ENGLISH, RUSSIAN)
+            TURKISH -> listOf(TURKISH, AZERBAIJANI, ENGLISH, RUSSIAN)
         }
 
     companion object {
@@ -22,7 +47,8 @@ enum class TranslationLanguage(val code: String, val displayName: String) {
 
 /**
  * One zikr. Built-in zikr have fixed ids starting with "builtin."; zikr you add get a random UUID.
- * Saved as the same JSON as the Mac app (id, arabic, transliteration, english, russian).
+ * Saved as the same JSON as the Mac app (id, arabic, transliteration, english, russian), plus azerbaijani and
+ * turkish, which the Mac app ignores.
  */
 data class Zikr(
     val id: String = UUID.randomUUID().toString(),
@@ -30,17 +56,17 @@ data class Zikr(
     val transliteration: String,
     val english: String,
     val russian: String,
+    val azerbaijani: String,
+    val turkish: String,
 ) {
     val isBuiltIn: Boolean get() = id.startsWith("builtin.")
 
-    /** The meaning in the chosen language, or in the other language if that one is empty. */
-    fun meaning(language: TranslationLanguage): String {
-        val (preferred, fallback) = when (language) {
-            TranslationLanguage.ENGLISH -> english to russian
-            TranslationLanguage.RUSSIAN -> russian to english
-        }
-        return preferred.ifEmpty { fallback }
-    }
+    /** The meaning typed for [language] (may be empty). */
+    fun meaningOnly(language: TranslationLanguage): String = language.pick(english, russian, azerbaijani, turkish)
+
+    /** The meaning in the chosen language, or in the closest language that has one. */
+    fun meaning(language: TranslationLanguage): String =
+        language.fallbacks.firstNotNullOfOrNull { meaningOnly(it).ifEmpty { null } } ?: ""
 
     fun toJson(): JSONObject = JSONObject()
         .put("id", id)
@@ -48,6 +74,8 @@ data class Zikr(
         .put("transliteration", transliteration)
         .put("english", english)
         .put("russian", russian)
+        .put("azerbaijani", azerbaijani)
+        .put("turkish", turkish)
 
     companion object {
         fun fromJson(json: JSONObject) = Zikr(
@@ -56,34 +84,46 @@ data class Zikr(
             transliteration = json.optString("transliteration"),
             english = json.optString("english"),
             russian = json.optString("russian"),
+            azerbaijani = json.optString("azerbaijani"),
+            turkish = json.optString("turkish"),
         )
     }
 }
 
 object ZikrLibrary {
-    /** The zikr that come with the app (same ids and text as the Mac app). */
+    /** The zikr that come with the app (same ids and text as the Mac app; the Mac app has no Azerbaijani or Turkish). */
     val builtIn: List<Zikr> = listOf(
         Zikr("builtin.subhanallah", "سُبْحَانَ اللَّهِ", "SubhanAllah",
-            "Glory be to Allah", "Пречист Аллах"),
+            "Glory be to Allah", "Пречист Аллах",
+            "Allah hər cür nöqsandan pakdır", "Allah her türlü eksiklikten münezzehtir"),
         Zikr("builtin.alhamdulillah", "الْحَمْدُ لِلَّهِ", "Alhamdulillah",
-            "All praise is due to Allah", "Хвала Аллаху"),
+            "All praise is due to Allah", "Хвала Аллаху",
+            "Həmd Allaha məxsusdur", "Hamd Allah'a mahsustur"),
         Zikr("builtin.allahu-akbar", "اللَّهُ أَكْبَرُ", "Allahu Akbar",
-            "Allah is the Greatest", "Аллах Велик"),
+            "Allah is the Greatest", "Аллах Велик",
+            "Allah ən böyükdür", "Allah en büyüktür"),
         Zikr("builtin.la-ilaha-illallah", "لَا إِلَٰهَ إِلَّا اللَّهُ", "La ilaha illallah",
-            "There is no god but Allah", "Нет божества, кроме Аллаха"),
+            "There is no god but Allah", "Нет божества, кроме Аллаха",
+            "Allahdan başqa ilah yoxdur", "Allah'tan başka ilah yoktur"),
         Zikr("builtin.astaghfirullah", "أَسْتَغْفِرُ اللَّهَ", "Astaghfirullah",
-            "I seek forgiveness from Allah", "Прошу прощения у Аллаха"),
+            "I seek forgiveness from Allah", "Прошу прощения у Аллаха",
+            "Allahdan bağışlanma diləyirəm", "Allah'tan bağışlanma dilerim"),
         Zikr("builtin.subhanallahi-wa-bihamdihi", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", "SubhanAllahi wa bihamdihi",
-            "Glory be to Allah and praise be to Him", "Пречист Аллах и хвала Ему"),
+            "Glory be to Allah and praise be to Him", "Пречист Аллах и хвала Ему",
+            "Allah hər cür nöqsandan pakdır, həmd Ona məxsusdur", "Allah her türlü eksiklikten münezzehtir, hamd O'na mahsustur"),
         Zikr("builtin.subhanallahil-azim", "سُبْحَانَ اللَّهِ الْعَظِيمِ", "SubhanAllahil-Azim",
-            "Glory be to Allah, the Magnificent", "Пречист Аллах Великий"),
+            "Glory be to Allah, the Magnificent", "Пречист Аллах Великий",
+            "Əzəmətli Allah hər cür nöqsandan pakdır", "Yüce Allah her türlü eksiklikten münezzehtir"),
         Zikr("builtin.la-hawla", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "La hawla wa la quwwata illa billah",
-            "There is no power nor strength except with Allah", "Нет силы и мощи ни у кого, кроме Аллаха"),
+            "There is no power nor strength except with Allah", "Нет силы и мощи ни у кого, кроме Аллаха",
+            "Güc və qüvvət yalnız Allahın köməyi ilədir", "Güç ve kuvvet ancak Allah'ın yardımıyladır"),
         Zikr("builtin.salawat", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", "Allahumma salli 'ala Muhammad",
-            "O Allah, send blessings upon Muhammad", "О Аллах, благослови Мухаммада"),
+            "O Allah, send blessings upon Muhammad", "О Аллах, благослови Мухаммада",
+            "Allahım, Məhəmmədə salavat göndər", "Allah'ım, Muhammed'e salât eyle"),
         Zikr("builtin.hasbunallah", "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", "Hasbunallahu wa ni'mal wakil",
             "Allah is sufficient for us, and He is the best Disposer of affairs",
-            "Нам достаточно Аллаха, и как прекрасен Он как Попечитель"),
+            "Нам достаточно Аллаха, и как прекрасен Он как Попечитель",
+            "Allah bizə bəsdir, O nə gözəl vəkildir", "Allah bize yeter, O ne güzel vekildir"),
     )
 
     const val SALAWAT_ID = "builtin.salawat"

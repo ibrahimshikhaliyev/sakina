@@ -75,10 +75,10 @@ class Store(context: Context) {
 
     // MARK: Language
 
-    /** Defaults to Russian when the phone's language is Russian, otherwise English. */
+    /** Defaults to the phone's language when the app has it (Russian, Azerbaijani, Turkish), otherwise English. */
     var translationLanguage: TranslationLanguage
         get() = TranslationLanguage.fromCode(prefs.getString(KEY_LANGUAGE, null))
-            ?: if (Locale.getDefault().language == "ru") TranslationLanguage.RUSSIAN else TranslationLanguage.ENGLISH
+            ?: TranslationLanguage.fromCode(Locale.getDefault().language) ?: TranslationLanguage.ENGLISH
         set(value) = putString(KEY_LANGUAGE, value.code)
 
     /** Interface text in the chosen language. */
@@ -497,6 +497,11 @@ class Store(context: Context) {
         get() = prefs.getStringSet(KEY_PAUSE_APPS, emptySet())!!.toSet()
         set(value) = prefs.edit().putStringSet(KEY_PAUSE_APPS, HashSet(value)).apply()
 
+    /** How many times the zikr is said (tapped) on the pause screen before its choices appear. */
+    var pauseZikrTimes: Int
+        get() = prefs.getInt(KEY_PAUSE_TIMES, 5)
+        set(value) = putInt(KEY_PAUSE_TIMES, value)
+
     /** How many times today "Not now" was chosen on the pause screen. */
     val pauseClosedToday: Int
         get() = if (prefs.getString(KEY_PAUSE_CLOSED_DAY, null) == dayKey()) prefs.getInt(KEY_PAUSE_CLOSED, 0) else 0
@@ -540,6 +545,42 @@ class Store(context: Context) {
     var widgetTasbihAt: Long
         get() = prefs.getLong(KEY_WIDGET_TASBIH_AT, 0L)
         set(value) = putLong(KEY_WIDGET_TASBIH_AT, value)
+
+    // MARK: My duas and times for dua
+
+    /** Your duas, oldest first (answered ones included; they show in their own list). */
+    val duas: List<Dua>
+        get() {
+            val array = runCatching { JSONArray(prefs.getString(KEY_DUAS, null) ?: "[]") }.getOrDefault(JSONArray())
+            return (0 until array.length()).mapNotNull { array.optJSONObject(it)?.let(Dua::fromJson) }
+        }
+
+    /** Adds [dua], or replaces the one with its id. */
+    fun saveDua(dua: Dua) {
+        val list = duas.toMutableList()
+        val i = list.indexOfFirst { it.id == dua.id }
+        if (i >= 0) list[i] = dua else list += dua
+        putString(KEY_DUAS, JSONArray().apply { list.forEach { put(it.toJson()) } }.toString())
+    }
+
+    fun deleteDua(id: String) {
+        putString(KEY_DUAS, JSONArray().apply { duas.filter { it.id != id }.forEach { put(it.toJson()) } }.toString())
+    }
+
+    /** A quiet notification when the last third of the night begins (for those up for tahajjud). */
+    var duaLastThird: Boolean
+        get() = prefs.getBoolean(KEY_DUA_THIRD, false)
+        set(value) = putBool(KEY_DUA_THIRD, value)
+
+    /** A notification an hour before Maghrib on Fridays. */
+    var duaFriday: Boolean
+        get() = prefs.getBoolean(KEY_DUA_FRIDAY, true)
+        set(value) = putBool(KEY_DUA_FRIDAY, value)
+
+    /** A notification after each adhan: the time until the iqamah. */
+    var duaAdhan: Boolean
+        get() = prefs.getBoolean(KEY_DUA_ADHAN, false)
+        set(value) = putBool(KEY_DUA_ADHAN, value)
 
     // MARK: Zikr list
 
@@ -852,9 +893,14 @@ class Store(context: Context) {
         private const val KEY_LAST_BEDTIME = "lastBedtimeNight"
         private const val KEY_APP_PAUSE = "appPause"
         private const val KEY_PAUSE_APPS = "pauseApps"
+        private const val KEY_PAUSE_TIMES = "pauseZikrTimes"
         private const val KEY_PAUSE_CLOSED = "pauseClosed"
         private const val KEY_PAUSE_CLOSED_DAY = "pauseClosedDay"
         private const val KEY_CELEBRATED = "celebratedDay"
+        private const val KEY_DUAS = "duas"
+        private const val KEY_DUA_THIRD = "duaLastThird"
+        private const val KEY_DUA_FRIDAY = "duaFriday"
+        private const val KEY_DUA_ADHAN = "duaAdhan"
 
         /** Fatigue guard: unanswered reminders in a row before backing off, and the most it backs off. */
         const val FATIGUE_STEP = 3

@@ -14,8 +14,10 @@ Beyond reminders, the app has a **tasbih counter**, **morning and evening adhkar
 **100 a day** (four zikr, a hundred times each), the **adhkar before sleep**, **duas at sunnah moments** (leaving and coming home, the car,
 bedtime), an **Islamic calendar** with fasting reminders, a **pause before distracting apps**, **prayer times**
 with a pause during namaz, **home screen widgets**, a **daily goal** with a **month garden** and **history**,
-**quiet hours** for work and sleep, a **Qibla compass** and the **azan**. It **reminds less when
-you're busy** and shows the **virtue of each zikr** with its source. The whole app is in **English or Russian**.
+**quiet hours** for work and sleep, a **Qibla compass**, the **azan**, **my duas** with the **times when dua is
+answered**, and **sharing any zikr or dua as a picture**. It **reminds less
+when you're busy** and shows the **virtue of each zikr** with its source. Arabic is set in **Amiri**, a classical
+Naskh typeface. The whole app is in **English, Russian, Azerbaijani or Turkish**.
 
 Every hadith and verse the app shows, with its source, is listed in [docs/SOURCES.md](../docs/SOURCES.md),
 so someone you trust can check them.
@@ -41,6 +43,8 @@ so someone you trust can check them.
 - [Morning and evening adhkar](#morning-and-evening-adhkar)
 - [100 a day](#100-a-day)
 - [Before sleep](#before-sleep)
+- [My duas and times for dua](#my-duas-and-times-for-dua)
+- [Share as a picture](#share-as-a-picture)
 - [Sunnah moments: home, car, bedtime](#sunnah-moments-home-car-bedtime)
 - [Islamic calendar](#islamic-calendar)
 - [Pause before distracting apps](#pause-before-distracting-apps)
@@ -49,6 +53,7 @@ so someone you trust can check them.
 - [Daily goal, days this month and history](#daily-goal-days-this-month-and-history)
 - [Calm colours and themes](#calm-colours-and-themes)
 - [Calm animations](#calm-animations)
+- [Arabic script](#arabic-script)
 - [Your own zikr, export and import](#your-own-zikr-export-and-import)
 - [All settings](#all-settings)
 - [How it differs from the Mac app](#how-it-differs-from-the-mac-app)
@@ -120,12 +125,13 @@ The virtual phone keeps its own counts and settings, separate from your real pho
    - **Quiet hours.** By default the phone is quiet **Mon–Fri 08:00–17:00** (your Mac reminds you at work)
      and **every night 23:00–06:00**. Change them to match your day.
    - **Prayer times → Location.** Tap **Use my location** (or enter coordinates) to turn on prayer times.
-   - **Language**: English or Русский.
+   - **Language**: English, Русский, Azərbaycanca or Türkçe. The first time, it follows the phone's language.
 5. Optional: add [widgets](#widgets-shortcuts-and-the-pause-button) from **⚙ Settings → Widgets and shortcuts**.
 
 **Did you know?** From the next day, Today shows **one tip a day** about a feature you don't use yet (pause
-before apps, sunnah moments, adhkar one by one, prayer times, the Islamic calendar, widgets). **×** hides it
-until tomorrow, **Try it** opens where it's set up, and after six tips there are no more. To see everything
+before apps, sunnah moments, adhkar one by one, prayer times, the Islamic calendar, widgets, your duas). **×**
+hides it until tomorrow, **Try it** opens where it's set up, and after seven tips there are no more. (If you saw all
+six tips before, the new one comes the next day.) To see everything
 again at any time: **⚙ Settings → Features → Feature tour**. People who used the app before this tour skip
 it and only get the tips.
 
@@ -185,8 +191,9 @@ automatic tap. You have time to actually say the zikr. The notification then has
 
 From top to bottom:
 
-- Under the title: today's **Hijri date** with a small picture of **tonight's moon**, and the day's name if
-  it's a special one (e.g. *· Friday*, *· The ten days of Dhul Hijjah*).
+- Under the title: today's **Hijri date**, and the day's name if it's a special one (e.g. *· Friday*, *· The ten
+  days of Dhul Hijjah*). **Tonight's moon** shines in the sky above it (in the light themes, a small picture of it
+  sits next to the date).
 - **Today**: a ring that fills towards your daily goal (it turns gold when you reach it), your all-time total
   and **🌿 This month: 17 of 20 days** (days with at least one zikr).
 - After a break of a day or more it says *Welcome back. Start with one zikr — that's enough.*, never that
@@ -195,6 +202,8 @@ From top to bottom:
 - **Remind me now** and **Pause** (30 minutes, 1 hour, or until you resume).
 - **Tasbih counter**, **Morning adhkar**, **Evening adhkar**, **100 a day** (with *2 of 4 done today*) and
   **Before sleep**.
+- **My duas**: how many are in your list, and the [time for dua](#my-duas-and-times-for-dua) now (highlighted,
+  e.g. *Now: The last hour of Friday, until 16:12*) or the next one.
 - **Islamic calendar**: the next special days, e.g. *The white days · in 3 days*. Tap one for what the sunnah
   is and its source.
 - **Prayer times** for today, with the next prayer in green.
@@ -260,7 +269,8 @@ The list (from *Hisn al-Muslim*): Ayat al-Kursi, Al-Ikhlas, Al-Falaq, An-Nas, Sa
 *Bismillahil-ladhi la yadurru…*, *Raditu billahi rabba…*, *Hasbiyallahu…*,
 *La ilaha illallahu wahdahu…*, *SubhanAllahi wa bihamdihi* ×100, plus *Astaghfirullaha wa atubu ilayh* ×100
 (morning) and *A'udhu bi-kalimatillahit-tammati…* (evening). Qur'an translations: Kuliev (Russian),
-Sahih International (English).
+Sahih International (English), Məmmədəliyev–Bünyadov (Azerbaijani, without its explanatory brackets) and the
+Diyanet İşleri meal (Turkish).
 
 **Reminders** follow the prayer times: **30 minutes after Fajr** (morning) and **30 minutes after Asr**
 (evening), the times of the morning and evening adhkar. If that falls in quiet hours (for example Asr during
@@ -300,6 +310,49 @@ nothing is said twice by accident. Progress is kept for the day.
 the last two verses of al-Baqarah, the three Quls (blow into your palms and wipe over your body, three
 times), *SubhanAllah* 33, *Alhamdulillah* 33, *Allahu akbar* 34, and *Bismika Allahumma amutu wa ahya*,
 each with its virtue and source.
+
+---
+
+## My duas and times for dua
+
+**Today → My duas**, or **⚙ Settings → Times for dua → My duas**.
+
+**Your duas.** **+ Add dua** writes one in your own words (and its Arabic, if you like). Tap a dua to change it,
+delete it, or switch on **Answered**: it moves to *Answered — alhamdulillah* with the date. Each has a
+[share](#share-as-a-picture) button. Your duas stay on the phone.
+
+**From the Qur'an and sunnah**: six duas you can add with **+**, each with its source:
+
+| Dua | Source |
+|---|---|
+| *Rabbana atina fid-dunya hasanah…*, the dua the Prophet ﷺ made most often | Al-Baqarah 2:201; al-Bukhari 6389, Muslim 2690 |
+| *Rabbana dhalamna anfusana…* | Al-A'raf 7:23 |
+| *Rabbana la tuzigh qulubana…* | Al 'Imran 3:8 |
+| *Rabbi zidni 'ilma* | Ta-Ha 20:114 |
+| *Rabbana hab lana min azwajina…* | Al-Furqan 25:74 |
+| *Allahumma inni as'alukal-huda wat-tuqa…* | Muslim 2721 |
+
+**Times for dua**, worked out from the [prayer times](#prayer-times) (so they need your location). The page shows
+when each comes next; tap one for its hadith. While one is on, it's on top of the page and on Today, marked **Now**.
+
+| Time | When | Reminder | Hadith |
+|---|---|---|---|
+| **The last third of the night** | The night from Maghrib to Fajr, divided in three; until Fajr | Off by default. Always quiet: no sound, no pop-up, only in the panel | al-Bukhari 1145, Muslim 758 |
+| **The last hour of Friday** | The hour before Maghrib on Fridays | **On** by default. A soft pop-up with a short vibration and no sound; quietly in quiet hours | Abu Dawud 1048 (al-Bukhari 935, Muslim 852) |
+| **Between the adhan and the iqamah** | From each adhan, counted as 20 minutes | Off by default. A few minutes after each adhan (so not on top of the azan), not in quiet hours | Abu Dawud 521, at-Tirmidhi 212 |
+
+Turn the reminders on or off in **⚙ Settings → Times for dua**. A reminder shows the hadith and how many duas are
+in your list, opens My duas, and goes away by itself when the time is over.
+
+---
+
+## Share as a picture
+
+The **share** button (an arrow rising from a tray) is on the reminder card, on each adhkar card (one by one and
+in the list), on your duas and on the suggested duas. It makes a picture (1080 × 1350) in the theme's night
+colours: a gold frame, the Arabic in Amiri over a faint eight-pointed star, the transliteration and meaning, the
+virtue or hadith in gold with its source, and the Zikra star at the bottom. Then Android's share sheet opens:
+Telegram, WhatsApp, Instagram, Save to gallery… Tapping share on an adhkar card doesn't count it.
 
 ---
 
@@ -364,13 +417,18 @@ out. Every text and source is in [docs/SOURCES.md](../docs/SOURCES.md).
 </p>
 
 Choose apps (e.g. Instagram, TikTok, YouTube) in **⚙ Settings → Pause before apps**. When you open one,
-a calm screen comes first: a **breathing circle** (*Вдох… Выдох…*), one zikr, and *Take a breath and say it
-once.* After 5 seconds:
+**Zikr time** (*Время зикра*) comes first: one zikr and a softly glowing circle. Say the zikr **5 times**,
+tapping the circle each time: a bead on its ring lights up with each one (*3 / 5*), and each counts towards
+today, like the tasbih. After the last one the circle turns gold and draws a check, and two buttons appear:
 
 - **Не сейчас / Not now** goes back to the home screen. The screen counts these: *You chose “Not now”
-  3 times today 🌿*.
+  3 times today 🌿*. (Back does the same at any time, even before you finish.)
 - **Открыть … / Continue** opens the app. It asks again only after you've been away from that app for more
-  than 2 minutes.
+  than 30 seconds. Locking the phone counts as being away: unlock straight back into the app a minute later
+  and it asks again (a quick lock and unlock, under 30 seconds, doesn't).
+
+How many times to say it: **⚙ Settings → Pause before apps → Say the zikr** (once, 3, 5, 10 or 33 times;
+5 by default).
 
 **Turning it on** (once): the app asks for two permissions, one at a time, and opens the right page for each.
 Turn the switch on for Zikra and come back:
@@ -554,7 +612,8 @@ dialogs, on Android 12+).
 
 Cards and the tab bar are **frosted glass** over a night sky: on Android 12+ they show a soft, blurred copy of
 what's behind them (the sky's colours, and the page scrolling under the tab bar), and the reminder card blurs
-the app behind it. In the dark, faint stars cover the sky. Older phones get the same look on a solid fill.
+the app behind it. In the dark, stars twinkle across the sky and tonight's moon rises at the top
+([the living sky](#calm-animations)). Older phones get the same look on a solid fill.
 
 All themes use colours chosen to calm rather than excite:
 
@@ -587,10 +646,24 @@ used.
   every month is a new garden.
 - **Tasbih and adhkar**: the ring swells a little with each count; finishing a step sends up a few sparkles
   (gold when everything is done); the next dhikr slides in.
-- **The moon** next to the Hijri date shows the moon as it is tonight.
+- **The living sky** behind every screen: the soft washes of colour drift and breathe on slow loops of about a
+  minute, and the frosted cards follow them. In the dark themes every star twinkles at its own pace (a few bright
+  ones with a small sparkle), **tonight's moon** sits high in the top right, lit as on this day of the Hijri month,
+  with a halo that breathes, and now and then a **shooting star** glides across the top. It only moves while the
+  app is on screen.
 - **Screens** rise and fade in; closing them sinks and fades.
 
 If **Remove animations** is on in Android's accessibility settings, everything stays still.
+
+---
+
+## Arabic script
+
+Every Arabic text in the app (zikr, adhkar, duas, the reminder card, the pause before apps, the Current zikr and
+Tasbih widgets and the share pictures) is set in **Amiri**, a classical Naskh typeface in the
+style of old Qur'an printing, with full vowel marks. It's part of the app (about 430 KB), so it looks the same on
+every phone. Notifications use the phone's own font, as Android requires. Amiri is free software
+(SIL Open Font License); its licence is in `app/src/main/assets/licenses/Amiri-OFL.txt`.
 
 ---
 
@@ -601,7 +674,9 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 
 - **Tick or untick** zikr to choose which ones appear (at least one must stay ticked).
 - **Add zikr** (the button stays at the bottom of the list while you scroll): Arabic and/or transliteration,
-  plus English and/or Russian meanings.
+  plus meanings: one for the app's language and one in English (a meaning in another language shows only if
+  the zikr already has one). If your language's meaning is empty, the reminder shows the closest one
+  (Azerbaijani ↔ Turkish, then English, then Russian).
   To enter Arabic without an Arabic keyboard, copy it from a Quran app, then long-press the field → **Paste**.
 - Tap your own zikr to **edit** or **delete** it.
 - **Export** saves your own zikr to a file (`zikr-list.json`). **Import** adds zikr from such a file and
@@ -635,12 +710,14 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 | Islamic calendar | **Hijri date** | Adjust by −2…+2 days for local moon sighting |
 | | **Fasting reminders**, **Mondays and Thursdays**, time | [Details](#islamic-calendar) |
 | | **Special zikr on special days** | Takbir, the dua of Arafah, the dua for Laylat al-Qadr |
+| Times for dua | **My duas** | Your duas, the times and the suggested duas ([details](#my-duas-and-times-for-dua)) |
+| | **The last hour of Friday**, **The last third of the night**, **Between the adhan and the iqamah** | A reminder at each time (Friday on by default) |
 | Pause before apps | **On / off**, **Apps** | [Details](#pause-before-distracting-apps) |
 | Widgets and shortcuts | **Widget list** | Tap one to add it to the home screen ([details](#widgets-shortcuts-and-the-pause-button)) |
 | | **Pause button in the quick panel** | Adds the **Зикр** button to the quick panel (Android 13+) |
 | Appearance | **Theme** | Шалфей, Море, Песок, Небо, Ночь, Изумруд, Сумерки or Луна ([details](#calm-colours-and-themes)) |
-| Language | **Language** | English or Русский, for the whole app |
-| Features | **Feature tour** | The welcome tour and all six tips again, each with **Try it** |
+| Language | **Language** | English, Русский, Azərbaycanca or Türkçe, for the whole app |
+| Features | **Feature tour** | The welcome tour and all seven tips again, each with **Try it** |
 
 ---
 
@@ -651,7 +728,7 @@ If **Remove animations** is on in Android's accessibility settings, everything s
 | Reminder | Card in the top-right corner | Pop-up at the top that stays until answered |
 | Done | Button or keyboard shortcut | Tap the reminder, its Готово button, or a widget |
 | When it reminds | Mon–Fri 08:00–17:00 (*active hours*) | Outside quiet hours |
-| Extras | Settings window, history, Hijri date, pause before apps, waits until you stop typing | Tasbih counter, adhkar, 100 a day, before sleep, sunnah moments, fasting reminders, prayer times, 9 widgets, icon shortcuts, quick panel button, month garden, history, pause before apps |
+| Extras | Settings window, history, Hijri date, pause before apps, waits until you stop typing | Tasbih counter, adhkar, 100 a day, before sleep, sunnah moments, fasting reminders, prayer times, my duas and times for dua, share as a picture, 9 widgets, icon shortcuts, quick panel button, month garden, history, pause before apps |
 | Counts and zikr list | Saved on the Mac | Saved on the phone. Lists can be moved with export/import. |
 
 ---
@@ -737,6 +814,8 @@ android/app/src/main/
 ├── AndroidManifest.xml        Permissions, screens, receivers, widget
 ├── java/app/zikrreminder/
 │   ├── Strings.kt             Every UI string in English and Russian (abstract class → missing = compile error)
+│   ├── StringsAz.kt           …in Azerbaijani
+│   ├── StringsTr.kt           …in Turkish
 │   ├── Zikr.kt                Zikr model, built-in zikr, language enum, Friday salawat pick
 │   ├── Store.kt               SharedPreferences: settings, quiet periods, counts, history, prayer/adhkar/azan settings
 │   ├── Scheduler.kt           Reminder alarm (quiet hours, random interval, pauses) + Events (prayer/adhkar alarm)
@@ -747,7 +826,7 @@ android/app/src/main/
 │   ├── Sunnah.kt              Virtues, wird, sunnah moments, sleep adhkar, Hijri date, special days (see docs/SOURCES.md)
 │   ├── MomentWatch.kt         Home Wi-Fi, car Bluetooth and bedtime detection (jobs + receivers)
 │   ├── AppPause.kt            Pause before apps: usage-access watcher service and the pause overlay
-│   ├── Motion.kt              Animations: sparkles, star, breathing circle, moon, month garden, checkmark
+│   ├── Motion.kt              Animations: sparkles, star, zikr-time circle, moon, month garden, checkmark
 │   ├── MainActivity.kt        Main screen
 │   ├── SettingsActivity.kt    Settings
 │   ├── ZikrListActivity.kt    Zikr list, add/edit form, export/import
@@ -760,7 +839,10 @@ android/app/src/main/
 │   ├── TasbihWidget.kt        Tasbih widget and the 33·33·34 steps shared with the counter
 │   ├── PrayerWidget.kt        Next prayer widget (countdown) and Prayer times widget (row with icons)
 │   ├── Shortcuts.kt           Icon shortcuts, ActionActivity (pause dialog / remind now), PauseTile (quick panel)
-│   ├── Ui.kt, Views.kt        Calm palette (Palette), view helpers, progress ring, bar chart
+│   ├── Ui.kt, Views.kt        Calm palette (Palette), view helpers, Amiri for Arabic (ArabicFont), progress ring, bar chart
+│   ├── Design.kt              Night sky, floating tab bar, the tasbih's bead ring (BeadRing), adhkar segments, swipe card
+│   ├── Duas.kt                My duas (DuaActivity), the times for dua (DuaTimes), the Dua model
+│   ├── ShareCard.kt           The share picture, and ShareProvider (hands it to the app it's shared with)
 └── res/                       Theme, icons, widget layouts (layout/widget_*.xml) and info (xml/widget_*_info.xml)
 ```
 
@@ -785,6 +867,12 @@ android/app/src/main/
 - **Events.** A second alarm handles prayer starts (sets `pausedUntil`), the tasbih reminder (prayer start +
   pause length, or +15 min), and the morning/evening adhkar. `Events.handleDue` handles every event due
   since `lastEventAt` (skipping ones more than 30 minutes old) and schedules the next one.
+- **The living sky.** `NightSky` (Design.kt) draws the sky for a given `time`: washes on slow sine loops, each
+  star's twinkle from a fixed phase and speed, the moon from the Hijri day, placed under the status bar
+  (`GlassRoot.dispatchApplyWindowInsets`). `GlassRoot` moves `time` on every 100 ms while its window is visible
+  (and never with Remove animations), re-records the sky node and calls its `skyWatchers`: the frosted panes on
+  screen, which redraw so their blur follows. Shooting stars are drawn in `GlassRoot.onDraw` over the sky node, so
+  they're not in the frost (they pass behind the cards), at the display's frame rate for their 1.4 seconds.
 - **Prayer times** use the PrayTimes.org formulas (sun declination, equation of time), with the angle-based
   rule for high latitudes. Verified against AlAdhan for Moscow (MWL and Russia methods) and Istanbul (Hanafi).
 - **History** is a JSON map `dayKey → count` (last 400 days) in `history`; day keys use the Mac app's format
@@ -806,6 +894,17 @@ android/app/src/main/
   ring, card, fill…), and `Widgets.inflate` sends (light, dark) colour pairs with `RemoteViews.setColorInt` /
   `setColorStateList`, so the home screen picks by its own dark mode. Before Android 12 widgets keep the
   layouts' default Sage colours.
+- **Times for dua.** `DuaTimes.windows` works them out from `PrayerTimes.forDay`: the last third of each night
+  (Maghrib → next Fajr), Friday's hour before Maghrib (up to a week ahead) and each adhan + 20 minutes. `Events`
+  adds the enabled ones (after an adhan: + 4 minutes) as `Type.DUA` events; `Notifier.showDuaTime` posts on
+  `zikr_dua_times` (high, no sound) or `zikr_dua_times_quiet` (low), with `setTimeoutAfter` until the window ends.
+  Your duas are a JSON array in `duas`.
+- **Share pictures.** `ShareCard.render` draws a 1080 × 1350 bitmap off the main thread (texts with `StaticLayout`,
+  shrunk together until they fit), saves it as the only file in `cache/share/`, and `ShareProvider` (authority
+  `app.zikrreminder.share`, not exported, `grantUriPermissions`) serves it read-only to the app given the
+  `ACTION_SEND` grant. No AndroidX, so no `FileProvider`.
+- **Arabic font.** `res/font/amiri.ttf`; `Context.arabic(...)` (Ui.kt) makes Arabic labels (sizes × 1.12, since
+  Amiri draws smaller); widgets use `android:fontFamily="@font/amiri"`.
 - **Religious texts** live in `Sunnah.kt` (the Mac has the same virtues and calendar in `Sources/Sunnah.swift`).
   `scripts/sources_doc.py` regenerates `docs/SOURCES.md` from it; run it after any change to a text.
 - **Fatigue guard.** `Store.noteUnanswered()` is called when Skip/swipe arrives or when an alarm finds the last

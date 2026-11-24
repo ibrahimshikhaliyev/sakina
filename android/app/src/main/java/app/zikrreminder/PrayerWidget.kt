@@ -3,6 +3,7 @@ package app.zikrreminder
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.SystemClock
 import android.text.format.DateFormat
 import android.util.SizeF
@@ -30,6 +31,16 @@ class PrayerWidget : BaseWidget() {
             val today = day(0)
             val next = PrayerTimes.PRAYERS.firstOrNull { today[it] > now }
             return if (next != null) today to next else day(1) to PrayerTimes.FAJR
+        }
+
+        /**
+         * The prayer whose time it is now, given [nextPrayer]'s answer: Fajr until sunrise, none from sunrise
+         * until Zuhr, then each prayer until the next one begins, and Isha until Fajr.
+         */
+        fun currentPrayer(times: LongArray, next: Int, now: Long): Int? = when (next) {
+            PrayerTimes.FAJR -> PrayerTimes.ISHA
+            PrayerTimes.DHUHR -> if (now < times[PrayerTimes.SUNRISE]) PrayerTimes.FAJR else null
+            else -> PrayerTimes.PRAYERS[PrayerTimes.PRAYERS.indexOf(next) - 1]
         }
 
         fun views(context: Context, store: Store): RemoteViews {
@@ -69,7 +80,13 @@ class PrayerWidget : BaseWidget() {
                         setTextViewText(time, Widgets.bold(text))
                         Widgets.accentText(context, this, time)
                     } else {
+                        Widgets.clearHighlight(this, column)
                         setTextViewText(time, text)
+                        // Android 12+ gets these colours back from inflate(); older versions keep the last ones set.
+                        if (Build.VERSION.SDK_INT < 31) {
+                            setTextColor(name, context.getColor(R.color.widget_secondary))
+                            setTextColor(time, context.getColor(if (i == PrayerTimes.SUNRISE) R.color.widget_secondary else R.color.widget_text))
+                        }
                     }
                 }
             }
@@ -78,7 +95,7 @@ class PrayerWidget : BaseWidget() {
     }
 }
 
-/** 4×1: all six times in a row, each with an icon; the next prayer is a solid green pill. */
+/** 4×1: all six times in a row, each with an icon. The current prayer is a solid pill; the next one is outlined. */
 class TimesWidget : BaseWidget() {
     companion object {
         private val NAMES = listOf(R.id.times_name0, R.id.times_name1, R.id.times_name2, R.id.times_name3, R.id.times_name4, R.id.times_name5)
@@ -95,17 +112,29 @@ class TimesWidget : BaseWidget() {
                 setOnClickPendingIntent(R.id.times_root, Widgets.open(context, 7, MainActivity.intent(context, Tab.SETTINGS)))
                 return@apply
             }
-            val (times, next) = PrayerWidget.nextPrayer(store, System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            val (times, next) = PrayerWidget.nextPrayer(store, now)
+            val current = PrayerWidget.currentPrayer(times, next, now)
             val format = DateFormat.getTimeFormat(context)
             for (i in 0 until 6) {
                 setTextViewText(NAMES[i], s.prayerNames[i])
                 setTextViewText(TIMES[i], format.format(Date(times[i])))
-                if (i == next) {
+                if (i == current) {
                     Widgets.highlight(context, this, COLUMNS[i], soft = false)
                     setTextViewText(NAMES[i], Widgets.bold(s.prayerNames[i]))
                     setTextColor(NAMES[i], Color.WHITE)
                     setTextColor(TIMES[i], Color.WHITE)
                     setInt(ICONS[i], "setColorFilter", Color.WHITE)
+                } else {
+                    if (i == next) Widgets.outline(context, this, COLUMNS[i]) else Widgets.clearHighlight(this, COLUMNS[i])
+                    // Android 12+ gets these colours back from inflate(); older versions keep the white from an earlier highlight.
+                    if (Build.VERSION.SDK_INT < 31) {
+                        val dim = i == PrayerTimes.SUNRISE
+                        val text = context.getColor(if (dim) R.color.widget_secondary else R.color.widget_text)
+                        setTextColor(NAMES[i], text)
+                        setTextColor(TIMES[i], text)
+                        setInt(ICONS[i], "setColorFilter", context.getColor(if (dim) R.color.widget_secondary else R.color.zikr_accent))
+                    }
                 }
             }
             setOnClickPendingIntent(R.id.times_root, Widgets.openApp(context))

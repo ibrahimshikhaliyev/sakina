@@ -7,7 +7,7 @@
     <string name="widget_prayer_label">Следующий намаз</string>
     <string name="widget_prayer_description">Сколько осталось до следующего намаза. Если растянуть — все времена.</string>
     <string name="widget_times_label">Время намаза</string>
-    <string name="widget_times_description">Все времена намаза на сегодня со значками; следующий выделен</string>
+    <string name="widget_times_description">Все времена намаза на сегодня со значками; текущий намаз залит, следующий обведён</string>
     <string name="widget_done_label">Кнопка «Готово»</string>
     <string name="widget_done_description">Одно нажатие — один зикр</string>
     <string name="widget_adhkar_label">Азкары</string>

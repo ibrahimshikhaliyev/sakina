@@ -254,6 +254,9 @@ class AdhkarPage(private val host: MainActivity) : ContextWrapper(host), Page {
         top.addView(caps(setName(), Palette.accent(this), 11f).apply { maxLines = 1 }.lp(width = 0, weight = 1f, end = 8))
         repeatLabel = label("", 12.5f, Palette.secondary(this), bold = true)
         top.addView(repeatLabel!!.lp(width = WRAP))
+        val share = circleButton(R.drawable.ic_ui_share, store.s.share, 36) { share(dhikr) }
+        top.addView(share.lp(width = dp(36), height = dp(36), start = 8))
+        card?.noTap = share
         body.addView(top)
 
         val size = when {
@@ -262,11 +265,9 @@ class AdhkarPage(private val host: MainActivity) : ContextWrapper(host), Page {
             dhikr.arabic.length > 60 -> 27f
             else -> 34f
         }
-        body.addView(label(dhikr.arabic, size, if (dark) blend(Palette.text(this), Palette.accent(this), 0.1f) else Palette.text(this)).apply {
-            textDirection = View.TEXT_DIRECTION_RTL
-            gravity = Gravity.CENTER
-            setLineSpacing(0f, 1.35f)
-        }.lp(top = 14))
+        body.addView(arabic(dhikr.arabic, size, if (dark) blend(Palette.text(this), Palette.accent(this), 0.1f) else Palette.text(this)).apply {
+            setLineSpacing(0f, 1.3f)
+        }.lp(top = 10))
         body.addView(label(dhikr.transliteration, 13.5f, Palette.secondary(this)).apply {
             gravity = Gravity.CENTER
             setTypeface(typeface, Typeface.ITALIC)
@@ -278,6 +279,15 @@ class AdhkarPage(private val host: MainActivity) : ContextWrapper(host), Page {
         }.lp(top = 8))
         virtueBox(dhikr)?.let { body.addView(it) }
         (body.parent as? ScrollView)?.scrollTo(0, 0)
+    }
+
+    /** The dhikr as a picture to send (ShareCard). */
+    private fun share(dhikr: Dhikr) {
+        val language = store.translationLanguage
+        ShareCard.share(host, ShareCard.Content(
+            dhikr.arabic, dhikr.transliteration, dhikr.meaning(language),
+            dhikr.virtue?.text(language), dhikr.virtue?.source?.text(language),
+        ))
     }
 
     /** The dhikr's virtue and source, on a soft gold box. */
@@ -406,11 +416,7 @@ class AdhkarPage(private val host: MainActivity) : ContextWrapper(host), Page {
 
         list.forEachIndexed { i, dhikr ->
             val card = card().apply { setPadding(dp(20), dp(16), dp(20), dp(16)) }
-            card.addView(label(dhikr.arabic, 23f).apply {
-                textDirection = View.TEXT_DIRECTION_RTL
-                gravity = Gravity.RIGHT
-                setLineSpacing(0f, 1.25f)
-            })
+            card.addView(arabic(dhikr.arabic, 23f, center = false).apply { setLineSpacing(0f, 1.25f) })
             card.addView(label(dhikr.transliteration, 13.5f, Palette.secondary(this)).apply {
                 setTypeface(typeface, Typeface.ITALIC)
             }.lp(top = 10))
@@ -418,8 +424,11 @@ class AdhkarPage(private val host: MainActivity) : ContextWrapper(host), Page {
             dhikr.virtue?.let {
                 card.addView(label("${it.text(language)} — ${it.source.text(language)}", 12.5f, Palette.secondary(this)).lp(top = 8))
             }
-            val footer = label("", 14f, bright, bold = true).lp(top = 10)
-            card.addView(footer)
+            val footer = label("", 14f, bright, bold = true)
+            card.addView(horizontal().apply {
+                addView(footer.lp(width = 0, weight = 1f))
+                addView(circleButton(R.drawable.ic_ui_share, s.share, 36) { share(dhikr) }.lp(width = dp(36), height = dp(36)))
+            }.lp(top = 8))
             fun update() {
                 val n = said(dhikr)
                 footer.text = if (n >= dhikr.repeat) "✓  ${s.times(dhikr.repeat)}" else "${s.times(dhikr.repeat)}   ·   $n / ${dhikr.repeat}"

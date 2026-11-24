@@ -142,10 +142,7 @@ class TasbihPage(private val host: MainActivity) : ContextWrapper(host), Page {
             (layoutParams as LinearLayout.LayoutParams).gravity = Gravity.CENTER_HORIZONTAL
         })
 
-        arabic = label("", 34f, if (dark) blend(Palette.text(this), Palette.accent(this), 0.12f) else Palette.text(this)).apply {
-            gravity = Gravity.CENTER
-            textDirection = View.TEXT_DIRECTION_RTL
-        }
+        arabic = arabic("", 34f, if (dark) blend(Palette.text(this), Palette.accent(this), 0.12f) else Palette.text(this))
         column.addView(arabic.lp(top = 2))
         transliteration = label("", 17f, bold = true).apply { gravity = Gravity.CENTER }
         column.addView(transliteration)

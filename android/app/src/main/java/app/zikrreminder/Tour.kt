@@ -22,7 +22,7 @@ import android.widget.TextView
  */
 
 /** The parts of Settings a tip can open. */
-enum class SettingsSection { PRAYER, MOMENTS, CALENDAR, APP_PAUSE, WIDGETS }
+enum class SettingsSection { PRAYER, MOMENTS, DUA, CALENDAR, APP_PAUSE, WIDGETS }
 
 /** One card of the tour, or one tip. "Try it" opens [section] or [tab]; tips skip it once [inUse]. */
 class Feature(
@@ -56,6 +56,8 @@ object Features {
         Feature(R.drawable.ic_ui_cal, { it.tipCalendarTitle }, { it.tipCalendarBody },
             section = SettingsSection.CALENDAR, inUse = { it.fastingReminders }),
         Feature(R.drawable.ic_ui_grid, { it.tipWidgetsTitle }, { it.tipWidgetsBody }, section = SettingsSection.WIDGETS),
+        Feature(R.drawable.ic_ui_dua, { it.tipDuaTitle }, { it.tipDuaBody },
+            section = SettingsSection.DUA, inUse = { it.duas.isNotEmpty() }),
     )
 }
 

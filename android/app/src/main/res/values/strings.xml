@@ -8,7 +8,7 @@
     <string name="widget_prayer_label">Next prayer</string>
     <string name="widget_prayer_description">Time left until the next prayer. Make it taller to see all prayer times.</string>
     <string name="widget_times_label">Prayer times</string>
-    <string name="widget_times_description">All of today\'s prayer times with icons; the next prayer is highlighted</string>
+    <string name="widget_times_description">All of today\'s prayer times with icons; the current prayer is filled in and the next one outlined</string>
     <string name="widget_done_label">Done button</string>
     <string name="widget_done_description">One tap counts one zikr</string>
     <string name="widget_adhkar_label">Adhkar</string>

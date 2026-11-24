@@ -89,7 +89,7 @@ class ProgressRing(context: Context) : View(context) {
                 small.textSize = r * 0.12f
                 small.letterSpacing = 0.14f
                 small.isFakeBoldText = true
-                canvas.drawText(subText.uppercase(), cx, cy + r * 0.42f, small)
+                canvas.drawText(context.upper(subText), cx, cy + r * 0.42f, small)
             } else {
                 small.textSize = r * 0.2f
                 canvas.drawText(subText, cx, cy + r * 0.56f, small)

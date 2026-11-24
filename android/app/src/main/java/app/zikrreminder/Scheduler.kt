@@ -99,13 +99,14 @@ object Scheduler {
 
 /**
  * Prayer and adhkar events: the azan, pausing for namaz, the tasbih reminder after it, the morning/evening adhkar
- * reminders, the evening fasting reminder and the wird reminder. One alarm for the next event; when it
+ * reminders, the evening fasting reminder, the wird reminder and the times for dua. One alarm for the next event; when it
  * fires, every event that's due is handled and the following one is scheduled.
  */
 object Events {
-    enum class Type { ADHAN, PRAYER, TASBIH, MORNING, EVENING, FAST, WIRD }
+    enum class Type { ADHAN, PRAYER, TASBIH, MORNING, EVENING, FAST, WIRD, DUA }
 
-    data class Event(val time: Long, val type: Type, val prayer: Int = -1)
+    /** [prayer] for prayer events; [dua] and its window's [end] for the times for dua. */
+    data class Event(val time: Long, val type: Type, val prayer: Int = -1, val dua: DuaTime? = null, val end: Long = 0L)
 
     private const val HOUR = 3_600_000L
 
@@ -162,6 +163,12 @@ object Events {
                 list += Event(afterQuiet(store, dayStart + store.wirdMinute * 60_000L, dayEnd), Type.WIRD)
             }
         }
+        // Times for dua (they cover yesterday to tomorrow themselves). After an adhan, a few minutes later.
+        for (w in DuaTimes.windows(store, now)) {
+            if (!w.time.enabled(store)) continue
+            val at = if (w.time == DuaTime.ADHAN) w.start + DuaTimes.AFTER_ADHAN else w.start
+            list += Event(at, Type.DUA, w.prayer, w.time, w.end)
+        }
         return list.sortedBy { it.time }
     }
 
@@ -205,6 +212,14 @@ object Events {
             Type.EVENING -> if (!quiet) Notifier.showAdhkar(context, store, evening = true)
             Type.FAST -> if (!quiet) IslamicCalendarDays.fastTomorrow(store)?.let { Notifier.showFast(context, store, it) }
             Type.WIRD -> if (!quiet && store.wirdDone < Wird.list.size) Notifier.showWird(context, store)
+            // The last third of the night always comes quietly. The Friday hour comes quietly in quiet hours (it's
+            // often in work hours); after an adhan, nothing in quiet hours.
+            Type.DUA -> when (event.dua) {
+                DuaTime.LAST_THIRD -> Notifier.showDuaTime(context, store, event.dua, event.prayer, event.end, quiet = true)
+                DuaTime.FRIDAY -> Notifier.showDuaTime(context, store, event.dua, event.prayer, event.end, quiet = quiet)
+                DuaTime.ADHAN -> if (!quiet) Notifier.showDuaTime(context, store, event.dua, event.prayer, event.end, quiet = false)
+                null -> {}
+            }
         }
     }
 

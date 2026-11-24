@@ -11,6 +11,7 @@ import android.graphics.LinearGradient
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.RenderEffect
@@ -19,11 +20,16 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.widget.FrameLayout
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
+import kotlin.random.Random
 
 /*
  * Glass: cards and the tab bar are frosted panes over the night sky.
@@ -36,18 +42,117 @@ import kotlin.math.min
  * How the blur works: [GlassRoot] (the window's background) keeps the sky as a RenderNode, and [GlassLayer]
  * (the pages) keeps what it draws as another. A pane draws those nodes, moved to its own position, into a node
  * of its own with a blur effect. Nothing is copied to bitmaps; the GPU does the blur.
+ *
+ * The sky lives: while the window is on screen, GlassRoot moves it on about ten times a second (slow enough for the
+ * GPU to re-blur the panes on it each time) and tells the panes; a shooting star crosses the top now and then.
  */
 
 /** The window's background: the night sky, kept as a RenderNode so glass panes can show it blurred. */
 class GlassRoot(context: Context) : FrameLayout(context) {
+    private companion object {
+        /** How often the sky moves on: its motion is slow, so ten frames a second look smooth. */
+        const val SKY_FRAME_MS = 100L
+    }
+
     private val sky = NightSky(context)
     private var skyStale = true
     internal var skyNode: RenderNode? = null
         private set
     /** The pages. Glass outside them (the tab bar) shows them blurred too. */
     var layer: GlassLayer? = null
+    /** Frosted panes on the sky: they redraw when it moves. */
+    internal val skyWatchers = ArrayList<() -> Unit>()
+
+    private val dark = Palette.isDark(context)
+    private val start = SystemClock.uptimeMillis()
+    private var ticking = false
+    private val tick = object : Runnable {
+        override fun run() {
+            if (!ticking) return
+            sky.time = (SystemClock.uptimeMillis() - start) / 1000f
+            skyStale = true
+            invalidate()
+            for (watcher in skyWatchers.toTypedArray()) watcher()
+            if (dark && meteor == null && SystemClock.uptimeMillis() >= nextMeteor) launchMeteor()
+            postDelayed(this, SKY_FRAME_MS)
+        }
+    }
+
+    // A shooting star: drawn over the sky (behind the cards, not in their frost), every half a minute or so.
+    private class Meteor(val startedAt: Long, val x: Float, val y: Float, val dx: Float, val dy: Float)
+    private var meteor: Meteor? = null
+    private var nextMeteor = start + 6_000L + Random.nextLong(6_000L)
+    private val meteorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+    private val meteorHead = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val meteorColor = blend(Color.WHITE, Palette.goldShape(context), 0.35f)
 
     init { setWillNotDraw(false) }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updateTicking()
+    }
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        @Suppress("DEPRECATION")
+        val top = insets.systemWindowInsetTop
+        if (top != sky.topInset) { sky.topInset = top; skyStale = true; invalidate() }
+        return super.dispatchApplyWindowInsets(insets)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        updateTicking()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        updateTicking()
+    }
+
+    /** The sky moves only while the window is on screen, and not at all with Remove animations. */
+    private fun updateTicking() {
+        val should = isAttachedToWindow && windowVisibility == View.VISIBLE && animationsOn
+        if (should == ticking) return
+        ticking = should
+        if (should) post(tick) else { removeCallbacks(tick); meteor = null }
+    }
+
+    /** From somewhere in the upper right, gliding down to the left across the top of the sky (the title's band). */
+    private fun launchMeteor() {
+        val d = resources.displayMetrics.density
+        val angle = Math.toRadians(204.0 + Random.nextDouble(-8.0, 8.0)) // down and to the left
+        val travel = (200 + Random.nextInt(60)) * d
+        meteor = Meteor(
+            SystemClock.uptimeMillis(),
+            width * (0.5f + Random.nextFloat() * 0.45f), height * (0.02f + Random.nextFloat() * 0.1f),
+            (cos(angle) * travel).toFloat(), (-sin(angle) * travel).toFloat(),
+        )
+        nextMeteor = SystemClock.uptimeMillis() + 25_000L + Random.nextLong(30_000L)
+        postInvalidateOnAnimation()
+    }
+
+    private fun drawMeteor(canvas: Canvas) {
+        val m = meteor ?: return
+        val t = (SystemClock.uptimeMillis() - m.startedAt) / 1400f
+        if (t >= 1f) { meteor = null; return }
+        val eased = 1f - (1f - t) * (1f - t) // slowing a little as it goes
+        val fadeIn = (t / 0.15f).coerceAtMost(1f)
+        val fadeOut = ((1f - t) / 0.4f).coerceAtMost(1f)
+        val a = fadeIn * fadeOut
+        val hx = m.x + m.dx * eased
+        val hy = m.y + m.dy * eased
+        val tail = 0.38f // of the whole path
+        val tx = hx - m.dx * tail * (0.4f + 0.6f * fadeIn)
+        val ty = hy - m.dy * tail * (0.4f + 0.6f * fadeIn)
+        val d = resources.displayMetrics.density
+        meteorPaint.strokeWidth = 1.6f * d
+        meteorPaint.shader = LinearGradient(hx, hy, tx, ty, withAlpha(meteorColor, 0.85f * a), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        canvas.drawLine(tx, ty, hx, hy, meteorPaint)
+        meteorHead.shader = RadialGradient(hx, hy, 6 * d, withAlpha(meteorColor, 0.9f * a), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        canvas.drawCircle(hx, hy, 6 * d, meteorHead)
+        postInvalidateOnAnimation()
+    }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -56,7 +161,7 @@ class GlassRoot(context: Context) : FrameLayout(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (Build.VERSION.SDK_INT < 31 || !canvas.isHardwareAccelerated) { sky.draw(canvas); return }
+        if (Build.VERSION.SDK_INT < 31 || !canvas.isHardwareAccelerated) { sky.draw(canvas); drawMeteor(canvas); return }
         val node = skyNode ?: RenderNode("sky").also { skyNode = it }
         if (skyStale || !node.hasDisplayList()) {
             node.setPosition(0, 0, width, height)
@@ -66,6 +171,7 @@ class GlassRoot(context: Context) : FrameLayout(context) {
             skyStale = false
         }
         canvas.drawRenderNode(node)
+        drawMeteor(canvas)
     }
 }
 
@@ -140,6 +246,15 @@ class GlassDrawable(
     private var lastX = Int.MIN_VALUE
     private var lastY = Int.MIN_VALUE
     private val onLayerChanged: () -> Unit = { invalidateSelf() }
+    /** The sky moved: show it again, if this pane is frosted and on screen. */
+    private val onSkyChanged: () -> Unit = {
+        val r = root
+        val b = bounds
+        if (frosted && r != null && host?.isShown == true &&
+            lastX < r.width && lastY < r.height && lastX + b.width() > 0 && lastY + b.height() > 0
+        ) invalidateSelf()
+    }
+    private var frosted = false
 
     /** Scrolling or sliding moves the pane over the sky: redraw it where it is now (only while on screen). */
     private val preDraw = ViewTreeObserver.OnPreDrawListener {
@@ -158,10 +273,12 @@ class GlassDrawable(
         override fun onViewAttachedToWindow(v: View) {
             listen(v)
             watchedLayer?.let { if (onLayerChanged !in it.watchers) it.watchers += onLayerChanged }
+            root?.let { if (onSkyChanged !in it.skyWatchers) it.skyWatchers += onSkyChanged }
         }
         override fun onViewDetachedFromWindow(v: View) {
             stopListening()
             watchedLayer?.watchers?.remove(onLayerChanged)
+            root?.skyWatchers?.remove(onSkyChanged)
         }
     }
 
@@ -181,6 +298,7 @@ class GlassDrawable(
                 else -> Look.SOLID
             }
         }
+        frosted = look == Look.FROSTED && !overBlurredWindow
         shade(look)
         rect.set(b)
         fill.alpha = drawAlpha
@@ -349,6 +467,10 @@ class GlassDrawable(
 
     /** Starts following the host view (moves) and the layer it shows (changes). */
     private fun watch(view: View, root: GlassRoot, layer: GlassLayer?) {
+        if (this.root !== root) {
+            this.root?.skyWatchers?.remove(onSkyChanged)
+            root.skyWatchers += onSkyChanged
+        }
         this.root = root
         if (host !== view) {
             host?.removeOnAttachStateChangeListener(attach)

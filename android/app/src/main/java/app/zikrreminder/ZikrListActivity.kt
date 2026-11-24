@@ -118,9 +118,8 @@ class ZikrListActivity : Activity() {
             addView(box)
             addView(texts.lp(width = 0, weight = 1f, start = 4))
             if (zikr.arabic.isNotEmpty()) {
-                addView(label(zikr.arabic, 20f).apply {
+                addView(arabic(zikr.arabic, 20f, center = false).apply {
                     gravity = Gravity.END
-                    textDirection = View.TEXT_DIRECTION_RTL
                     maxWidth = dp(170)
                 }.lp(width = WRAP, start = 10))
             }
@@ -189,7 +188,8 @@ class ZikrListActivity : Activity() {
                 isSingleLine = true
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 if (arabic) {
-                    textSize = 22f
+                    textSize = 22f * ArabicFont.SCALE
+                    typeface = arabicFace
                     textDirection = View.TEXT_DIRECTION_RTL
                     textAlignment = View.TEXT_ALIGNMENT_GRAVITY
                     gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL // Arabic reads from the right
@@ -201,8 +201,15 @@ class ZikrListActivity : Activity() {
 
         val arabic = field(s.arabic, existing?.arabic ?: "", "سُبْحَانَ اللَّهِ", arabic = true)
         val transliteration = field(s.transliteration, existing?.transliteration ?: "", "e.g. SubhanAllah")
-        val english = field(s.englishMeaning, existing?.english ?: "", "e.g. Glory be to Allah")
-        val russian = field(s.russianMeaning, existing?.russian ?: "", "напр. Пречист Аллах")
+        // A meaning field for the app's language and for English, plus any language this zikr already has a meaning in.
+        val language = store.translationLanguage
+        val shown = TranslationLanguage.entries.filter {
+            it == language || it == TranslationLanguage.ENGLISH || existing?.meaningOnly(it).orEmpty().isNotEmpty()
+        }.sortedBy { if (it == language) 0 else 1 }
+        val meanings = shown.associateWith {
+            val example = it.pick("e.g. Glory be to Allah", "напр. Пречист Аллах", "məs. Allah pakdır", "örn. Allah münezzehtir")
+            field(s.meaningIn(it), existing?.meaningOnly(it).orEmpty(), example)
+        }
         form.addView(label(s.formHint, 13f, Palette.secondary(this)).lp(top = 14))
 
         val dialog = AlertDialog.Builder(this)
@@ -213,14 +220,19 @@ class ZikrListActivity : Activity() {
             .apply { if (!isNew) setNeutralButton(s.delete, null) }
             .create()
 
+        /** The typed meaning, or the saved one for a language without a field. */
+        fun meaning(of: TranslationLanguage) = meanings[of]?.text?.toString()?.trim() ?: existing?.meaningOnly(of).orEmpty()
+
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val zikr = Zikr(
                     id = existing?.id ?: java.util.UUID.randomUUID().toString(),
                     arabic = arabic.text.toString().trim(),
                     transliteration = transliteration.text.toString().trim(),
-                    english = english.text.toString().trim(),
-                    russian = russian.text.toString().trim(),
+                    english = meaning(TranslationLanguage.ENGLISH),
+                    russian = meaning(TranslationLanguage.RUSSIAN),
+                    azerbaijani = meaning(TranslationLanguage.AZERBAIJANI),
+                    turkish = meaning(TranslationLanguage.TURKISH),
                 )
                 if (zikr.arabic.isEmpty() && zikr.transliteration.isEmpty()) {
                     arabic.error = s.formError

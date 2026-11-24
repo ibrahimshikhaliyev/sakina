@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
@@ -26,6 +27,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
@@ -40,7 +42,12 @@ import kotlin.math.sin
 /**
  * The page background: the theme's page colour with a soft glow from the top and two faint washes of colour
  * (an aurora) for the glass cards to catch as they pass; the dark themes set their own (Night: indigo and teal).
- * In the dark, faint stars across the sky (tinted towards the accent) and a warm gold glow in the bottom corner.
+ * In the dark, stars across the sky (tinted towards the accent), tonight's moon high in the top right with its halo,
+ * and a warm gold glow in the bottom corner.
+ *
+ * It lives: [time] (seconds, set by GlassRoot a few times a second) drifts the washes on slow loops of a minute or
+ * so, lets every star twinkle at its own pace (a few bright ones with a glint), and makes the moon's halo breathe.
+ * At time 0 (Remove animations) it's still.
  */
 class NightSky(context: Context) : Drawable() {
     private val page = Palette.page(context)
@@ -53,7 +60,15 @@ class NightSky(context: Context) : Drawable() {
     private val gold = Palette.goldShape(context)
     private val density = context.resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glows = mutableListOf<Shader>()
+    private val sparkle = Path()
+    private val moonDay = Hijri.today(Store(context)).day
+    private val moonPath = Path()
+    private val oval = RectF()
+
+    /** Seconds the sky has been moving; 0 = still. */
+    var time = 0f
+    /** The status bar's height (px): the moon rises just below it, above the pages' titles. */
+    var topInset = 0
 
     // Stars near the top: x on a 390-wide screen, y and size in dp, brightness.
     private val stars = listOf(
@@ -63,6 +78,11 @@ class NightSky(context: Context) : Drawable() {
         floatArrayOf(300f, 150f, 1.5f, 0.3f), floatArrayOf(64f, 210f, 1f, 0.3f), floatArrayOf(372f, 220f, 1.5f, 0.25f),
         floatArrayOf(120f, 168f, 1f, 0.3f), floatArrayOf(248f, 196f, 1f, 0.3f),
     )
+    /**
+     * The top stars that glint (a small four-pointed sparkle when they're at their brightest): ones in parts of the
+     * sky that are usually clear of titles, buttons and the status bar's text.
+     */
+    private val glinting = setOf(2, 3, 11)
 
     // Fainter stars over the rest of the sky: x on a 390-wide screen, y as a share of the height below the top
     // stars, size in dp, brightness. Behind a glass card they melt into its frost.
@@ -72,45 +92,128 @@ class NightSky(context: Context) : Drawable() {
         List(34) { floatArrayOf(8f + next() * 374f, next(), 1f + next() * 0.8f, 0.1f + next() * 0.22f) }
     }
 
-    override fun onBoundsChange(bounds: Rect) {
-        val w = bounds.width().toFloat()
-        val h = bounds.height().toFloat()
-        glows.clear()
+    /** Each star's twinkle: phase and speed (radians a second), the same every time. */
+    private val twinkles = run {
+        var seed = 31L
+        fun next(): Float { seed = (seed * 1103515245L + 12345L) and 0x7fffffffL; return seed / 2147483647f }
+        List(stars.size + lowerStars.size) { floatArrayOf(next() * 6.283f, 0.35f + next() * 0.8f) }
+    }
+
+    /** 0.45…1: how bright star [i] is now. */
+    private fun twinkle(i: Int): Float {
+        if (time == 0f) return 1f
+        val (phase, speed) = twinkles[i].let { it[0] to it[1] }
+        val s = sin(time * speed + phase)
+        return 0.45f + 0.55f * (0.5f + 0.5f * s) * (0.5f + 0.5f * s)
+    }
+
+    /** [color] with its alpha scaled by [f]. */
+    private fun fade(color: Int, f: Float) =
+        Color.argb((Color.alpha(color) * f).toInt().coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val w = b.width().toFloat()
+        val h = b.height().toFloat()
+        canvas.drawColor(page)
         if (w <= 0 || h <= 0) return
+        val t = time
         fun glow(x: Float, y: Float, radius: Float, color: Int) {
-            glows += RadialGradient(bounds.left + x, bounds.top + y, radius, color, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            paint.shader = RadialGradient(b.left + x, b.top + y, radius, color, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            canvas.drawRect(b, paint)
         }
-        // The glow from the top, and the aurora: one wash on the left a third of the way down, one on the right lower down.
+        // The glow from the top, and the aurora: one wash on the left a third of the way down, one on the right lower
+        // down. Each drifts and breathes on its own slow loop.
         val (top, left, right) = when {
             dark && sky != null -> Triple(sky[0], sky[1], sky[2])
             dark -> Triple(withAlpha(accent, 0.12f), withAlpha(accent, 0.1f), withAlpha(gold, 0.07f))
             else -> Triple(withAlpha(accent, 0.09f), withAlpha(accent, 0.11f), withAlpha(gold, 0.1f))
         }
-        glow(w / 2, -60 * density, max(w, 420 * density) * 0.85f, top)
-        glow(-w * 0.08f, h * 0.36f, w * 0.9f, left)
-        glow(w * 1.08f, h * 0.56f, w * 0.95f, right)
-        if (dark) glow(w * 1.05f, h * 1.02f, w * 0.8f, withAlpha(gold, 0.12f))
-    }
-
-    override fun draw(canvas: Canvas) {
-        val b = bounds
-        canvas.drawColor(page)
-        for (g in glows) {
-            paint.shader = g
-            canvas.drawRect(b, paint)
-        }
+        glow(w / 2 + sin(t / 11f) * w * 0.1f, -60 * density + sin(t / 8f) * 24 * density, max(w, 420 * density) * 0.85f, fade(top, 1f + 0.15f * sin(t / 6f)))
+        glow(-w * 0.08f + sin(t / 9f) * w * 0.17f, h * 0.36f + cos(t / 13f) * h * 0.09f, w * (0.9f + 0.1f * sin(t / 7f)), fade(left, 1f + 0.22f * sin(t / 5f + 1f)))
+        glow(w * 1.08f + cos(t / 10f) * w * 0.17f, h * 0.56f + sin(t / 14f) * h * 0.09f, w * (0.95f + 0.1f * cos(t / 8f)), fade(right, 1f + 0.22f * cos(t / 6f)))
+        if (dark) glow(w * 1.05f, h * 1.02f, w * 0.8f, withAlpha(gold, 0.12f + 0.025f * sin(t / 5f)))
         paint.shader = null
-        if (!dark) return // white stars would vanish on a light page
-        val scale = b.width() / 390f
-        for (s in stars) {
-            paint.color = withAlpha(starColor, s[3] * starBrightness)
-            canvas.drawCircle(b.left + s[0] * scale, b.top + s[1] * density, s[2] * density / 2f, paint)
+        if (!dark) return // white stars and a moon would vanish on a light page
+
+        val scale = w / 390f
+        stars.forEachIndexed { i, s ->
+            val k = twinkle(i)
+            val x = b.left + s[0] * scale
+            val y = b.top + s[1] * density
+            paint.color = withAlpha(starColor, s[3] * starBrightness * k)
+            canvas.drawCircle(x, y, s[2] * density / 2f * (0.85f + 0.15f * k), paint)
+            if (i in glinting && k > 0.7f) {
+                val g = (k - 0.7f) / 0.3f // 0…1 as it comes to its brightest
+                val reach = density * (2f + 2.4f * g)
+                val waist = reach * 0.16f
+                sparkle.reset()
+                sparkle.moveTo(x, y - reach)
+                sparkle.quadTo(x + waist, y - waist, x + reach, y)
+                sparkle.quadTo(x + waist, y + waist, x, y + reach)
+                sparkle.quadTo(x - waist, y + waist, x - reach, y)
+                sparkle.quadTo(x - waist, y - waist, x, y - reach)
+                sparkle.close()
+                paint.color = withAlpha(starColor, 0.5f * g * starBrightness)
+                canvas.drawPath(sparkle, paint)
+            }
         }
         val below = 240 * density
-        for (s in lowerStars) {
-            paint.color = withAlpha(starColor, s[3] * starBrightness)
+        lowerStars.forEachIndexed { i, s ->
+            paint.color = withAlpha(starColor, s[3] * starBrightness * twinkle(stars.size + i))
             canvas.drawCircle(b.left + s[0] * scale, b.top + below + s[1] * (b.height() - below), s[2] * density / 2f, paint)
         }
+        drawMoon(canvas, b.right - 44 * density, b.top + topInset + 17 * density, 12 * density)
+    }
+
+    /** Tonight's moon, lit as on this day of the Hijri month, with a halo that breathes. */
+    private fun drawMoon(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+        val breathe = 1f + 0.2f * sin(time / 3f)
+        val litShare = ((1f - cos(2 * PI * ((moonDay - 0.5) / 29.53)).toFloat()) / 2f).coerceIn(0.15f, 1f) // a crescent glows less
+        paint.shader = RadialGradient(cx, cy, r * 7f, withAlpha(gold, 0.13f * breathe * litShare * starBrightness), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        canvas.drawCircle(cx, cy, r * 7f, paint)
+        paint.shader = RadialGradient(cx, cy, r * 2.4f, withAlpha(blend(gold, Color.WHITE, 0.3f), 0.4f * breathe * litShare * starBrightness), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        canvas.drawCircle(cx, cy, r * 2.4f, paint)
+        paint.shader = null
+        // The unlit part, just visible (earthshine).
+        paint.color = withAlpha(Color.WHITE, 0.06f)
+        canvas.drawCircle(cx, cy, r, paint)
+        // Moon age in days ≈ Hijri day − 0.5 (the month starts when the crescent is first seen).
+        val phase = 2 * PI * ((moonDay - 0.5) / 29.53).coerceIn(0.0, 1.0)
+        val k = cos(phase).toFloat() // 1 = new, 0 = half, −1 = full
+        canvas.save()
+        if (phase >= PI) canvas.scale(-1f, 1f, cx, cy) // waning: lit on the left
+        moonPath.reset()
+        moonPath.moveTo(cx, cy - r)
+        oval.set(cx - r, cy - r, cx + r, cy + r)
+        moonPath.arcTo(oval, -90f, 180f)
+        val half = r * abs(k)
+        oval.set(cx - half, cy - r, cx + half, cy + r)
+        moonPath.arcTo(oval, 90f, if (k > 0) -180f else 180f)
+        moonPath.close()
+        paint.shader = RadialGradient(cx - r * 0.35f, cy - r * 0.35f, r * 1.7f, blend(gold, Color.WHITE, 0.6f), blend(gold, Color.WHITE, 0.15f), Shader.TileMode.CLAMP)
+        paint.alpha = (235 * starBrightness).toInt()
+        canvas.drawPath(moonPath, paint)
+        paint.alpha = 255
+        paint.shader = null
+        canvas.restore()
+        // The seas: a few faint darker patches on the lit part (round shapes only).
+        canvas.save()
+        canvas.clipPath(moonPathOnScreen(cx, phase))
+        paint.color = withAlpha(blend(gold, Color.BLACK, 0.3f), 0.15f)
+        canvas.drawCircle(cx - r * 0.28f, cy - r * 0.22f, r * 0.3f, paint)
+        canvas.drawCircle(cx + r * 0.18f, cy - r * 0.32f, r * 0.2f, paint)
+        canvas.drawCircle(cx + r * 0.05f, cy + r * 0.25f, r * 0.24f, paint)
+        canvas.drawCircle(cx + r * 0.42f, cy + r * 0.12f, r * 0.13f, paint)
+        canvas.restore()
+    }
+
+    /** The lit part as it is on screen (mirrored for a waning moon), for clipping the seas to it. */
+    private fun moonPathOnScreen(cx: Float, phase: Double): Path {
+        if (phase < PI) return moonPath
+        val mirrored = Path(moonPath)
+        mirrored.transform(android.graphics.Matrix().apply { setScale(-1f, 1f, cx, 0f) })
+        return mirrored
     }
 
     override fun setAlpha(alpha: Int) {}
@@ -379,6 +482,8 @@ class SwipeCard(context: Context) : FrameLayout(context) {
     /** +1 = next (swiped to the left), −1 = previous. */
     var onSwipe: ((Int) -> Unit)? = null
     var canSwipe: (Int) -> Boolean = { true }
+    /** A button inside the card (Share): a tap on it is its own, not the card's. */
+    var noTap: View? = null
 
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
@@ -400,7 +505,7 @@ class SwipeCard(context: Context) : FrameLayout(context) {
                     return true
                 }
             }
-            MotionEvent.ACTION_UP -> if (isTap(ev)) onTap?.invoke()
+            MotionEvent.ACTION_UP -> if (isTap(ev) && !isOver(noTap, ev)) onTap?.invoke()
         }
         return false
     }
@@ -430,6 +535,12 @@ class SwipeCard(context: Context) : FrameLayout(context) {
     }
 
     override fun performClick(): Boolean = super.performClick()
+
+    private fun isOver(view: View?, ev: MotionEvent): Boolean {
+        if (view == null || !view.isShown) return false
+        val r = Rect()
+        return view.getGlobalVisibleRect(r) && r.contains(ev.rawX.toInt(), ev.rawY.toInt())
+    }
 
     private fun isTap(ev: MotionEvent) =
         abs(ev.rawX - downX) < slop && abs(ev.rawY - downY) < slop && ev.eventTime - downTime < 400

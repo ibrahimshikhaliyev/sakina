@@ -81,6 +81,7 @@
 
     <TextView
         android:id="@+id/tasbih_arabic"
+        android:fontFamily="@font/amiri"
         android:layout_width="match_parent"
         android:layout_height="34dp"
         android:layout_marginTop="4dp"

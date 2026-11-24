@@ -64,6 +64,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         addTip()
         addPrayers()
         addAdhkarTiles()
+        addDuas()
         addComingUp()
         addQuote()
         scroll.post { scroll.scrollTo(0, y) }
@@ -94,13 +95,14 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         if (special != null) texts.setOnClickListener { showDay(special) }
 
         val row = horizontal().apply { gravity = Gravity.TOP }
+        // Tonight's moon shines in the sky behind (NightSky); in the light themes, where the sky has none, it's here.
         row.addView(texts.lp(width = 0, weight = 1f, end = 12))
-        row.addView(FrameLayout(this).apply {
+        if (!Palette.isDark(this)) row.addView(FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 gradientType = GradientDrawable.RADIAL_GRADIENT
                 gradientRadius = dpf(28f)
-                colors = intArrayOf(withAlpha(Palette.goldShape(context), if (Palette.isDark(context)) 0.32f else 0.18f), Color.TRANSPARENT)
+                colors = intArrayOf(withAlpha(Palette.goldShape(context), 0.18f), Color.TRANSPARENT)
             }
             addView(MoonView(context, date.day).flp(dp(30), dp(30), Gravity.CENTER))
         }.lp(width = dp(56), height = dp(56)))
@@ -415,6 +417,38 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         }
     }
 
+    // MARK: My duas
+
+    /** My duas, with the time for dua now (highlighted) or the next one. */
+    private fun addDuas() {
+        val s = store.s
+        val now = System.currentTimeMillis()
+        val w = DuaTimes.nowOrNext(store, now)
+        val isNow = w?.contains(now) == true
+        val open = store.duas.count { !it.answered }
+        val sub = when {
+            w == null -> if (store.hasLocation) s.duaCount(open) else s.duaNeedsLocationShort
+            isNow -> s.duaNow(DuaTimes.name(s, w), DuaTimes.clock(this, store, w.end))
+            else -> s.duaNext(DuaTimes.name(s, w), DuaTimes.format(this, store, w, now, startOnly = true))
+        }
+        content.addView(horizontal().apply {
+            background = RippleDrawable(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), glass(20, highlight = isNow), null)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            addView(iconTile(R.drawable.ic_ui_dua, 38, 19))
+            addView(vertical().apply {
+                addView(label(if (open > 0) "${s.myDuas} · $open" else s.myDuas, 14.5f, bold = true))
+                addView(label(sub, 12.5f, if (isNow) bright else Palette.secondary(context), bold = isNow).apply {
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                }.lp(top = 2))
+            }.lp(width = 0, weight = 1f, start = 12, end = 8))
+            if (isNow) addView(badge(s.badgeNow, filled = true))
+            else addView(icon(R.drawable.ic_ui_right, 16, Palette.secondary(context)).apply { alpha = 0.7f })
+            contentDescription = "${s.myDuas}, $sub"
+            setOnClickListener { startActivity(DuaActivity.intent(this@TodayPage)) }
+        }.lp(top = 12))
+    }
+
     // MARK: The next special day, and the verse
 
     private fun addComingUp() {
@@ -439,9 +473,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
     }
 
     private fun addQuote() {
-        content.addView(label("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", 22f, withAlpha(Palette.accent(this), 0.85f)).apply {
-            gravity = Gravity.CENTER
-        }.lp(top = 26))
+        content.addView(arabic("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", 22f, withAlpha(Palette.accent(this), 0.85f)).lp(top = 22))
         content.addView(label(store.s.quote, 12f, Palette.secondary(this)).apply {
             gravity = Gravity.CENTER
         }.lp(top = 4, start = 12, end = 12))

@@ -65,6 +65,8 @@
         <activity android:name=".ZikrListActivity" android:exported="false" />
         <!-- The feature tour: on the very first start, and from Settings → Feature tour. -->
         <activity android:name=".TourActivity" android:exported="false" />
+        <!-- My duas and the times for dua. -->
+        <activity android:name=".DuaActivity" android:exported="false" android:launchMode="singleTop" />
         <!-- The Qibla compass: portrait only, so the phone's top edge is always "ahead". -->
         <activity android:name=".QiblaActivity" android:exported="false" android:screenOrientation="portrait" />
 
@@ -237,6 +239,13 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_status_info" />
         </receiver>
+
+        <!-- Share pictures (ShareCard): read-only, only to the app they're shared with. -->
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="app.zikrreminder.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <!-- Pause / resume button in the quick panel. -->
         <service

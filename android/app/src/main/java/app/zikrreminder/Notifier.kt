@@ -26,6 +26,10 @@ object Notifier {
     private const val BEDTIME_ID = 7
     private const val FAST_ID = 8
     private const val WIRD_ID = 9
+    private const val DUA_ID = 14
+    /** Times for dua: a gentle pop-up with a short vibration and no sound, or (quiet) only in the panel. */
+    private const val CHANNEL_DUA = "zikr_dua_times"
+    private const val CHANNEL_DUA_QUIET = "zikr_dua_times_quiet"
 
     /** High importance, so reminders pop up at the top of the screen. Re-run to update names after a language change. */
     fun createChannels(context: Context) {
@@ -45,7 +49,13 @@ object Notifier {
         val watch = NotificationChannel(CHANNEL_WATCH, s.sectionAppPause, NotificationManager.IMPORTANCE_MIN).apply {
             setShowBadge(false)
         }
-        manager(context).createNotificationChannels(listOf(sound, vibrate, silent, other, watch))
+        val dua = NotificationChannel(CHANNEL_DUA, s.channelDua, NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(null, null)
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 60, 120, 60)
+        }
+        val duaQuiet = NotificationChannel(CHANNEL_DUA_QUIET, s.channelDuaQuiet, NotificationManager.IMPORTANCE_LOW)
+        manager(context).createNotificationChannels(listOf(sound, vibrate, silent, other, watch, dua, duaQuiet))
     }
 
     private fun reminderChannel(store: Store) = when (store.alertStyle) {
@@ -238,6 +248,36 @@ object Notifier {
             .setAutoCancel(true)
             .build()
         post(context, WIRD_ID, notification)
+    }
+
+    /**
+     * A time for dua has come: its name, why (the hadith) and the first of your duas. Opens My duas. It goes away by
+     * itself when the time is over ([end]).
+     */
+    fun showDuaTime(context: Context, store: Store, time: DuaTime, prayer: Int, end: Long, quiet: Boolean) {
+        val language = store.translationLanguage
+        val s = language.s
+        val open = activity(context, 15, DuaActivity.intent(context, time))
+        val mine = store.duas.filter { !it.answered }
+        val title = if (time == DuaTime.ADHAN && prayer >= 0) "${s.duaTimeName(time)} · ${s.prayerNames[prayer]}" else s.duaTimeName(time)
+        val body = buildString {
+            append(time.virtue.text(language))
+            append("\n").append(time.virtue.source.text(language))
+            if (mine.isNotEmpty()) append("\n\n").append(s.duaNotifYours(mine.size))
+        }
+        val builder = Notification.Builder(context, if (quiet) CHANNEL_DUA_QUIET else CHANNEL_DUA)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(Palette.green(context))
+            .setContentTitle(title)
+            .setContentText(s.duaNotifText(time))
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .addAction(action(context, s.myDuas, open))
+        val left = end - System.currentTimeMillis()
+        if (left > 60_000L) builder.setTimeoutAfter(left)
+        post(context, DUA_ID, builder.build())
     }
 
     fun cancelMoment(context: Context) = manager(context).cancel(MOMENT_ID)

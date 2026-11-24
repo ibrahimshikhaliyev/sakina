@@ -1,0 +1,45 @@
+<resources>
+    <!-- Azərbaycanca adlar: vidcet siyahısı və onların önizləmələri üçün. -->
+    <string name="widget_description">Cari zikr, bu günün sayı və «Hazır» düyməsi</string>
+    <string name="widget_zikr_label">Cari zikr</string>
+    <string name="widget_tasbih_label">Təsbeh</string>
+    <string name="widget_tasbih_description">Namazdan sonra 33 · 33 · 34 saymaq üçün toxunun</string>
+    <string name="widget_prayer_label">Növbəti namaz</string>
+    <string name="widget_prayer_description">Növbəti namaza nə qədər qaldığı. Hündür etsəniz, bütün namaz vaxtları görünür.</string>
+    <string name="widget_times_label">Namaz vaxtları</string>
+    <string name="widget_times_description">Bu günün bütün namaz vaxtları ikonlarla; cari namaz doldurulub, növbəti isə çərçivədədir</string>
+    <string name="widget_done_label">«Hazır» düyməsi</string>
+    <string name="widget_done_description">Bir toxunuş — bir zikr</string>
+    <string name="widget_adhkar_label">Zikrlər</string>
+    <string name="widget_adhkar_description">Səhər və ya axşam zikrləri: neçəsini oxumusunuz</string>
+    <string name="widget_progress_label">Bu gün</string>
+    <string name="widget_progress_description">Gündəlik hədəfə doğru irəliləyiş və bu ay zikr etdiyiniz günlər</string>
+    <string name="widget_week_label">Son 7 gün</string>
+    <string name="widget_week_description">Son 7 günün hər birində zikrlərinizin sayı</string>
+    <string name="widget_status_label">Xatırlatmalar</string>
+    <string name="widget_status_description">Növbəti xatırlatma nə vaxt gələcək, fasilə düyməsi ilə</string>
+    <string name="tile_label">Zikr</string>
+    <string name="preview_done">Hazır</string>
+    <string name="preview_today">Bu gün</string>
+    <string name="preview_streak">🌿 18 / 20 gün</string>
+    <string name="preview_next_prayer">Növbəti namaz</string>
+    <string name="preview_countdown">1:12:05 sonra</string>
+    <string name="preview_fajr">Sübh</string>
+    <string name="preview_sunrise">Günəş</string>
+    <string name="preview_dhuhr">Zöhr</string>
+    <string name="preview_asr">Əsr</string>
+    <string name="preview_maghrib">Məğrib</string>
+    <string name="preview_isha">İşa</string>
+    <string name="preview_morning_adhkar">Səhər zikrləri</string>
+    <string name="preview_adhkar_progress">3 / 12</string>
+    <string name="preview_week_title">Tarixçə · 7 gün</string>
+    <string name="preview_week_average">Orta hesabla: gündə 52</string>
+    <string name="preview_mon">Be</string>
+    <string name="preview_tue">Ça</string>
+    <string name="preview_wed">Çə</string>
+    <string name="preview_thu">Ca</string>
+    <string name="preview_fri">Cü</string>
+    <string name="preview_sat">Şə</string>
+    <string name="preview_sun">Ba</string>
+    <string name="preview_next_at">Növbəti</string>
+</resources>

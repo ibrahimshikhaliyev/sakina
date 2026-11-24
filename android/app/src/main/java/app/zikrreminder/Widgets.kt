@@ -83,7 +83,7 @@ object Widgets {
         for (day in 0..1) {
             if (store.hasLocation) {
                 val t = PrayerTimes.forDay(store.prayerLat, store.prayerLon, QuietPeriod.at(now, day, 12 * 60), store.prayerMethod, store.asrHanafi)
-                PrayerTimes.PRAYERS.forEach { times += t[it] }
+                times += t.toList() // the prayers, and sunrise (when Fajr's time ends)
             }
             times += QuietPeriod.at(now, day, Events.eveningStart(store))
             times += QuietPeriod.at(now, day, Events.morningStart(store))
@@ -213,6 +213,20 @@ object Widgets {
         if (soft) tint(views, id, "setBackgroundTintList", light.soft, dark.soft)
         else tint(views, id, "setBackgroundTintList", light.fill, dark.fill)
     }
+
+    /** An outline around a view, in a lighter shade of [highlight]'s colour: the quieter of the two. */
+    fun outline(context: Context, views: RemoteViews, id: Int) {
+        views.setInt(id, "setBackgroundResource", R.drawable.widget_pill_outline)
+        if (Build.VERSION.SDK_INT < 31) return
+        val (light, dark) = themePair(context)
+        tint(views, id, "setBackgroundTintList", blend(light.fill, light.text, 0.35f), blend(dark.fill, dark.text, 0.35f))
+    }
+
+    /**
+     * Removes a [highlight] or [outline]. The home screen applies each update on top of the widget it's already
+     * showing, so a highlight from an earlier update (e.g. on the previous prayer) stays unless it's cleared.
+     */
+    fun clearHighlight(views: RemoteViews, id: Int) = views.setInt(id, "setBackgroundResource", 0)
 
     fun bold(text: String): CharSequence = SpannableString(text).apply {
         setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
