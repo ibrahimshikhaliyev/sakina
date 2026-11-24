@@ -342,6 +342,23 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             })
         })
 
+        // At the foot of the page: the mark, the name, the motto and the version.
+        content.addView(vertical().apply {
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            addView(android.widget.ImageView(context).apply {
+                setImageResource(R.drawable.ic_launcher_monochrome)
+                imageTintList = android.content.res.ColorStateList.valueOf(Palette.gold(context))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }.lp(width = dp(76), height = dp(76)))
+            addView(display("Sakina", 26f, Palette.gold(context)).lp(width = WRAP, top = -14))
+            addView(label(s.motto, 14.5f, Palette.secondary(context)).apply {
+                gravity = android.view.Gravity.CENTER
+            }.lp(width = WRAP, top = 6))
+            appVersion()?.let { version ->
+                addView(label(s.versionLine(version), 12.5f, Palette.secondary(context)).lp(width = WRAP, top = 10))
+            }
+        }.lp(top = 40, bottom = 8))
+
         // Back where it was, or at the section a tip's Try it asked for.
         val target = revealing?.let { sections[it] }
         revealing = null
@@ -353,6 +370,13 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             }
         })
     }
+
+    /** The app's version name ("2.3"), or null if Android won't say. */
+    private fun appVersion(): String? = runCatching {
+        val info = if (Build.VERSION.SDK_INT >= 33) packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+        else @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0)
+        info.versionName
+    }.getOrNull()
 
     /** A section heading that a tip's Try it can scroll to. */
     private fun section(key: SettingsSection, title: String, icon: Int): View =

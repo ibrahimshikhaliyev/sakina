@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="128" alt="Zikr Reminder icon">
+  <img src="docs/images/icon.png" width="128" alt="Sakina icon">
 </p>
 
-<h1 align="center">Zikr Reminder</h1>
+<h1 align="center">Sakina</h1>
+
+<p align="center"><b><i>Remember Allah, find stillness.</i></b></p>
 
 <p align="center">A small Mac app that reminds you to remember Allah while you work.</p>
 
@@ -10,8 +12,8 @@
 >
 > "Verily, in the remembrance of Allah do hearts find rest." (Ar-Ra'd 13:28)
 
-When you're busy working, it's easy to go hours without remembering Allah. Zikr Reminder
-lives quietly in your menu bar. Every minute, or at whatever interval you choose, a card slides
+When you're busy working, it's easy to go hours without remembering Allah. Sakina
+(سكينة, the tranquillity that comes down on those who remember Allah) lives quietly in your menu bar. Every minute, or at whatever interval you choose, a card slides
 into the top-right corner of your screen with a zikr phrase and its meaning in **English or Russian**.
 Say it, press **Done**, and get back to work. The app counts how many you've done today, keeps
 your daily history, shows on how many days this month you remembered, and only reminds you during the hours you choose.
@@ -23,7 +25,7 @@ knows the Hijri calendar, and can ask you to pause for a breath before you open 
   <img src="docs/images/reminder-card-ru.png" width="400" alt="The reminder card in Russian">
 </p>
 
-> 📱 **Also for Android phones: Zikra** (made for Samsung Galaxy): see the **[Android guide](android/README.md)**.
+> 📱 **Sakina is also on Android phones** (made for Samsung Galaxy): see the **[Android guide](android/README.md)**.
 
 ---
 
@@ -81,12 +83,16 @@ cd ~/Desktop/Personal_projects/zikr-reminder
 ./build.sh --install
 ```
 
-This builds the app, copies it to `/Applications/Zikr Reminder.app` and starts it.
-A 🌙 moon appears in your menu bar.
+This builds the app, copies it to `/Applications/Sakina.app` and starts it.
+The Sakina mark, a crescent over still water, appears in your menu bar.
+
+**Coming from Zikr Reminder?** That was this app's old name. `./build.sh --install` removes the old
+`Zikr Reminder.app` and keeps your counts, history, settings and own zikr. If it started at login, turn on
+**Launch at Login** in the menu again.
 
 The app has no Dock icon and no window. It runs entirely from the menu bar.
 After it's installed, you can also open it from **Launchpad**, or with **Spotlight**
-(press <kbd>⌘</kbd> <kbd>Space</kbd> and type "Zikr").
+(press <kbd>⌘</kbd> <kbd>Space</kbd> and type "Sakina").
 
 ---
 
@@ -174,7 +180,7 @@ It's on by default. To turn it off, open **Settings…** → **Reminder card** �
 
 ### The menu bar menu
 
-Click the 🌙 moon in the menu bar to open the menu:
+Click the Sakina mark (the crescent over water) in the menu bar to open the menu:
 
 | Menu item | What it does |
 |---|---|
@@ -197,10 +203,10 @@ Click the 🌙 moon in the menu bar to open the menu:
 | **Resume Reminders** | Appears only while paused. Turns reminders back on. |
 | **Play Sound** | Turns the chime on or off (✓ = on) |
 | **Launch at Login** | Starts the app automatically when you log in (✓ = on) |
-| **Quit Zikr Reminder** | Closes the app (<kbd>⌘</kbd> <kbd>Q</kbd> while the menu is open) |
+| **Quit Sakina** | Closes the app (<kbd>⌘</kbd> <kbd>Q</kbd> while the menu is open) |
 
-The number next to the moon is your count for today. It's hidden while the count is 0.
-The moon shows *zzz* (🌙💤) while reminders are paused or you're outside your [active hours](#active-hours).
+The number next to the mark is your count for today. It's hidden while the count is 0.
+The mark becomes a sleeping moon with *zzz* (🌙💤) while reminders are paused or you're outside your [active hours](#active-hours).
 
 ### Choosing how often
 
@@ -256,6 +262,7 @@ It has these sections, explained below:
 | **Pause before distracting apps** | [The apps to pause before](#pause-before-distracting-apps) |
 | **Appearance** | [The colour theme](#themes) |
 | **History** | [The last 7 days and this month](#history-and-this-month) |
+| *(at the bottom)* | The app's icon, its name, its motto *Remember Allah, find stillness* and its version |
 
 (The picture above is from version 1.2, before the new sections.)
 Every change is saved straight away. There's no Save button.
@@ -276,7 +283,7 @@ Good to know:
 - **Outside active hours, no new cards appear.** A card that's already on screen stays until you close it.
 - **When active hours begin, the first card comes one interval later.** With 5 minutes, that's about 08:05.
   If your Mac was asleep at 08:00, it's one interval after you wake it.
-- The menu shows when reminders come back, e.g. *Outside active hours — back Mon 08:00*, and the moon shows *zzz*.
+- The menu shows when reminders come back, e.g. *Outside active hours — back Mon 08:00*, and the menu bar shows a moon with *zzz*.
 - **Evening or night hours work too.** If **To** is earlier than **From** (e.g. 22:00 to 02:00), the hours run
   past midnight and belong to the day they start on.
 - **Remind Me Now** still works outside active hours.
@@ -379,7 +386,7 @@ The same section lists what's **coming up**, e.g. *Ramadan — in 80 days*. Hove
 
 ### Pause before distracting apps
 
-Sometimes you open an app out of habit, not because you need it. You can ask Zikr Reminder for a short pause first.
+Sometimes you open an app out of habit, not because you need it. You can ask Sakina for a short pause first.
 It's off until you choose some apps.
 
 **To set it up:** open **Settings…** → **Pause before distracting apps** → **Add App…**, and choose one or more apps
@@ -601,11 +608,11 @@ To add your own, see [Adding your own zikr](#adding-your-own-zikr).
 
 ## Troubleshooting
 
-**I don't see the moon in the menu bar.**
+**I don't see the Sakina mark in the menu bar.**
 - Make sure the app is running. Open it from Launchpad or Spotlight.
 - On a MacBook with a notch, menu bar icons can hide behind the notch when there are too many.
   Quit a few other menu bar apps, or hold <kbd>⌘</kbd> and drag icons to rearrange them.
-- On newer macOS versions, check **System Settings → Menu Bar** and make sure Zikr Reminder is allowed.
+- On newer macOS versions, check **System Settings → Menu Bar** and make sure Sakina is allowed.
 
 **Reminders stopped appearing.**
 - Open the menu and read the status line under your counts.
@@ -634,7 +641,7 @@ That's the default [active hours](#active-hours): Monday to Friday, 08:00–17:0
 
 **The app doesn't start after I restart my Mac.**
 Turn on **Launch at Login** in the menu. If it still doesn't start, open
-**System Settings → General → Login Items & Extensions** and make sure Zikr Reminder is listed and allowed.
+**System Settings → General → Login Items & Extensions** and make sure Sakina is listed and allowed.
 
 **I want to reset my counts.**
 Quit the app from its menu, then run this in Terminal and open the app again:
@@ -672,7 +679,7 @@ You can also right-click the field and choose **Paste**.
 
 **The Zikr List or Settings window disappeared behind other windows.**
 The app has no Dock icon, so you can't click it to bring the window back.
-Choose **Manage Zikr List…** or **Settings…** from the moon menu again, and the window comes to the front.
+Choose **Manage Zikr List…** or **Settings…** from the menu bar menu again, and the window comes to the front.
 
 **Someone else's Mac says the app "can't be opened" or "is damaged".**
 The app is signed only for the Mac that built it. The easiest fix is to build it on their Mac
@@ -683,8 +690,8 @@ with `./build.sh --install`. See [Sharing with others](docs/DEVELOPMENT.md#shari
 ## Uninstall
 
 1. Open the menu and turn **off** Launch at Login (if it's on).
-2. Choose **Quit Zikr Reminder**.
-3. Delete **Zikr Reminder** from your Applications folder.
+2. Choose **Quit Sakina**.
+3. Delete **Sakina** from your Applications folder.
 4. Optionally, remove its saved settings, counts, history and your own zikr:
 
    ```bash

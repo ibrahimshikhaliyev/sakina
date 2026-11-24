@@ -112,6 +112,8 @@ protocol Strings {
 
     // MARK: Settings window
     var settingsTitle: String { get }
+    var motto: String { get }
+    func versionLine(_ version: String) -> String
     var activeHours: String { get }
     var activeHoursToggle: String { get }
     var days: String { get }
@@ -212,8 +214,8 @@ struct EnglishStrings: Strings {
     let playSound = "Play Sound"
     let launchAtLogin = "Launch at Login"
     let quote = "“Verily, in the remembrance of Allah\ndo hearts find rest.” — Ar-Ra'd 13:28"
-    let quit = "Quit Zikr Reminder"
-    func statusTooltip(today: Int) -> String { "Zikr Reminder — \(today) today" }
+    let quit = "Quit Sakina"
+    func statusTooltip(today: Int) -> String { "Sakina — \(today) today" }
     let remindingLess = "Reminding less often — you seem busy"
     let remindAsUsual = "Remind as Usual"
     let waitingForTyping = "Waiting for a pause in your typing"
@@ -282,10 +284,12 @@ struct EnglishStrings: Strings {
         return lines.joined(separator: "\n")
     }
     let importFailed = "Couldn't read this file"
-    let importFailedInfo = "Choose a JSON file with a zikr list, like one exported from Zikr Reminder."
+    let importFailedInfo = "Choose a JSON file with a zikr list, like one exported from Sakina."
     let exportFailed = "Couldn't save the file"
 
     let settingsTitle = "Settings"
+    let motto = "Remember Allah, find stillness"
+    func versionLine(_ version: String) -> String { "Version \(version)" }
     let activeHours = "Active hours"
     let activeHoursToggle = "Only remind me during active hours"
     let days = "Days"
@@ -383,8 +387,8 @@ struct RussianStrings: Strings {
     let playSound = "Звук напоминания"
     let launchAtLogin = "Открывать при входе в систему"
     let quote = "«Воистину, сердца утешаются\nпри поминании Аллаха!» — Ар-Раад 13:28"
-    let quit = "Завершить Zikr Reminder"
-    func statusTooltip(today: Int) -> String { "Zikr Reminder — сегодня: \(today)" }
+    let quit = "Завершить Sakina"
+    func statusTooltip(today: Int) -> String { "Sakina — сегодня: \(today)" }
     let remindingLess = "Напоминаю реже — похоже, вы заняты"
     let remindAsUsual = "Напоминать как обычно"
     let waitingForTyping = "Жду паузы в наборе текста"
@@ -455,10 +459,12 @@ struct RussianStrings: Strings {
         return lines.joined(separator: "\n")
     }
     let importFailed = "Не удалось прочитать файл"
-    let importFailedInfo = "Выберите JSON-файл со списком зикров, например экспортированный из Zikr Reminder."
+    let importFailedInfo = "Выберите JSON-файл со списком зикров, например экспортированный из Sakina."
     let exportFailed = "Не удалось сохранить файл"
 
     let settingsTitle = "Настройки"
+    let motto = "Поминай Аллаха — обрети покой"
+    func versionLine(_ version: String) -> String { "Версия \(version)" }
     let activeHours = "Расписание"
     let activeHoursToggle = "Напоминать только в заданные часы"
     let days = "Дни"

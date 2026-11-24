@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="images/icon.png" width="112" alt="Zikra icon">
+  <img src="images/icon.png" width="112" alt="Sakina icon">
 </p>
 
-<h1 align="center">Zikra</h1>
+<h1 align="center">Sakina</h1>
 
-<p align="center">The phone companion of Zikr Reminder for Mac, made for Samsung Galaxy phones (works on any Android 10+ phone).</p>
+<p align="center"><b><i>Remember Allah, find stillness.</i></b></p>
+
+<p align="center">The phone app of Sakina (the Mac app is in the <a href="../README.md">main guide</a>), made for Samsung Galaxy phones (works on any Android 10+ phone).</p>
 
 At your interval, a reminder pops up at the top of the screen with a zikr: the Arabic, the transliteration
 and its meaning. Say it, then **tap the reminder**. While you're using the phone it **stays at the top until
@@ -141,9 +143,9 @@ it and only get the tips.
 
 | Setting | Where | Why |
 |---|---|---|
-| **Battery: Unrestricted** | The app's **Allow** card, or **Settings → Apps → Zikra → Battery → Unrestricted** | Otherwise Samsung can delay or stop reminders |
+| **Battery: Unrestricted** | The app's **Allow** card, or **Settings → Apps → Sakina → Battery → Unrestricted** | Otherwise Samsung can delay or stop reminders |
 | **Never sleeping apps** | **Settings → Battery → Background usage limits → Never auto sleeping apps → +** | Extra protection from Samsung's "sleeping apps" |
-| **Full screen notifications: On** | The app's **Allow** card, or **Settings → Apps → Zikra → Notifications** | Lets the reminder stay on screen until you answer |
+| **Full screen notifications: On** | The app's **Allow** card, or **Settings → Apps → Sakina → Notifications** | Lets the reminder stay on screen until you answer |
 | **Pop-up style: Detailed** (recommended) | **Settings → Notifications → Notification pop-up style → Detailed** | Shows the zikr and the Готово / Пропустить buttons in the pop-up. With *Brief*, tapping the small bubble still counts. |
 
 ---
@@ -353,7 +355,7 @@ in your list, opens My duas, and goes away by itself when the time is over.
 The **share** button (an arrow rising from a tray) is on the reminder card, on each adhkar card (one by one and
 in the list), on your duas and on the suggested duas. It makes a picture (1080 × 1350) in the theme's night
 colours: a gold frame, the Arabic in Amiri over a faint eight-pointed star, the transliteration and meaning, the
-virtue or hadith in gold with its source, and the Zikra star at the bottom. Then Android's share sheet opens:
+virtue or hadith in gold with its source, and the Sakina mark at the bottom. Then Android's share sheet opens:
 Telegram, WhatsApp, Instagram, Save to gallery… Tapping share on an adhkar card doesn't count it.
 
 ---
@@ -433,7 +435,7 @@ How many times to say it: **⚙ Settings → Pause before apps → Say the zikr*
 5 by default).
 
 **Turning it on** (once): the app asks for two permissions, one at a time, and opens the right page for each.
-Turn the switch on for Zikra and come back:
+Turn the switch on for Sakina and come back:
 
 1. **Usage access** (*Доступ к истории использования*): so the app can see *which* app you open. Nothing
    else: not what's on the screen, not your messages.
@@ -443,7 +445,7 @@ While it's on, a quiet notification *Pause before apps · On for Instagram, YouT
 panel (Android requires one for anything that keeps watching; you can swipe it away). It checks once a second
 only while the screen is on, and sleeps when the screen is off.
 
-If Android says **Restricted setting**, open **Settings → Apps → Zikra → ⋮ (top right) → Allow
+If Android says **Restricted setting**, open **Settings → Apps → Sakina → ⋮ (top right) → Allow
 restricted settings** and try again.
 
 *Why not Accessibility?* Version 2.3 first used Accessibility, but Google Play Protect blocks installing apps
@@ -525,7 +527,7 @@ the phone points the way; held upright, its back.
 
 The easy way: **⚙ Settings → Widgets and shortcuts**, tap a widget, then **Add** (Samsung asks
 *Add to Home screen?*). Or the usual way: touch and hold an empty spot on the home screen → **Widgets** →
-**Zikra**. Touch and hold a widget to move or resize it.
+**Sakina**. Touch and hold a widget to move or resize it.
 
 ### The widgets
 
@@ -554,7 +556,7 @@ The easy way: **⚙ Settings → Widgets and shortcuts**, tap a widget, then **A
 
 ### Shortcuts on the app icon
 
-Touch and hold the **Zikra** icon for **Тасбих**, **Утренние азкары**, **Вечерние азкары** and
+Touch and hold the **Sakina** icon for **Тасбих**, **Утренние азкары**, **Вечерние азкары** and
 **Напомнить сейчас** (shows a reminder card right away). Drag one onto the home screen to make it its own icon.
 
 <p align="center">
@@ -721,6 +723,7 @@ form already open.
 | Appearance | **Theme** | Шалфей, Море, Песок, Небо, Ночь, Изумруд, Сумерки or Луна ([details](#calm-colours-and-themes)) |
 | Language | **Language** | English, Русский, Azərbaycanca or Türkçe, for the whole app |
 | Features | **Feature tour** | The welcome tour and all seven tips again, each with **Try it** |
+| *(at the bottom)* | | The app's mark, its name, its motto *Remember Allah, find stillness* and its version |
 
 ---
 
@@ -764,7 +767,7 @@ shows the switch off if the permission is missing). Coming home only needs the W
 
 **Pause before apps doesn't appear.**
 Open **⚙ Settings → Pause before apps**: if it says *Two permissions needed*, tap it. Also check the apps are
-chosen and that Samsung isn't putting Zikra to sleep ([Samsung settings](#samsung-settings-for-reliable-reminders)).
+chosen and that Samsung isn't putting Sakina to sleep ([Samsung settings](#samsung-settings-for-reliable-reminders)).
 
 **"App blocked to protect your device" (Google Play Protect) when installing.**
 Versions before the final 2.3 used Accessibility for *Pause before apps*, which Play Protect blocks for apps
@@ -775,14 +778,15 @@ Adjust it in **⚙ Settings → Islamic calendar → Hijri date**.
 
 **"Add" doesn't appear when I tap a widget in Settings.**
 Some home screens don't support adding widgets from apps. Touch and hold an empty spot on the home screen →
-**Widgets** → **Zikra** instead.
+**Widgets** → **Sakina** instead.
 
 ---
 
 ## Updating and uninstalling
 
 **Updating:** install the new `ZikrReminder.apk` the same way as before. It installs over the old
-version and keeps your counts, history, settings and zikr list.
+version and keeps your counts, history, settings and zikr list. (The app was called **Zikra** before; updating
+from Zikra works the same way, and it keeps everything too.)
 
 > Updates must be built on **the same Mac**, because the app is signed with a key stored there
 > (`~/.android/debug.keystore`). Otherwise Android refuses the update and you'd have to uninstall first,
