@@ -152,9 +152,14 @@ class DuaActivity : Activity() {
     companion object {
         /** The time a notification came for (a DuaTime name): shown on top. */
         const val EXTRA_TIME = "time"
+        /** "Add dua" on Today or in Settings: the Add form opens straight away. */
+        const val EXTRA_ADD = "add"
 
-        fun intent(context: Context, time: DuaTime? = null): Intent =
-            Intent(context, DuaActivity::class.java).apply { time?.let { putExtra(EXTRA_TIME, it.name) } }
+        fun intent(context: Context, time: DuaTime? = null, add: Boolean = false): Intent =
+            Intent(context, DuaActivity::class.java).apply {
+                time?.let { putExtra(EXTRA_TIME, it.name) }
+                if (add) putExtra(EXTRA_ADD, true)
+            }
     }
 
     private lateinit var store: Store
@@ -167,12 +172,19 @@ class DuaActivity : Activity() {
         content = setUpPage()
         content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, dp(104)) // room for Add
         addButton()
+        // "Add dua": the form straight away, over the list the new dua will join.
+        if (savedInstanceState == null) addIfAsked(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         render()
+        addIfAsked(intent)
+    }
+
+    private fun addIfAsked(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_ADD, false)) content.post { edit(null) }
     }
 
     override fun onResume() {

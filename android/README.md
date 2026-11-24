@@ -202,8 +202,9 @@ From top to bottom:
 - **Remind me now** and **Pause** (30 minutes, 1 hour, or until you resume).
 - **Tasbih counter**, **Morning adhkar**, **Evening adhkar**, **100 a day** (with *2 of 4 done today*) and
   **Before sleep**.
+- **Zikr list**: how many zikr are in your reminders. Tap it for the list, or its **+** to add a zikr straight away.
 - **My duas**: how many are in your list, and the [time for dua](#my-duas-and-times-for-dua) now (highlighted,
-  e.g. *Now: The last hour of Friday, until 16:12*) or the next one.
+  e.g. *Now: The last hour of Friday, until 16:12*) or the next one. Its **+** adds a dua straight away.
 - **Islamic calendar**: the next special days, e.g. *The white days · in 3 days*. Tap one for what the sunnah
   is and its source.
 - **Prayer times** for today, with the next prayer in green.
@@ -315,7 +316,8 @@ each with its virtue and source.
 
 ## My duas and times for dua
 
-**Today → My duas**, or **⚙ Settings → Times for dua → My duas**.
+**Today → My duas**, or **⚙ Settings → My duas** (the second card, right after the zikr list). The **+** on
+Today's card and **+ Add dua** in Settings open the list with the form already open.
 
 **Your duas.** **+ Add dua** writes one in your own words (and its Arabic, if you like). Tap a dua to change it,
 delete it, or switch on **Answered**: it moves to *Answered — alhamdulillah* with the date. Each has a
@@ -669,8 +671,9 @@ every phone. Notifications use the phone's own font, as Android requires. Amiri 
 
 ## Your own zikr, export and import
 
-**⚙ Settings → Zikr list**, the first card in Settings. It shows the ticked zikr by name and has an
-**+ Add zikr** button that opens the list with the form already open.
+**⚙ Settings → Zikr list**, the first card in Settings, or **Today → Zikr list**. In Settings it shows the
+ticked zikr by name and has an **+ Add zikr** button; on Today the card has a **+**. Both open the list with the
+form already open.
 
 - **Tick or untick** zikr to choose which ones appear (at least one must stay ticked).
 - **Add zikr** (the button stays at the bottom of the list while you scroll): Arabic and/or transliteration,
@@ -690,6 +693,7 @@ every phone. Notifications use the phone's own font, as Android requires. Amiri 
 | Section | Setting | What it does |
 |---|---|---|
 | Zikr list | **Zikr list**, **+ Add zikr** | Choose, add, export and import zikr ([details](#your-own-zikr-export-and-import)) |
+| My duas | **My duas**, **+ Add dua** | Your duas, the times and the suggested duas ([details](#my-duas-and-times-for-dua)) |
 | Reminders | **How often** | Every 1, 2, 5, 10, 15, 30 or 60 minutes, or **random every 5–15 minutes** |
 | | **When the phone is locked** | Every 15, 20, 30, 45, 60, 90 or 120 minutes, or **same as usual**; longer or shorter than **How often**. Until you choose: 30 minutes if **How often** is shorter, otherwise same as usual |
 | | **Alert** | Sound and vibration / vibration only / silent |
@@ -710,8 +714,7 @@ every phone. Notifications use the phone's own font, as Android requires. Amiri 
 | Islamic calendar | **Hijri date** | Adjust by −2…+2 days for local moon sighting |
 | | **Fasting reminders**, **Mondays and Thursdays**, time | [Details](#islamic-calendar) |
 | | **Special zikr on special days** | Takbir, the dua of Arafah, the dua for Laylat al-Qadr |
-| Times for dua | **My duas** | Your duas, the times and the suggested duas ([details](#my-duas-and-times-for-dua)) |
-| | **The last hour of Friday**, **The last third of the night**, **Between the adhan and the iqamah** | A reminder at each time (Friday on by default) |
+| Times for dua | **The last hour of Friday**, **The last third of the night**, **Between the adhan and the iqamah** | A reminder at each time (Friday on by default) |
 | Pause before apps | **On / off**, **Apps** | [Details](#pause-before-distracting-apps) |
 | Widgets and shortcuts | **Widget list** | Tap one to add it to the home screen ([details](#widgets-shortcuts-and-the-pause-button)) |
 | | **Pause button in the quick panel** | Adds the **Зикр** button to the quick panel (Android 13+) |

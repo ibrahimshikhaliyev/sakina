@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 
 /**
  * Today: the Hijri date, today's zikr in a glowing ring, the next reminder with Remind me now and Pause,
- * prayer times, today's adhkar as tiles, and the next special day.
+ * prayer times, today's adhkar as tiles, the zikr list and My duas (each with + to add one), and the next special day.
  */
 class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
     private val store get() = host.store
@@ -64,7 +64,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         addTip()
         addPrayers()
         addAdhkarTiles()
-        addDuas()
+        addLists()
         addComingUp()
         addQuote()
         scroll.post { scroll.scrollTo(0, y) }
@@ -417,11 +417,21 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         }
     }
 
-    // MARK: My duas
+    // MARK: Zikr list and My duas
 
-    /** My duas, with the time for dua now (highlighted) or the next one. */
-    private fun addDuas() {
+    /**
+     * The zikr list and My duas, each a tap from its list and with + to add one straight away. My duas shows the
+     * time for dua now (highlighted) or the next one.
+     */
+    private fun addLists() {
         val s = store.s
+        content.addView(listCard(
+            R.drawable.ic_ui_beads, s.zikrList, s.zikrInReminders(store.enabledCount, store.allZikrs.size),
+            now = false, addLabel = s.addZikr,
+            open = { startActivity(Intent(this, ZikrListActivity::class.java)) },
+            add = { startActivity(Intent(this, ZikrListActivity::class.java).putExtra(ZikrListActivity.EXTRA_ADD, true)) },
+        ).lp(top = 12))
+
         val now = System.currentTimeMillis()
         val w = DuaTimes.nowOrNext(store, now)
         val isNow = w?.contains(now) == true
@@ -431,22 +441,44 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
             isNow -> s.duaNow(DuaTimes.name(s, w), DuaTimes.clock(this, store, w.end))
             else -> s.duaNext(DuaTimes.name(s, w), DuaTimes.format(this, store, w, now, startOnly = true))
         }
-        content.addView(horizontal().apply {
-            background = RippleDrawable(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), glass(20, highlight = isNow), null)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            addView(iconTile(R.drawable.ic_ui_dua, 38, 19))
+        content.addView(listCard(
+            R.drawable.ic_ui_dua, if (open > 0) "${s.myDuas} · $open" else s.myDuas, sub,
+            now = isNow, addLabel = s.addDua,
+            open = { startActivity(DuaActivity.intent(this)) },
+            add = { startActivity(DuaActivity.intent(this, add = true)) },
+        ).lp(top = 10))
+    }
+
+    /** A glass row that opens a list, with a round + that adds to it. [now] lights it up with a Now badge. */
+    private fun listCard(res: Int, title: String, sub: String, now: Boolean, addLabel: String, open: () -> Unit, add: () -> Unit): View {
+        val s = store.s
+        return horizontal().apply {
+            background = RippleDrawable(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), glass(20, highlight = now), null)
+            setPadding(dp(16), dp(14), dp(12), dp(14))
+            addView(iconTile(res, 38, 19))
             addView(vertical().apply {
-                addView(label(if (open > 0) "${s.myDuas} · $open" else s.myDuas, 14.5f, bold = true))
-                addView(label(sub, 12.5f, if (isNow) bright else Palette.secondary(context), bold = isNow).apply {
+                addView(horizontal().apply {
+                    addView(label(title, 14.5f, bold = true).apply {
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    }.lp(width = WRAP))
+                    if (now) addView(badge(s.badgeNow, filled = true).lp(width = WRAP, start = 8))
+                })
+                addView(label(sub, 12.5f, if (now) bright else Palette.secondary(context), bold = now).apply {
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
                 }.lp(top = 2))
             }.lp(width = 0, weight = 1f, start = 12, end = 8))
-            if (isNow) addView(badge(s.badgeNow, filled = true))
-            else addView(icon(R.drawable.ic_ui_right, 16, Palette.secondary(context)).apply { alpha = 0.7f })
-            contentDescription = "${s.myDuas}, $sub"
-            setOnClickListener { startActivity(DuaActivity.intent(this@TodayPage)) }
-        }.lp(top = 12))
+            val plus = addLabel.removePrefix("+").trim()
+            addView(FrameLayout(context).apply {
+                background = RippleDrawable(ColorStateList.valueOf(Color.argb(50, 255, 255, 255)), ghostFill(20, highlight = true), null)
+                addView(icon(R.drawable.ic_ui_plus, 18, bright).flp(dp(18), dp(18), Gravity.CENTER))
+                contentDescription = plus
+                setOnClickListener { add() }
+            }.lp(width = dp(40), height = dp(40)))
+            contentDescription = "$title, $sub"
+            setOnClickListener { open() }
+        }
     }
 
     // MARK: The next special day, and the verse
