@@ -93,6 +93,15 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             addView(pillButton(s.addZikr, primary = true) { openZikrList(add = true) }.lp(start = 16, end = 16, bottom = 16))
         })
 
+        // My duas: next to the zikr list, as easy to add to
+        content.addView(sectionTitle(s.myDuas, R.drawable.ic_ui_dua))
+        content.addView(card().apply {
+            val open = store.duas.filter { !it.answered }
+            addView(settingRow(duaPreview(open), s.duaCount(open.size)) { startActivity(DuaActivity.intent(this@SettingsPage)) })
+            addView(pillButton(s.addDua, primary = true) { startActivity(DuaActivity.intent(this@SettingsPage, add = true)) }
+                .lp(start = 16, end = 16, bottom = 16))
+        })
+
         // Reminders
         content.addView(sectionTitle(s.sectionReminders, R.drawable.ic_ui_bell))
         content.addView(card().apply {
@@ -228,13 +237,9 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             if (store.momentBedtime) addView(settingRow(s.bedtimeFrom, time(store.bedtimeMinute)) { chooseBedtime() })
         })
 
-        // Times for dua, and My duas
-        content.addView(section(SettingsSection.DUA, s.timesForDua, R.drawable.ic_ui_dua))
+        // Times for dua (My duas is at the top, next to the zikr list)
+        content.addView(section(SettingsSection.DUA, s.timesForDua, R.drawable.ic_ui_clock))
         content.addView(card().apply {
-            addView(settingRow(s.myDuas, s.duaCount(store.duas.count { !it.answered })) {
-                startActivity(DuaActivity.intent(this@SettingsPage))
-            })
-            addView(divider())
             if (!store.hasLocation) {
                 addView(label(s.duaNeedsLocation, 13f, Palette.secondary(context)).apply { setPadding(dp(20), dp(12), dp(20), dp(2)) })
             }
@@ -412,6 +417,13 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         val names = (store.customZikrs + ZikrLibrary.builtIn).filter { store.isEnabled(it) }
             .map { it.transliteration.ifEmpty { it.arabic } }
         return names.take(3).joinToString(" · ") + if (names.size > 3) " …" else ""
+    }
+
+    /** The first of your duas, cut to a line, or "My duas" when there are none yet. */
+    private fun duaPreview(open: List<Dua>): String {
+        val first = open.firstOrNull() ?: return store.s.myDuas
+        val words = first.text.ifEmpty { first.arabic }.replace(Regex("\\s+"), " ").trim()
+        return if (words.length > 44) words.take(42).trimEnd() + " …" else words
     }
 
     /** The zikr list; with [add], its Add form opens straight away. */
