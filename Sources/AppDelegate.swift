@@ -113,9 +113,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard key != shownButton else { return }
         shownButton = key
 
-        let symbol = resting ? "moon.zzz.fill" : "moon.stars.fill"
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Zikr Reminder")
-            ?? NSImage(systemSymbolName: "moon.fill", accessibilityDescription: "Zikr Reminder")
+        // The Sakina mark, or the sleeping moon while reminders rest.
+        let image = resting ? NSImage(systemSymbolName: "moon.zzz.fill", accessibilityDescription: Brand.name) : Brand.menuBarImage
         image?.isTemplate = true
         button.image = image
         button.imagePosition = .imageLeading

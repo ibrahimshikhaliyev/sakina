@@ -184,6 +184,24 @@ struct SettingsView: View {
             } footer: {
                 footnote(s.thisMonthHint)
             }
+
+            // At the foot: the icon, the name, the motto and the version.
+            Section {
+                HStack(spacing: 14) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 52, height: 52)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(Brand.name).font(.title3.weight(.semibold))
+                        Text(s.motto).foregroundStyle(.secondary)
+                        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+                            Text(s.versionLine(version)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
         }
         .formStyle(.grouped)
         .frame(minWidth: 480, idealWidth: 540, minHeight: 420, idealHeight: 760)

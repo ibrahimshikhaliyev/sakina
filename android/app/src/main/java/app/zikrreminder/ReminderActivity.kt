@@ -43,7 +43,7 @@ class ReminderActivity : Activity() {
             setPadding(dp(22), dp(18), dp(22), dp(20))
             isClickable = true // taps on the card don't close it
             addView(horizontal().apply {
-                addView(label("Zikra · ${s.todayOfGoal(store.todayCount, store.dailyGoal)}", 13f, Palette.secondary(context)).lp(width = 0, weight = 1f))
+                addView(label("Sakina · ${s.todayOfGoal(store.todayCount, store.dailyGoal)}", 13f, Palette.secondary(context)).lp(width = 0, weight = 1f))
                 // Share the zikr as a picture; the reminder stays open.
                 addView(circleButton(R.drawable.ic_ui_share, s.share, 34) {
                     ShareCard.share(this@ReminderActivity, ShareCard.Content(

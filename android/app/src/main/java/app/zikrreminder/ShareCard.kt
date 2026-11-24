@@ -34,7 +34,7 @@ import kotlin.concurrent.thread
 /**
  * A picture of a zikr, an adhkar text or a dua to send to someone: the night sky of the app's theme with a gold
  * frame, the Arabic in Amiri over a faint eight-pointed star, its transliteration and meaning, its virtue and
- * source, and a small Zikra mark. 1080 × 1350 (4:5), which chat apps and stories show whole.
+ * source, and a small Sakina mark. 1080 × 1350 (4:5), which chat apps and stories show whole.
  */
 object ShareCard {
     class Content(
@@ -64,7 +64,7 @@ object ShareCard {
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    clipData = ClipData.newUri(activity.contentResolver, "Zikra", uri) // the preview in the share sheet
+                    clipData = ClipData.newUri(activity.contentResolver, "Sakina", uri) // the preview in the share sheet
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 runCatching { activity.startActivity(Intent.createChooser(send, s.shareTitle)) }
@@ -76,7 +76,7 @@ object ShareCard {
     private fun save(context: Context, bitmap: Bitmap): Uri {
         val dir = File(context.cacheDir, DIR).apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val file = File(dir, "zikra-${System.currentTimeMillis()}.png")
+        val file = File(dir, "sakina-${System.currentTimeMillis()}.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
         return ShareProvider.uri(file.name)
@@ -278,7 +278,7 @@ object ShareCard {
         canvas.restore()
     }
 
-    /** The Zikra star and crescent, and the name under it. */
+    /** The Sakina mark (the app icon's crescent over still water), and the name under it. */
     private fun drawMark(context: Context, canvas: Canvas, gold: Int, accent: Int) {
         val logo = context.getDrawable(R.drawable.ic_launcher_foreground)
         val cx = W / 2
@@ -292,7 +292,7 @@ object ShareCard {
             color = withAlpha(blend(gold, accent, 0.3f), 0.85f)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("ZIKRA", cx.toFloat() + 4f, H - 92f, name)
+        canvas.drawText("SAKINA", cx.toFloat() + 4f, H - 92f, name)
     }
 }
 
@@ -303,7 +303,7 @@ object ShareCard {
 class ShareProvider : ContentProvider() {
     companion object {
         private const val AUTHORITY = "app.zikrreminder.share"
-        private val NAME = Regex("zikra-\\d+\\.png")
+        private val NAME = Regex("sakina-\\d+\\.png")
 
         fun uri(name: String): Uri = Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(name).build()
     }
@@ -331,7 +331,7 @@ class ShareProvider : ContentProvider() {
         if (file != null) {
             cursor.addRow(columns.map {
                 when (it) {
-                    OpenableColumns.DISPLAY_NAME -> "Zikra.png"
+                    OpenableColumns.DISPLAY_NAME -> "Sakina.png"
                     OpenableColumns.SIZE -> file.length()
                     else -> null
                 }

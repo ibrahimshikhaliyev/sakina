@@ -369,6 +369,9 @@ abstract class Strings {
     abstract val tipWidgetsBody: String
     abstract val featuresSection: String
     abstract val featuresRow: String
+    // The app's motto and version, at the foot of Settings
+    abstract val motto: String
+    abstract fun versionLine(version: String): String
     abstract fun featuresRowHint(count: Int): String
 
     // Share
@@ -489,7 +492,7 @@ object En : Strings() {
     override val fullScreenTitle = "Keep the reminder on screen"
     override val fullScreenBody = "Allow full-screen notifications so the reminder waits at the top of the screen until you tap it, instead of hiding in the notification panel."
     override val batteryTitle = "Keep reminders on time"
-    override val batteryBody = "Samsung can put apps to sleep to save battery, which delays or stops reminders. Allow Zikra to run in the background."
+    override val batteryBody = "Samsung can put apps to sleep to save battery, which delays or stops reminders. Allow Sakina to run in the background."
 
     override val sectionReminders = "Reminders"
     override val interval = "How often"
@@ -665,7 +668,7 @@ object En : Strings() {
         "Reminders" to "2 × 1 · the next reminder and a Pause button",
     )
     override val widgetsHint = "Tap a widget to add it to your home screen. Touch and hold the app icon for Tasbih, adhkar and Remind me now."
-    override val widgetsManual = "Touch and hold an empty spot on your home screen, tap Widgets, then find Zikra."
+    override val widgetsManual = "Touch and hold an empty spot on your home screen, tap Widgets, then find Sakina."
     override val tileLabel = "Zikr"
     override val tileAdd = "Pause button in the quick panel"
     override val tileAddHint = "Pause or resume reminders from the quick panel"
@@ -745,15 +748,15 @@ object En : Strings() {
     override val appPauseNone = "None chosen"
     override val appPauseSetupTitle = "Two permissions needed"
     override val appPauseSetupShort = "Usage access and display over other apps. Tap to set up."
-    override val appPauseUsageBody = "Step 1 of 2: Usage access.\n\nThis lets the app see which app you open — nothing else: not what's on the screen, not your messages.\n\nOn the next screen, find Zikra, turn it on, then come back."
-    override val appPauseOverlayBody = "Step 2 of 2: Display over other apps.\n\nThis lets the pause appear on top of the app you open.\n\nOn the next screen, turn it on for Zikra, then come back.\n\nIf Android says “Restricted setting”: tap App info, then ⋮ (top right) → Allow restricted settings, and try again."
+    override val appPauseUsageBody = "Step 1 of 2: Usage access.\n\nThis lets the app see which app you open — nothing else: not what's on the screen, not your messages.\n\nOn the next screen, find Sakina, turn it on, then come back."
+    override val appPauseOverlayBody = "Step 2 of 2: Display over other apps.\n\nThis lets the pause appear on top of the app you open.\n\nOn the next screen, turn it on for Sakina, then come back.\n\nIf Android says “Restricted setting”: tap App info, then ⋮ (top right) → Allow restricted settings, and try again."
     override fun appPauseWatching(apps: String) = "On for $apps"
     override val openSettings = "Open settings"
     override val appInfo = "App info"
     override val usageAccessName = "Usage access"
     override val overlayName = "Display over other apps"
     override val appPauseBlockedTitle = "Still off"
-    override fun appPauseBlocked(what: String) = "$what is still off for Zikra.\n\nIf the switch was grey and Android said “Restricted setting” or “App was denied access”, Android blocked it because the app was installed from a file, not from the Play Store. To allow it:\n\n1. Tap App info.\n2. Tap ⋮ (top right) → Allow restricted settings, and confirm with your PIN or fingerprint.\n3. Come back here and turn it on.\n\nIf there's no ⋮ menu, try turning the switch on once first, then look again."
+    override fun appPauseBlocked(what: String) = "$what is still off for Sakina.\n\nIf the switch was grey and Android said “Restricted setting” or “App was denied access”, Android blocked it because the app was installed from a file, not from the Play Store. To allow it:\n\n1. Tap App info.\n2. Tap ⋮ (top right) → Allow restricted settings, and confirm with your PIN or fingerprint.\n3. Come back here and turn it on.\n\nIf there's no ⋮ menu, try turning the switch on once first, then look again."
     override val tryAgain = "Try again"
     override val permissionMissing = "Permission not given, so this stays off."
     override val homePermissionBody = "To recognise your home, the app needs the name of the Wi-Fi you're on. Android only gives Wi-Fi names to apps with location access.\n\nThe app never uses or sends your location — it only compares the Wi-Fi name."
@@ -820,6 +823,8 @@ object En : Strings() {
     override val tipWidgetsBody = "Zikr, tasbih and prayer times right on your home screen, and a Pause button in the quick settings panel."
     override val featuresSection = "Features"
     override val featuresRow = "Feature tour"
+    override val motto = "Remember Allah, find stillness"
+    override fun versionLine(version: String) = "Version $version"
     override fun featuresRowHint(count: Int) = "$count cards on what the app can do"
 
     override val share = "Share"
@@ -944,7 +949,7 @@ object Ru : Strings() {
     override val fullScreenTitle = "Оставлять напоминание на экране"
     override val fullScreenBody = "Разрешите полноэкранные уведомления, чтобы напоминание оставалось вверху экрана, пока вы на него не нажмёте, а не пряталось в панели уведомлений."
     override val batteryTitle = "Напоминания вовремя"
-    override val batteryBody = "Samsung может «усыплять» приложения для экономии батареи, и тогда напоминания опаздывают или пропадают. Разрешите Zikra работать в фоне."
+    override val batteryBody = "Samsung может «усыплять» приложения для экономии батареи, и тогда напоминания опаздывают или пропадают. Разрешите Sakina работать в фоне."
 
     override val sectionReminders = "Напоминания"
     override val interval = "Как часто"
@@ -1120,7 +1125,7 @@ object Ru : Strings() {
         "Напоминания" to "2 × 1 · следующее напоминание и кнопка паузы",
     )
     override val widgetsHint = "Нажмите на виджет, чтобы добавить его на главный экран. А если удерживать значок приложения, появятся ярлыки: тасбих, азкары и «Напомнить сейчас»."
-    override val widgetsManual = "Удерживайте пустое место на главном экране, нажмите «Виджеты» и найдите Zikra."
+    override val widgetsManual = "Удерживайте пустое место на главном экране, нажмите «Виджеты» и найдите Sakina."
     override val tileLabel = "Зикр"
     override val tileAdd = "Кнопка паузы в шторке"
     override val tileAddHint = "Пауза и продолжение напоминаний прямо из шторки"
@@ -1200,15 +1205,15 @@ object Ru : Strings() {
     override val appPauseNone = "Не выбраны"
     override val appPauseSetupTitle = "Нужны два разрешения"
     override val appPauseSetupShort = "Доступ к истории использования и показ поверх других приложений. Нажмите, чтобы настроить."
-    override val appPauseUsageBody = "Шаг 1 из 2: доступ к истории использования.\n\nТак приложение видит, какое приложение вы открыли, — и ничего больше: ни того, что на экране, ни ваших сообщений.\n\nНа следующем экране найдите Zikra, включите и вернитесь назад."
-    override val appPauseOverlayBody = "Шаг 2 из 2: поверх других приложений.\n\nТак пауза сможет появиться поверх открытого приложения.\n\nНа следующем экране включите это для Zikra и вернитесь назад.\n\nЕсли Android пишет «Ограниченная настройка»: нажмите «О приложении», затем ⋮ (справа вверху) → «Разрешить ограниченные настройки» и попробуйте снова."
+    override val appPauseUsageBody = "Шаг 1 из 2: доступ к истории использования.\n\nТак приложение видит, какое приложение вы открыли, — и ничего больше: ни того, что на экране, ни ваших сообщений.\n\nНа следующем экране найдите Sakina, включите и вернитесь назад."
+    override val appPauseOverlayBody = "Шаг 2 из 2: поверх других приложений.\n\nТак пауза сможет появиться поверх открытого приложения.\n\nНа следующем экране включите это для Sakina и вернитесь назад.\n\nЕсли Android пишет «Ограниченная настройка»: нажмите «О приложении», затем ⋮ (справа вверху) → «Разрешить ограниченные настройки» и попробуйте снова."
     override fun appPauseWatching(apps: String) = "Включена для: $apps"
     override val openSettings = "Открыть настройки"
     override val appInfo = "О приложении"
     override val usageAccessName = "Доступ к истории использования"
     override val overlayName = "Показ поверх других приложений"
     override val appPauseBlockedTitle = "Всё ещё выключено"
-    override fun appPauseBlocked(what: String) = "$what для Zikra всё ещё выключен.\n\nЕсли переключатель был серым, а Android писал «Ограниченная настройка» или «Приложению запрещён доступ», Android заблокировал его, потому что приложение установлено из файла, а не из Play Маркета. Чтобы разрешить:\n\n1. Нажмите «О приложении».\n2. Нажмите ⋮ (справа вверху) → «Разрешить ограниченные настройки» и подтвердите PIN-кодом или отпечатком.\n3. Вернитесь сюда и включите.\n\nЕсли меню ⋮ нет, сначала попробуйте один раз включить переключатель, затем посмотрите снова."
+    override fun appPauseBlocked(what: String) = "$what для Sakina всё ещё выключен.\n\nЕсли переключатель был серым, а Android писал «Ограниченная настройка» или «Приложению запрещён доступ», Android заблокировал его, потому что приложение установлено из файла, а не из Play Маркета. Чтобы разрешить:\n\n1. Нажмите «О приложении».\n2. Нажмите ⋮ (справа вверху) → «Разрешить ограниченные настройки» и подтвердите PIN-кодом или отпечатком.\n3. Вернитесь сюда и включите.\n\nЕсли меню ⋮ нет, сначала попробуйте один раз включить переключатель, затем посмотрите снова."
     override val tryAgain = "Попробовать снова"
     override val permissionMissing = "Разрешение не выдано, поэтому функция выключена."
     override val homePermissionBody = "Чтобы узнавать дом, приложению нужно название Wi-Fi, к которому вы подключены. Android даёт названия Wi-Fi только приложениям с доступом к местоположению.\n\nПриложение не использует и никуда не отправляет ваше местоположение — оно только сравнивает название Wi-Fi."
@@ -1275,6 +1280,8 @@ object Ru : Strings() {
     override val tipWidgetsBody = "Зикр, тасбих и время намаза прямо на главном экране телефона, а кнопка «Пауза» — в панели быстрых настроек."
     override val featuresSection = "Возможности"
     override val featuresRow = "Обзор возможностей"
+    override val motto = "Поминай Аллаха — обрети покой"
+    override fun versionLine(version: String) = "Версия $version"
     override fun featuresRowHint(count: Int) = "$count ${ruPlural(count, "карточка", "карточки", "карточек")} о том, что умеет приложение"
 
     override val share = "Поделиться"

@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Zikr Reminder</string>
+    <string>Sakina</string>
     <key>CFBundleDisplayName</key>
-    <string>Zikr Reminder</string>
+    <string>Sakina</string>
     <key>CFBundleIdentifier</key>
     <string>app.zikrreminder.mac</string>
     <key>CFBundleExecutable</key>
-    <string>ZikrReminder</string>
+    <string>Sakina</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>

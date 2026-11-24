@@ -1,6 +1,6 @@
 # Developer Guide
 
-This guide explains how Zikr Reminder is built and how to change it.
+This guide explains how Sakina for Mac (called Zikr Reminder before) is built and how to change it.
 For installing and using the app, see the [README](../README.md).
 
 ## Contents
@@ -36,12 +36,14 @@ You can run `build.sh` from any folder, because it switches to the project folde
 What `build.sh` does:
 
 1. **Compiles** every file in `Sources/` with `swiftc -O` into
-   `build/Zikr Reminder.app/Contents/MacOS/ZikrReminder`, targeting this Mac's CPU (`uname -m`).
+   `build/Sakina.app/Contents/MacOS/Sakina`, targeting this Mac's CPU (`uname -m`).
 2. **Bundles** the app by copying `Resources/Info.plist` into the app.
-3. **Draws the icon** the first time only: it runs `scripts/make_icon.swift`, resizes the image
-   with `sips`, and packs it with `iconutil` into `build/AppIcon.icns`. Later builds reuse that file.
+3. **Draws the icon** when there's none yet or its drawing code changed: it compiles `scripts/make_icon.swift`
+   with `Sources/Brand.swift` into `build/make_icon`, runs it, resizes the image with `sips`, and packs it with
+   `iconutil` into `build/AppIcon.icns`. Later builds reuse that file.
 4. **Signs** the app ad hoc (`codesign --sign -`) so macOS will run it on this Mac.
-5. With `--install`, it quits the running copy, replaces `/Applications/Zikr Reminder.app`, and opens it.
+5. With `--install`, it quits the running copy, replaces `/Applications/Sakina.app`, removes an old
+   `/Applications/Zikr Reminder.app` if there is one (same bundle ID, so the settings carry over), and opens it.
 
 The `build/` folder is in `.gitignore`. You can delete it at any time.
 
@@ -58,6 +60,7 @@ zikr-reminder/
 ├── Sources/
 │   ├── main.swift            Entry point: starts the app with no Dock icon
 │   ├── AppDelegate.swift     Menu bar icon, menu, timer, menu actions; wires the features together
+│   ├── Brand.swift           The name and the mark ("Still water": a crescent over calm water), the menu bar image
 │   ├── Schedule.swift        Active hours, the interval (fixed or random), and ReminderScheduler (when cards appear)
 │   ├── TypingPause.swift     "Wait until I stop typing": holds a due card until 4 s without a key press (max 3 min)
 │   ├── Fatigue.swift         "Remind less when I'm busy": FatigueGuard (levels ×1 / ×2 / ×3)
@@ -74,7 +77,7 @@ zikr-reminder/
 │   ├── ZikrList.swift        The "Zikr List" window: list, checkboxes, Add / Edit form, Export / Import
 │   └── Settings.swift        The "Settings" window: all settings sections, the app chooser, the theme picker, history
 ├── scripts/
-│   └── make_icon.swift       Draws the app icon
+│   └── make_icon.swift       Draws the app icon from Brand.swift's mark (and the Android guide's picture)
 └── docs/
     ├── DEVELOPMENT.md        This file
     ├── SOURCES.md            Every religious text and its source, for review (shared with the Android app)
@@ -194,7 +197,7 @@ Besides the counts and the schedule status, `menuNeedsUpdate` adds:
 - *Waiting for a pause in your typing* instead of *Next reminder at …* while `TypingPause.isWaiting`.
 - *Reminding less often — you seem busy* and **Remind as Usual** while `store.fatigueLevel > 0`.
 
-The menu bar button shows the `moon.stars.fill` SF Symbol, or `moon.zzz.fill` while reminders are off
+The menu bar button shows the Sakina mark (`Brand.menuBarImage`), or the `moon.zzz.fill` SF Symbol while reminders are off
 (paused, or outside active hours), followed by today's count. `updateStatusButton()` runs on every tick
 but only redraws when the count, the icon or the language changed.
 
@@ -366,7 +369,7 @@ same `CardPanel` window and background as the reminder card. It rises 24 pt with
 "Before you open …", a `BreathingCircle`, a random active zikr with its meaning, and `pausePrompt`. After
 `buttonsDelay` (5 s) `buttonsShown` fades the buttons in (0.8 s); until then they're transparent and don't take clicks.
 **Not now** calls `NSRunningApplication.hide()` on the app; **Continue** adds it to `continued`. The panel never
-activates Zikr Reminder, so clicking a button doesn't trigger another activation event.
+activates Sakina, so clicking a button doesn't trigger another activation event.
 
 `AppDelegate` treats the pause card like a card on screen (`cardShowing`), so no reminder appears over it, and when it
 closes an overdue reminder is rescheduled one interval later.
@@ -664,8 +667,8 @@ To add a theme, add a case to `AppTheme` (the compiler then asks for its names a
 `ThemeColors`, and a `themeHint` line in both languages. It appears in the picker automatically.
 
 The Settings and Zikr List windows otherwise use system colours, so they follow light and dark mode by themselves.
-The menu bar icon is a template image and has no colour of its own. The app icon has its own colours,
-in `scripts/make_icon.swift`.
+The menu bar icon is a template image (`Brand.menuBarImage`, or the sleeping moon while reminders rest) and has
+no colour of its own. The app icon has its own colours, in `scripts/make_icon.swift`.
 
 ### Change a virtue, a special day or a special zikr
 
@@ -729,12 +732,16 @@ For example, to add Turkish:
 
 ### Change the app icon
 
-Edit `scripts/make_icon.swift`, then delete the cached icon so the next build redraws it:
+The mark itself is `Brand.markPath` in `Sources/Brand.swift`; the tile, colours and glow are in
+`scripts/make_icon.swift`. The next build notices the change and redraws the icon:
 
 ```bash
-rm build/AppIcon.icns
 ./build.sh --install
 ```
+
+The Android icons (`android/app/src/main/res/drawable/ic_launcher_*.xml` and `ic_notification.xml`) use the same
+geometry, so change them together. `build/make_icon android/images/icon.png --android` redraws the picture in
+the Android guide.
 
 Finder and Launchpad cache icons, so the new one may take a moment (or a log out and back in) to appear.
 
@@ -751,16 +758,16 @@ and `CFBundleVersion` (build number, e.g. `4`). The current version is **1.3 (4)
 because `open` only switches to an app that's already running:
 
 ```bash
-pkill -x ZikrReminder
-open "/Applications/Zikr Reminder.app" --args --show-now
+pkill -x Sakina
+open "/Applications/Sakina.app" --args --show-now
 ```
 
-**Run the build without installing it.** Quit the installed copy first, so you don't get two moons:
+**Run the build without installing it.** Quit the installed copy first, so you don't get two icons in the menu bar:
 
 ```bash
 ./build.sh
-pkill -x ZikrReminder
-open "build/Zikr Reminder.app" --args --show-now
+pkill -x Sakina
+open "build/Sakina.app" --args --show-now
 ```
 
 > Turn on **Launch at Login** only from the copy in `/Applications`. Login items remember the
@@ -769,17 +776,17 @@ open "build/Zikr Reminder.app" --args --show-now
 **Test quickly:** set **Remind Every → 1 minute** in the menu.
 
 **Test active hours** without waiting: open **Settings…** and set **From** / **To** a couple of minutes
-from now. The menu status line and the moon icon change within 2 seconds of the boundary.
+from now. The menu status line and the menu bar icon change within 2 seconds of the boundary.
 
 **Test the midnight reset** without waiting for midnight:
 
 ```bash
-pkill -x ZikrReminder
+pkill -x Sakina
 defaults write app.zikrreminder.mac todayKey "2000-1-1"
-open "/Applications/Zikr Reminder.app"
+open "/Applications/Sakina.app"
 ```
 
-The count next to the moon should disappear. Today is back at 0, and All time is unchanged.
+The count next to the menu bar icon should disappear. Today is back at 0, and All time is unchanged.
 
 **Logic you can test without the UI.** `ReminderScheduler`, `ActiveHours`, `ReminderInterval`,
 `Store.monthConsistency(in:todayCount:today:calendar:)`, `ZikrFile.parse`,
@@ -842,7 +849,7 @@ defaults export app.zikrreminder.mac - | plutil -extract customZikrs raw -o - - 
 **Start completely fresh.** This also deletes the zikr you added:
 
 ```bash
-pkill -x ZikrReminder
+pkill -x Sakina
 defaults delete app.zikrreminder.mac
 ```
 
@@ -858,10 +865,10 @@ The options, from simplest to most involved:
 
 1. **Build it on their Mac** (recommended). Send them the project folder (without `build/`).
    They install the Command Line Tools and run `./build.sh --install`.
-2. **Send the built app.** Zip `/Applications/Zikr Reminder.app` and send it. On their Mac, after
+2. **Send the built app.** Zip `/Applications/Sakina.app` and send it. On their Mac, after
    moving it to Applications, they need to allow it once in one of two ways:
    - Try to open it, then go to **System Settings → Privacy & Security** and click **Open Anyway**, or
-   - Run `xattr -dr com.apple.quarantine "/Applications/Zikr Reminder.app"`
+   - Run `xattr -dr com.apple.quarantine "/Applications/Sakina.app"`
 
    The app is built for the CPU of the Mac that built it. An app built on Apple Silicon won't run on an Intel Mac.
 3. **Distribute it properly.** With a paid Apple Developer account, sign with your Developer ID

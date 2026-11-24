@@ -1,18 +1,31 @@
-<!-- Zikra: the eight-pointed star (rub el hizb) in gold, with the crescent at its heart and a soft glow. -->
+<!-- Sakina, "Still water": a crescent over calm water and its reflection, in gold, with a soft glow.
+     Drawn from the same geometry as the Mac icon (scripts/make_icon.swift). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M24,54 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0 Z">
+    <path android:pathData="M32.83,39.89 a19.15,19.15 0 1,0 38.3,0 a19.15,19.15 0 1,0 -38.3,0 Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="54" android:centerY="54" android:gradientRadius="30">
-                <item android:offset="0" android:color="#38E8C77A" />
-                <item android:offset="1" android:color="#00E8C77A" />
+            <gradient android:type="radial" android:centerX="51.98" android:centerY="39.89" android:gradientRadius="19.15">
+                <item android:offset="0" android:color="#5CF0D592" />
+                <item android:offset="1" android:color="#00F0D592" />
             </gradient>
         </aapt:attr>
     </path>
-    <path android:strokeColor="#F0D592" android:strokeWidth="3" android:strokeLineJoin="round"
-        android:pathData="M54,27.13 L61.87,35 L73,35 L73,46.13 L80.87,54 L73,61.87 L73,73 L61.87,73 L54,80.87 L46.13,73 L35,73 L35,61.87 L27.13,54 L35,46.13 L35,35 L46.13,35 Z" />
-    <path android:fillColor="#F0D592"
-        android:pathData="M50.68,45.67 A10,10 0 1,0 62.05,58.46 A8.6,8.6 0 0,1 50.68,45.67 Z" />
+    <path android:pathData="M66.86,42.33 A13.61,13.61 0 1,1 52.18,24.39 A11.59,11.59 0 1,0 66.86,42.33 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54" android:startY="22" android:endX="54" android:endY="86">
+                <item android:offset="0" android:color="#F7E2AA" />
+                <item android:offset="1" android:color="#E2BC6C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeWidth="3.12" android:strokeLineCap="round" android:pathData="M28.8,60.05 L79.2,60.05 M40.9,67.1 L67.1,67.1 M47.45,73.66 L60.55,73.66">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="54" android:startY="22" android:endX="54" android:endY="86">
+                <item android:offset="0" android:color="#F7E2AA" />
+                <item android:offset="1" android:color="#E2BC6C" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
