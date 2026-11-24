@@ -1,9 +1,11 @@
+<!-- Status bar and quick-panel icon: the app icon's star and crescent, a little bolder to read at 24 dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="60" android:viewportHeight="60">
-    <group android:translateX="-26" android:translateY="-22">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M46.92,34.22 A22,22 0 1,0 70.58,63.78 A19,19 0 0,1 46.92,34.22 Z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M66,25.5 Q67.65,31.35 73.5,33 Q67.65,34.65 66,40.5 Q64.35,34.65 58.5,33 Q64.35,31.35 66,25.5 Z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M79,42 Q80.1,45.9 84,47 Q80.1,48.1 79,52 Q77.9,48.1 74,47 Q77.9,45.9 79,42 Z" />
+    android:viewportWidth="58" android:viewportHeight="58">
+    <group android:translateX="-25" android:translateY="-25">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineJoin="round"
+            android:pathData="M54,27.13 L61.87,35 L73,35 L73,46.13 L80.87,54 L73,61.87 L73,73 L61.87,73 L54,80.87 L46.13,73 L35,73 L35,61.87 L27.13,54 L35,46.13 L35,35 L46.13,35 Z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M50.68,45.67 A10,10 0 1,0 62.05,58.46 A8.6,8.6 0 0,1 50.68,45.67 Z" />
     </group>
 </vector>

@@ -117,6 +117,22 @@ class Store(context: Context) {
         return base * (1 + fatigueLevel)
     }
 
+    /**
+     * The interval while the phone is locked (homework, work, time with family), longer or shorter than the
+     * usual one. 0 = the usual interval. Until it's chosen: 30 minutes if the usual interval is shorter, otherwise
+     * the usual one, so it never brings more reminders by itself.
+     */
+    var lockedIntervalMinutes: Int
+        get() = if (prefs.contains(KEY_LOCKED_INTERVAL)) prefs.getInt(KEY_LOCKED_INTERVAL, 0).coerceAtLeast(0)
+        else if (randomInterval || intervalMinutes < 30) 30 else 0
+        set(value) = putInt(KEY_LOCKED_INTERVAL, value)
+
+    /** The time between reminders while the phone is locked (×2 or ×3 like the usual one), or 0 for the usual. */
+    fun lockedGapMillis(): Long = lockedIntervalMinutes * 60_000L * (1 + fatigueLevel)
+
+    /** When a reminder is next allowed while the phone is locked: one locked interval after the last one. */
+    fun lockedDue(now: Long): Long = minOf(lastReminderAt, now) + lockedGapMillis()
+
     // MARK: Fatigue guard
 
     /** Remind less often after several unanswered reminders in a row (Settings → Reminders). */
@@ -243,6 +259,11 @@ class Store(context: Context) {
     var nextDue: Long
         get() = prefs.getLong(KEY_NEXT_DUE, 0L)
         set(value) = putLong(KEY_NEXT_DUE, value)
+
+    /** When the last reminder was shown (ms); the locked interval counts from it. */
+    var lastReminderAt: Long
+        get() = prefs.getLong(KEY_LAST_REMINDER, 0L)
+        set(value) = putLong(KEY_LAST_REMINDER, value)
 
     var lastZikrId: String?
         get() = prefs.getString(KEY_LAST_ZIKR, null)
@@ -705,8 +726,45 @@ class Store(context: Context) {
             return totalCount > 0 && (map[dayKey()] ?: 0) == 0 && (map[dayKey(daysAgo = 1)] ?: 0) == 0
         }
 
+    // MARK: Feature tour and daily tips (Tour.kt)
+
+    /** The welcome tour was shown (or the app was used before it existed, so it's not needed). */
+    var tourSeen: Boolean
+        get() = prefs.getBoolean(KEY_TOUR_SEEN, false)
+        set(value) = putBool(KEY_TOUR_SEEN, value)
+
+    /**
+     * True if the welcome tour should open: on the very first start only. Call before anything is scheduled:
+     * a scheduled reminder means the app was used before, and those people go straight to the daily tips.
+     */
+    fun wantsTour(): Boolean {
+        if (!prefs.contains(KEY_TOUR_SEEN)) tourSeen = prefs.contains(KEY_NEXT_DUE)
+        return !tourSeen
+    }
+
+    /** The day the welcome tour was shown: no tip that day. */
+    var tourDay: String?
+        get() = prefs.getString(KEY_TOUR_DAY, null)
+        set(value) = putString(KEY_TOUR_DAY, value)
+
+    /** The current tip (index into Features.tips), the day it was first shown, and the day it was closed. */
+    var tipIndex: Int
+        get() = prefs.getInt(KEY_TIP_INDEX, 0)
+        set(value) = putInt(KEY_TIP_INDEX, value)
+    var tipDay: String?
+        get() = prefs.getString(KEY_TIP_DAY, null)
+        set(value) = putString(KEY_TIP_DAY, value)
+    var tipClosedDay: String?
+        get() = prefs.getString(KEY_TIP_CLOSED, null)
+        set(value) = putString(KEY_TIP_CLOSED, value)
+
     companion object {
         const val PAUSED_FOREVER = Long.MAX_VALUE
+        private const val KEY_TOUR_SEEN = "tourSeen"
+        private const val KEY_TOUR_DAY = "tourDay"
+        private const val KEY_TIP_INDEX = "tipIndex"
+        private const val KEY_TIP_DAY = "tipDay"
+        private const val KEY_TIP_CLOSED = "tipClosedDay"
 
         /** Same format as the Mac app: "2026-11-20" style, not zero-padded. */
         fun dayKey(daysAgo: Int = 0): String {
@@ -717,6 +775,8 @@ class Store(context: Context) {
 
         private const val KEY_INTERVAL = "intervalMinutes"
         private const val KEY_RANDOM = "randomInterval"
+        private const val KEY_LOCKED_INTERVAL = "lockedIntervalMinutes"
+        private const val KEY_LAST_REMINDER = "lastReminderAt"
         private const val KEY_SOUND = "soundEnabled"
         private const val KEY_ALERT = "alertStyle"
         private const val KEY_LANGUAGE = "translationLanguage"

@@ -61,6 +61,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         addHero(animate)
         addReminderCard()
         addNotices()
+        addTip()
         addPrayers()
         addAdhkarTiles()
         addComingUp()
@@ -247,6 +248,35 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
                 }
             })
         }
+    }
+
+    /** "Did you know?": one feature a day (Tour.kt). × hides it until tomorrow; Try it opens where it's set up. */
+    private fun addTip() {
+        val tip = Tips.today(store) ?: return
+        val s = store.s
+        val card = card().apply { setPadding(dp(18), dp(10), dp(6), dp(16)) }
+        val top = horizontal().apply { gravity = Gravity.CENTER_VERTICAL }
+        top.addView(icon(R.drawable.ic_ui_spark, 14))
+        top.addView(caps(s.tipLabel, Palette.accent(this)).lp(width = 0, weight = 1f, start = 8))
+        top.addView(label("×", 24f, Palette.secondary(this)).apply {
+            gravity = Gravity.CENTER
+            contentDescription = s.tourClose
+            setOnClickListener { Tips.close(store); render(animate = false) }
+        }.lp(width = dp(44), height = dp(40)))
+        card.addView(top)
+        val row = horizontal()
+        row.addView(iconTile(tip.icon, 42, 20))
+        val texts = vertical()
+        texts.addView(label(tip.title(s), 16f, bold = true))
+        texts.addView(label(tip.body(s), 13.5f, Palette.secondary(this)).apply { setLineSpacing(0f, 1.1f) }.lp(top = 3))
+        row.addView(texts.lp(width = 0, weight = 1f, start = 12, end = 12))
+        card.addView(row.lp(top = 2))
+        val bottom = horizontal().apply { gravity = Gravity.CENTER_VERTICAL }
+        bottom.addView(pillButton(s.tipTry, primary = false) { Tips.close(store); tryIt(host, tip) }.lp(width = WRAP))
+        bottom.addView(View(this).lp(width = 0, weight = 1f))
+        bottom.addView(label(s.tipCount(store.tipIndex + 1, Features.tips.size), 12.5f, Palette.secondary(this)).lp(width = WRAP, end = 12))
+        card.addView(bottom.lp(top = 12))
+        content.addView(card.lp(top = 12))
     }
 
     private fun notice(title: String, body: String, button: String, onClick: () -> Unit): View = card().apply {

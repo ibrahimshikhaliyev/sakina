@@ -1,6 +1,6 @@
 <resources>
     <!-- Names in the widget picker and sample text for widget previews. The app's own text is in Strings.kt. -->
-    <string name="app_name">Zikr Reminder</string>
+    <string name="app_name">Zikra</string>
     <string name="widget_description">Current zikr, today\'s count and a Done button</string>
     <string name="widget_zikr_label">Current zikr</string>
     <string name="widget_tasbih_label">Tasbih</string>

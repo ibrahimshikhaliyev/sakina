@@ -11,6 +11,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -25,6 +26,25 @@ class ZikrListActivity : Activity() {
         super.onCreate(savedInstanceState)
         store = Store(this)
         content = setUpPage()
+        content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, dp(104)) // room for Add
+        addButton()
+        // Settings' "Add zikr": the form straight away, over the list the new zikr will join.
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_ADD, false)) content.post { edit(null) }
+    }
+
+    /** "Add zikr" stays at the bottom of the screen while the list scrolls under it. */
+    private fun addButton() {
+        val root = content.parent.parent as FrameLayout
+        val button = pillButton(store.s.addZikr, primary = true) { edit(null) }.apply { elevation = dp(8).toFloat() }
+        val params = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        params.setMargins(dp(18), 0, dp(18), dp(14))
+        root.addView(button, params)
+        button.setOnApplyWindowInsetsListener { view, insets ->
+            @Suppress("DEPRECATION")
+            (view.layoutParams as FrameLayout.LayoutParams).bottomMargin = insets.systemWindowInsetBottom + dp(14)
+            view.requestLayout()
+            insets
+        }
     }
 
     override fun onResume() {
@@ -49,8 +69,7 @@ class ZikrListActivity : Activity() {
         }.lp(top = 8, width = WRAP))
         content.addView(pageTitle(s.zikrList).lp(top = 4, start = 8))
         content.addView(label(s.zikrListHint, 15f, Palette.secondary(this)).lp(start = 8, end = 8))
-        content.addView(pillButton(s.addZikr, primary = true) { edit(null) }.lp(top = 16))
-        val files = horizontal().lp(top = 10)
+        val files = horizontal().lp(top = 16)
         files.addView(pillButton(s.export, primary = false) { exportList() }.lp(width = 0, weight = 1f, end = 5))
         files.addView(pillButton(s.import, primary = false) { importList() }.lp(width = 0, weight = 1f, start = 5))
         content.addView(files)
@@ -234,6 +253,8 @@ class ZikrListActivity : Activity() {
     }
 
     companion object {
+        /** Boolean: open the Add form straight away. */
+        const val EXTRA_ADD = "add"
         private const val REQUEST_EXPORT = 10
         private const val REQUEST_IMPORT = 11
     }

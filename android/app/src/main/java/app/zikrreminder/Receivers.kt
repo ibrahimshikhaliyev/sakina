@@ -119,6 +119,16 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         if (paused != 0L) store.pausedUntil = 0L // a pause has ended
 
+        // With a locked interval, the phone's state now decides: in use, the usual interval; locked (homework, work,
+        // time with family), the locked one. Not due in this state: look again later (Scheduler.nextCheck).
+        if (store.lockedGapMillis() > 0) {
+            val due = if (Notifier.isPhoneInUse(context)) store.nextDue else store.lockedDue(now)
+            if (now < due - 30_000L) {
+                Scheduler.recheck(context, store)
+                return
+            }
+        }
+
         // The last reminder is still waiting: it was ignored. Several in a row and the fatigue guard backs off.
         if (store.reminderPending) store.noteUnanswered()
         Notifier.showReminder(context, store)

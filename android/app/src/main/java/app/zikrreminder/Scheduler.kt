@@ -29,7 +29,30 @@ object Scheduler {
             val quietEnd = store.quietEnd(at) ?: break
             at = quietEnd + store.nextIntervalMillis()
         }
-        setAlarm(context, store, at)
+        store.nextDue = at
+        setAlarm(context, store)
+    }
+
+    /** No reminder now in the phone's current state (locked or in use): keeps the due time, looks again later. */
+    fun recheck(context: Context, store: Store) {
+        if (store.pausedUntil == Store.PAUSED_FOREVER || store.nextDue == 0L) return
+        setAlarm(context, store)
+    }
+
+    /**
+     * When the alarm fires. Without a locked interval: when the next reminder is due ([Store.nextDue]). With one,
+     * also when one is allowed while locked, and at the faster of the two paces in between, since the phone may
+     * be locked or unlocked meanwhile. No extra checks in a pause or quiet hours: nextDue is already after them.
+     */
+    private fun nextCheck(store: Store): Long {
+        val now = System.currentTimeMillis()
+        val due = store.nextDue
+        if (store.lockedGapMillis() == 0L) return due
+        var at = now + minOf(store.lockedGapMillis(), store.nextIntervalMillis())
+        store.lockedDue(now).takeIf { it > now }?.let { at = minOf(at, it) }
+        if (due > now) at = minOf(at, due)
+        if (at < due && (at < store.pausedUntil || store.quietEnd(at) != null)) at = due
+        return at
     }
 
     /** At app start, after a restart or an update: keeps a still-valid alarm time, otherwise reschedules. */
@@ -38,15 +61,17 @@ object Scheduler {
         val due = store.nextDue
         when {
             store.pausedUntil == Store.PAUSED_FOREVER -> cancel(context, store)
-            !store.isPaused && due > now && store.quietEnd(due) == null -> setAlarm(context, store, due)
+            !store.isPaused && due > now && store.quietEnd(due) == null -> setAlarm(context, store)
             else -> reschedule(context, store)
         }
         Events.schedule(context, store)
     }
 
-    private fun setAlarm(context: Context, store: Store, at: Long) {
+    private fun setAlarm(context: Context, store: Store) {
+        val at = nextCheck(store)
         exact(context, at, broadcast(context, 0, ReminderReceiver.ACTION_ALARM))
-        store.nextDue = at
+        // Due but the phone was locked: once it's in use, the reminder comes at the next check.
+        if (store.nextDue <= System.currentTimeMillis()) store.nextDue = at
         Widgets.updateAll(context) // they show the next reminder time
     }
 

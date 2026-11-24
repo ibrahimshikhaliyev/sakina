@@ -63,6 +63,8 @@
         </activity>
 
         <activity android:name=".ZikrListActivity" android:exported="false" />
+        <!-- The feature tour: on the very first start, and from Settings → Feature tour. -->
+        <activity android:name=".TourActivity" android:exported="false" />
         <!-- The Qibla compass: portrait only, so the phone's top edge is always "ahead". -->
         <activity android:name=".QiblaActivity" android:exported="false" android:screenOrientation="portrait" />
 
