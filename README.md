@@ -23,7 +23,7 @@ knows the Hijri calendar, and can ask you to pause for a breath before you open 
   <img src="docs/images/reminder-card-ru.png" width="400" alt="The reminder card in Russian">
 </p>
 
-> 📱 **Also for Android phones** (made for Samsung Galaxy): see the **[Android guide](android/README.md)**.
+> 📱 **Also for Android phones: Zikra** (made for Samsung Galaxy): see the **[Android guide](android/README.md)**.
 
 ---
 

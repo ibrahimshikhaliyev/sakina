@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="../docs/images/icon.png" width="112" alt="Zikr Reminder icon">
+  <img src="images/icon.png" width="112" alt="Zikra icon">
 </p>
 
-<h1 align="center">Zikr Reminder for Android</h1>
+<h1 align="center">Zikra</h1>
 
-<p align="center">The phone version of Zikr Reminder, made for Samsung Galaxy phones (works on any Android 10+ phone).</p>
+<p align="center">The phone companion of Zikr Reminder for Mac, made for Samsung Galaxy phones (works on any Android 10+ phone).</p>
 
 At your interval, a reminder pops up at the top of the screen with a zikr: the Arabic, the transliteration
 and its meaning. Say it, then **tap the reminder**. While you're using the phone it **stays at the top until
@@ -135,9 +135,9 @@ it and only get the tips.
 
 | Setting | Where | Why |
 |---|---|---|
-| **Battery: Unrestricted** | The app's **Allow** card, or **Settings → Apps → Zikr Reminder → Battery → Unrestricted** | Otherwise Samsung can delay or stop reminders |
+| **Battery: Unrestricted** | The app's **Allow** card, or **Settings → Apps → Zikra → Battery → Unrestricted** | Otherwise Samsung can delay or stop reminders |
 | **Never sleeping apps** | **Settings → Battery → Background usage limits → Never auto sleeping apps → +** | Extra protection from Samsung's "sleeping apps" |
-| **Full screen notifications: On** | The app's **Allow** card, or **Settings → Apps → Zikr Reminder → Notifications** | Lets the reminder stay on screen until you answer |
+| **Full screen notifications: On** | The app's **Allow** card, or **Settings → Apps → Zikra → Notifications** | Lets the reminder stay on screen until you answer |
 | **Pop-up style: Detailed** (recommended) | **Settings → Notifications → Notification pop-up style → Detailed** | Shows the zikr and the Готово / Пропустить buttons in the pop-up. With *Brief*, tapping the small bubble still counts. |
 
 ---
@@ -373,7 +373,7 @@ once.* After 5 seconds:
   than 2 minutes.
 
 **Turning it on** (once): the app asks for two permissions, one at a time, and opens the right page for each.
-Turn the switch on for Zikr Reminder and come back:
+Turn the switch on for Zikra and come back:
 
 1. **Usage access** (*Доступ к истории использования*): so the app can see *which* app you open. Nothing
    else: not what's on the screen, not your messages.
@@ -383,7 +383,7 @@ While it's on, a quiet notification *Pause before apps · On for Instagram, YouT
 panel (Android requires one for anything that keeps watching; you can swipe it away). It checks once a second
 only while the screen is on, and sleeps when the screen is off.
 
-If Android says **Restricted setting**, open **Settings → Apps → Zikr Reminder → ⋮ (top right) → Allow
+If Android says **Restricted setting**, open **Settings → Apps → Zikra → ⋮ (top right) → Allow
 restricted settings** and try again.
 
 *Why not Accessibility?* Version 2.3 first used Accessibility, but Google Play Protect blocks installing apps
@@ -465,7 +465,7 @@ the phone points the way; held upright, its back.
 
 The easy way: **⚙ Settings → Widgets and shortcuts**, tap a widget, then **Add** (Samsung asks
 *Add to Home screen?*). Or the usual way: touch and hold an empty spot on the home screen → **Widgets** →
-**Zikr Reminder**. Touch and hold a widget to move or resize it.
+**Zikra**. Touch and hold a widget to move or resize it.
 
 ### The widgets
 
@@ -494,7 +494,7 @@ The easy way: **⚙ Settings → Widgets and shortcuts**, tap a widget, then **A
 
 ### Shortcuts on the app icon
 
-Touch and hold the **Zikr Reminder** icon for **Тасбих**, **Утренние азкары**, **Вечерние азкары** and
+Touch and hold the **Zikra** icon for **Тасбих**, **Утренние азкары**, **Вечерние азкары** and
 **Напомнить сейчас** (shows a reminder card right away). Drag one onto the home screen to make it its own icon.
 
 <p align="center">
@@ -684,7 +684,7 @@ shows the switch off if the permission is missing). Coming home only needs the W
 
 **Pause before apps doesn't appear.**
 Open **⚙ Settings → Pause before apps**: if it says *Two permissions needed*, tap it. Also check the apps are
-chosen and that Samsung isn't putting Zikr Reminder to sleep ([Samsung settings](#samsung-settings-for-reliable-reminders)).
+chosen and that Samsung isn't putting Zikra to sleep ([Samsung settings](#samsung-settings-for-reliable-reminders)).
 
 **"App blocked to protect your device" (Google Play Protect) when installing.**
 Versions before the final 2.3 used Accessibility for *Pause before apps*, which Play Protect blocks for apps
@@ -695,7 +695,7 @@ Adjust it in **⚙ Settings → Islamic calendar → Hijri date**.
 
 **"Add" doesn't appear when I tap a widget in Settings.**
 Some home screens don't support adding widgets from apps. Touch and hold an empty spot on the home screen →
-**Widgets** → **Zikr Reminder** instead.
+**Widgets** → **Zikra** instead.
 
 ---
 
