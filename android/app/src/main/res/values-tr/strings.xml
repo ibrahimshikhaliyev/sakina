@@ -1,0 +1,45 @@
+<resources>
+    <!-- Widget listesi ve önizlemeleri için Türkçe adlar. -->
+    <string name="widget_description">Güncel zikir, bugünkü sayı ve Tamam düğmesi</string>
+    <string name="widget_zikr_label">Güncel zikir</string>
+    <string name="widget_tasbih_label">Tesbih</string>
+    <string name="widget_tasbih_description">Namazdan sonra 33 · 33 · 34 saymak için dokunun</string>
+    <string name="widget_prayer_label">Sonraki namaz</string>
+    <string name="widget_prayer_description">Sonraki namaza kalan süre. Uzatırsanız tüm namaz vakitleri görünür.</string>
+    <string name="widget_times_label">Namaz vakitleri</string>
+    <string name="widget_times_description">Bugünün tüm namaz vakitleri simgeleriyle; şimdiki vakit dolu, sonraki çerçeveli</string>
+    <string name="widget_done_label">Tamam düğmesi</string>
+    <string name="widget_done_description">Bir dokunuş bir zikir sayar</string>
+    <string name="widget_adhkar_label">Zikirler</string>
+    <string name="widget_adhkar_description">Sabah ya da akşam zikirleri: kaçını okuduğunuz</string>
+    <string name="widget_progress_label">Bugün</string>
+    <string name="widget_progress_description">Günlük hedefe ilerleme ve bu ay zikir yaptığınız günler</string>
+    <string name="widget_week_label">Son 7 gün</string>
+    <string name="widget_week_description">Son 7 günün her birindeki zikir sayınız</string>
+    <string name="widget_status_label">Hatırlatmalar</string>
+    <string name="widget_status_description">Sonraki hatırlatmanın ne zaman geleceği ve Duraklat düğmesi</string>
+    <string name="tile_label">Zikir</string>
+    <string name="preview_done">Tamam</string>
+    <string name="preview_today">Bugün</string>
+    <string name="preview_streak">🌿 18 / 20 gün</string>
+    <string name="preview_next_prayer">Sonraki namaz</string>
+    <string name="preview_countdown">1:12:05 sonra</string>
+    <string name="preview_fajr">Sabah</string>
+    <string name="preview_sunrise">Güneş</string>
+    <string name="preview_dhuhr">Öğle</string>
+    <string name="preview_asr">İkindi</string>
+    <string name="preview_maghrib">Akşam</string>
+    <string name="preview_isha">Yatsı</string>
+    <string name="preview_morning_adhkar">Sabah zikirleri</string>
+    <string name="preview_adhkar_progress">3 / 12</string>
+    <string name="preview_week_title">Geçmiş · 7 gün</string>
+    <string name="preview_week_average">Ortalama: günde 52</string>
+    <string name="preview_mon">Pzt</string>
+    <string name="preview_tue">Sal</string>
+    <string name="preview_wed">Çar</string>
+    <string name="preview_thu">Per</string>
+    <string name="preview_fri">Cum</string>
+    <string name="preview_sat">Cmt</string>
+    <string name="preview_sun">Paz</string>
+    <string name="preview_next_at">Sonraki</string>
+</resources>

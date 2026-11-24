@@ -228,6 +228,25 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             if (store.momentBedtime) addView(settingRow(s.bedtimeFrom, time(store.bedtimeMinute)) { chooseBedtime() })
         })
 
+        // Times for dua, and My duas
+        content.addView(section(SettingsSection.DUA, s.timesForDua, R.drawable.ic_ui_dua))
+        content.addView(card().apply {
+            addView(settingRow(s.myDuas, s.duaCount(store.duas.count { !it.answered })) {
+                startActivity(DuaActivity.intent(this@SettingsPage))
+            })
+            addView(divider())
+            if (!store.hasLocation) {
+                addView(label(s.duaNeedsLocation, 13f, Palette.secondary(context)).apply { setPadding(dp(20), dp(12), dp(20), dp(2)) })
+            }
+            fun duaSwitch(time: DuaTime, hint: String, set: (Boolean) -> Unit) =
+                switchRow(s.duaTimeName(time), time.enabled(store), hint) { set(it); Events.schedule(this@SettingsPage, store) }
+            addView(duaSwitch(DuaTime.FRIDAY, s.duaFridayHint) { store.duaFriday = it })
+            addView(divider())
+            addView(duaSwitch(DuaTime.LAST_THIRD, s.duaLastThirdHint) { store.duaLastThird = it })
+            addView(divider())
+            addView(duaSwitch(DuaTime.ADHAN, s.duaAdhanHint) { store.duaAdhan = it })
+        })
+
         // Islamic calendar
         content.addView(section(SettingsSection.CALENDAR, s.sectionCalendar, R.drawable.ic_ui_cal))
         content.addView(card().apply {
@@ -265,6 +284,8 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             })
             addView(divider())
             addView(settingRow(s.appPauseApps, pauseAppsText()) { chooseApps() })
+            addView(divider())
+            addView(settingRow(s.appPauseTimes, s.timesCount(store.pauseZikrTimes)) { choosePauseTimes() })
             if (store.appPause && !ready) {
                 addView(divider())
                 addView(settingRow(s.appPauseSetupTitle, s.appPauseSetupShort) { setUpAppPause() })
@@ -466,6 +487,15 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         choose(s.asr, listOf(s.asrStandard, s.asrHanafi), if (store.asrHanafi) 1 else 0) {
             store.asrHanafi = it == 1
             Events.schedule(this, store)
+        }
+    }
+
+    /** How many times to say the zikr on the pause before an app. */
+    private fun choosePauseTimes() {
+        val s = store.s
+        val options = listOf(1, 3, 5, 10, 33)
+        choose(s.appPauseTimes, options.map { s.timesCount(it) }, options.indexOf(store.pauseZikrTimes).coerceAtLeast(0)) {
+            store.pauseZikrTimes = options[it]
         }
     }
 

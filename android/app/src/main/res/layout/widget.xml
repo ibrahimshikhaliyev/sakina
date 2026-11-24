@@ -43,6 +43,7 @@
 
     <TextView
         android:id="@+id/widget_arabic"
+        android:fontFamily="@font/amiri"
         android:text="سُبْحَانَ اللَّهِ"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

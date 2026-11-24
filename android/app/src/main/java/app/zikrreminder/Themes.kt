@@ -9,19 +9,25 @@ import android.os.Build
  * The colour themes in Settings → Appearance. All are calm (muted, no red/orange) and every text colour
  * meets WCAG AA contrast (white on fill ≥ 5.4:1, accent and gold text ≥ 4.5:1, body text ≥ 7:1).
  */
-enum class AppTheme(val english: String, val russian: String, val alwaysDark: Boolean = false) {
+enum class AppTheme(
+    val english: String,
+    val russian: String,
+    val azerbaijani: String,
+    val turkish: String,
+    val alwaysDark: Boolean = false,
+) {
     // Light or dark with the phone (the first row in Settings):
-    SAGE("Sage", "Шалфей"),
-    SEA("Sea", "Море"),
-    SAND("Sand", "Песок"),
-    SKY("Sky", "Небо"),
+    SAGE("Sage", "Шалфей", "Adaçayı", "Adaçayı"),
+    SEA("Sea", "Море", "Dəniz", "Deniz"),
+    SAND("Sand", "Песок", "Qum", "Kum"),
+    SKY("Sky", "Небо", "Səma", "Gökyüzü"),
     // Always dark, a night sky behind glass (the second row):
-    NIGHT("Night", "Ночь", alwaysDark = true),
-    EMERALD("Emerald", "Изумруд", alwaysDark = true),
-    DUSK("Dusk", "Сумерки", alwaysDark = true),
-    MOON("Moon", "Луна", alwaysDark = true);
+    NIGHT("Night", "Ночь", "Gecə", "Gece", alwaysDark = true),
+    EMERALD("Emerald", "Изумруд", "Zümrüd", "Zümrüt", alwaysDark = true),
+    DUSK("Dusk", "Сумерки", "Alatoran", "Alacakaranlık", alwaysDark = true),
+    MOON("Moon", "Луна", "Ay", "Ay", alwaysDark = true);
 
-    fun displayName(language: TranslationLanguage) = if (language == TranslationLanguage.RUSSIAN) russian else english
+    fun displayName(language: TranslationLanguage) = language.pick(english, russian, azerbaijani, turkish)
 }
 
 /** One theme in light or dark mode. Colours are ARGB ints. */

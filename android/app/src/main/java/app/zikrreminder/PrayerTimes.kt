@@ -24,19 +24,21 @@ enum class PrayerMethod(
     val maghribAngle: Double?,
     val english: String,
     val russian: String,
+    val azerbaijani: String,
+    val turkish: String,
 ) {
-    MWL(18.0, 17.0, null, null, "Muslim World League", "Всемирная исламская лига"),
-    RUSSIA(16.0, 15.0, null, null, "Russia (Spiritual Administration of Muslims)", "Россия (Духовное управление мусульман)"),
-    TURKEY(18.0, 17.0, null, null, "Turkey (Diyanet)", "Турция (Диянет)"),
-    ISNA(15.0, 15.0, null, null, "North America (ISNA)", "Северная Америка (ISNA)"),
-    EGYPT(19.5, 17.5, null, null, "Egypt", "Египет"),
-    MAKKAH(18.5, null, 90, null, "Umm al-Qura, Makkah", "Умм аль-Кура, Мекка"),
-    KARACHI(18.0, 18.0, null, null, "Karachi", "Карачи"),
-    TEHRAN(17.7, 14.0, null, 4.5, "Tehran", "Тегеран"),
-    JAFARI(16.0, 14.0, null, 4.0, "Shia Ithna-Ashari (Jafari)", "Шиитский (Джафари)");
+    MWL(18.0, 17.0, null, null, "Muslim World League", "Всемирная исламская лига", "Dünya Müsəlman Liqası", "Dünya Müslüman Birliği"),
+    RUSSIA(16.0, 15.0, null, null, "Russia (Spiritual Administration of Muslims)", "Россия (Духовное управление мусульман)",
+        "Rusiya (Müsəlmanların Dini İdarəsi)", "Rusya (Müslümanlar Dini İdaresi)"),
+    TURKEY(18.0, 17.0, null, null, "Turkey (Diyanet)", "Турция (Диянет)", "Türkiyə (Diyanət)", "Türkiye (Diyanet)"),
+    ISNA(15.0, 15.0, null, null, "North America (ISNA)", "Северная Америка (ISNA)", "Şimali Amerika (ISNA)", "Kuzey Amerika (ISNA)"),
+    EGYPT(19.5, 17.5, null, null, "Egypt", "Египет", "Misir", "Mısır"),
+    MAKKAH(18.5, null, 90, null, "Umm al-Qura, Makkah", "Умм аль-Кура, Мекка", "Ümmül-Qura, Məkkə", "Ümmü'l-Kurâ, Mekke"),
+    KARACHI(18.0, 18.0, null, null, "Karachi", "Карачи", "Karaçi", "Karaçi"),
+    TEHRAN(17.7, 14.0, null, 4.5, "Tehran", "Тегеран", "Tehran", "Tahran"),
+    JAFARI(16.0, 14.0, null, 4.0, "Shia Ithna-Ashari (Jafari)", "Шиитский (Джафари)", "Şiə İsna-əşəri (Cəfəri)", "Şii İsnaaşeri (Caferi)");
 
-    fun displayName(language: TranslationLanguage) =
-        if (language == TranslationLanguage.RUSSIAN) russian else english
+    fun displayName(language: TranslationLanguage) = language.pick(english, russian, azerbaijani, turkish)
 }
 
 /**

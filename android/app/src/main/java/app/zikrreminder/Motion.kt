@@ -3,17 +3,20 @@ package app.zikrreminder
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
+import android.animation.TimeAnimator
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
@@ -22,6 +25,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
@@ -112,10 +116,14 @@ class Sparkles(context: Context, private val cx: Float, private val cy: Float, p
     companion object {
         /** Bursts over the whole screen at [view]'s centre; removes itself afterwards. */
         fun burst(activity: Activity, view: View, gold: Boolean = false) {
+            burst(activity.window.decorView as? ViewGroup ?: return, view, gold)
+        }
+
+        /** The same inside [root], which fills its window (e.g. the pause drawn over other apps). */
+        fun burst(root: ViewGroup, view: View, gold: Boolean = false) {
             if (!animationsOn) return
-            val root = activity.window.decorView as? ViewGroup ?: return
             val loc = IntArray(2).also { view.getLocationInWindow(it) }
-            val sparkles = Sparkles(activity, loc[0] + view.width / 2f, loc[1] + view.height / 2f, gold)
+            val sparkles = Sparkles(root.context, loc[0] + view.width / 2f, loc[1] + view.height / 2f, gold)
             root.addView(sparkles, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = 1100
@@ -176,51 +184,219 @@ class StarView(context: Context) : View(context) {
     }
 }
 
-/** Soft circles that slowly grow (breathe in, 4 s) and shrink (breathe out, 4 s). */
-class BreathingView(context: Context) : View(context) {
-    /** Called with true when breathing in starts, false when breathing out starts. */
-    var onPhase: ((Boolean) -> Unit)? = null
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = context.dp(2).toFloat(); color = Palette.accent(context); alpha = 90
+/**
+ * "Zikr time" (the pause before an app): a soft glow, the slowly turning star, and a ring with one bead for each
+ * time to say the zikr. [tap] lights the next bead with a ripple; the last one turns everything gold and draws a
+ * check. With "Remove animations" on, it all stays still and simply changes.
+ */
+class ZikrCircle(context: Context, private val target: Int) : View(context) {
+    var count = 0
+        private set
+    val done: Boolean get() = count >= target
+
+    private val dark = Palette.isDark(context)
+    private val accent = Palette.accent(context)
+    private val gold = Palette.goldShape(context)
+
+    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var glowAccent: RadialGradient? = null
+    private var glowGold: RadialGradient? = null
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = if (dark) Color.argb(18, 255, 255, 255) else withAlpha(accent, 0.07f)
     }
-    private val outer = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Palette.greenSoft(context) }
-    private val inner = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Palette.accent(context); alpha = 50 }
-    private var t = if (animationsOn) 0f else 1f
-    private var animator: ValueAnimator? = null
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = context.dpf(1.2f) }
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = context.dpf(3f)
+        color = if (dark) Color.argb(30, 255, 255, 255) else withAlpha(accent, 0.16f)
+    }
+    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = context.dpf(3.5f); strokeCap = Paint.Cap.ROUND
+    }
+    private val bead = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ripple = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val number = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = context.serif
+        color = if (dark) blend(Palette.text(context), gold, 0.35f) else Palette.text(context)
+    }
+    private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; color = Palette.secondary(context) }
+    private val check = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; color = gold
+    }
+    private val checkPath = Path()
+    private val checkPart = Path()
+    private val measure = PathMeasure()
+    private val oval = RectF()
+
+    private val still = !animationsOn
+    private var clock: TimeAnimator? = null
+    /** Time (ms) since the circle appeared; drives everything that moves. */
+    private var time = 0L
+    /** The ring's fill as drawn: follows count / target smoothly. */
+    private var shown = 0f
+    private var tapAt = Long.MIN_VALUE / 2
+    private var doneAt = Long.MIN_VALUE / 2
+    private val ripples = ArrayDeque<Long>()
+
+    /** One more time said. True when that was the last one. */
+    fun tap(): Boolean {
+        if (done) return false
+        count++
+        tapAt = time
+        ripples.addLast(time)
+        while (ripples.size > 4) ripples.removeFirst()
+        if (done) doneAt = time
+        if (still) shown = count.toFloat() / target
+        invalidate()
+        return done
+    }
+
+    /** 0 → 1 over [duration] ms from [start] (always 1 when animations are off). */
+    private fun phase(start: Long, duration: Long, delay: Long = 0): Float =
+        if (still) 1f else ((time - start - delay).toFloat() / duration).coerceIn(0f, 1f)
+
+    private fun easeOut(x: Float) = 1 - (1 - x) * (1 - x) * (1 - x)
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        val r = min(w, h) / 2f
+        fun gradient(c: Int) = RadialGradient(
+            w / 2f, h / 2f, r,
+            intArrayOf(withAlpha(c, if (dark) 0.34f else 0.22f), withAlpha(c, if (dark) 0.12f else 0.08f), Color.TRANSPARENT),
+            floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP,
+        )
+        glowAccent = gradient(accent)
+        glowGold = gradient(gold)
+        val ring = r - context.dpf(14f)
+        checkPath.reset()
+        checkPath.moveTo(w / 2f - ring * 0.22f, h / 2f + ring * 0.01f)
+        checkPath.lineTo(w / 2f - ring * 0.06f, h / 2f + ring * 0.17f)
+        checkPath.lineTo(w / 2f + ring * 0.24f, h / 2f - ring * 0.15f)
+        measure.setPath(checkPath, false)
+    }
 
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f
         val cy = height / 2f
-        val max = min(width, height) / 2f - ring.strokeWidth
-        val r = max * (0.62f + 0.38f * t)
-        canvas.drawCircle(cx, cy, r, outer)
-        canvas.drawCircle(cx, cy, r * 0.72f, inner)
-        canvas.drawCircle(cx, cy, max, ring)
+        val ring = min(width, height) / 2f - context.dpf(14f)
+        val inner = ring * 0.64f
+        val gilt = if (done) phase(doneAt, 700) else 0f // 0 → 1 as it all turns gold
+        val wave = if (still) 0.5f else (0.5f - 0.5f * cos(2 * PI * time / 5_000.0)).toFloat()
+
+        // The glow: swells and settles slowly; flares once when done.
+        val flare = if (done && !still) sin(PI * phase(doneAt, 900)).toFloat() else 0f
+        canvas.save()
+        val s = 0.9f + 0.08f * wave + 0.1f * flare
+        canvas.scale(s, s, cx, cy)
+        glow.shader = glowAccent; glow.alpha = (255 * (1 - gilt)).toInt()
+        canvas.drawCircle(cx, cy, min(width, height) / 2f, glow)
+        glow.shader = glowGold; glow.alpha = (255 * gilt).toInt()
+        canvas.drawCircle(cx, cy, min(width, height) / 2f, glow)
+        canvas.restore()
+
+        // The disc and the star turning behind the number.
+        val color = blend(accent, gold, gilt)
+        canvas.drawCircle(cx, cy, inner, disc)
+        line.color = withAlpha(color, 0.35f)
+        canvas.drawCircle(cx, cy, inner, line)
+        line.color = withAlpha(color, 0.18f)
+        canvas.save()
+        canvas.rotate((time % 90_000) / 90_000f * 360f, cx, cy)
+        val half = inner * 0.78f / 1.4142f
+        for (angle in listOf(0f, 45f)) {
+            canvas.save()
+            canvas.rotate(angle, cx, cy)
+            canvas.drawRect(cx - half, cy - half, cx + half, cy + half, line)
+            canvas.restore()
+        }
+        canvas.restore()
+
+        // Ripples from each tap, from the disc out to the ring.
+        for (at in ripples) {
+            val p = phase(at, 650)
+            if (p >= 1f) continue
+            val e = easeOut(p)
+            ripple.color = color
+            ripple.alpha = (150 * (1 - p)).toInt()
+            ripple.strokeWidth = context.dpf(2.5f) * (1 - p) + context.dpf(0.5f)
+            canvas.drawCircle(cx, cy, inner + (ring + context.dpf(8f) - inner) * e, ripple)
+        }
+
+        // The ring and its fill.
+        canvas.drawCircle(cx, cy, ring, track)
+        if (shown > 0f) {
+            arc.color = color
+            if (dark) arc.setShadowLayer(context.dpf(6f), 0f, 0f, withAlpha(color, 0.7f)) else arc.clearShadowLayer()
+            oval.set(cx - ring, cy - ring, cx + ring, cy + ring)
+            canvas.drawArc(oval, -90f, 360f * shown.coerceAtMost(1f), false, arc)
+        }
+
+        // Beads: bead i sits where the fill reaches after i + 1 times. The next one to light breathes softly.
+        val size = if (target <= 10) context.dpf(5f) else if (target <= 20) context.dpf(3.6f) else context.dpf(2.6f)
+        for (i in 0 until target) {
+            val angle = -PI / 2 + 2 * PI * (i + 1) / target
+            val x = cx + (ring * cos(angle)).toFloat()
+            val y = cy + (ring * sin(angle)).toFloat()
+            val lit = shown * target >= i + 1 - 0.02f
+            if (lit) {
+                val pop = if (i == count - 1 && !still) 1f + 0.55f * sin(PI * phase(tapAt, 380)).toFloat() else 1f
+                bead.style = Paint.Style.FILL
+                bead.color = blend(gold, Color.WHITE, if (dark) 0.15f else 0f)
+                if (dark) bead.setShadowLayer(context.dpf(5f), 0f, 0f, withAlpha(gold, 0.8f)) else bead.clearShadowLayer()
+                canvas.drawCircle(x, y, size * pop, bead)
+            } else {
+                val next = i == count && !still
+                val breathe = if (next) (0.5f - 0.5f * cos(2 * PI * time / 1_600.0)).toFloat() else 0f
+                bead.clearShadowLayer()
+                bead.style = Paint.Style.FILL
+                bead.color = if (dark) Palette.page(context) else Color.WHITE
+                canvas.drawCircle(x, y, size * (1 + 0.3f * breathe), bead)
+                bead.style = Paint.Style.STROKE
+                bead.strokeWidth = context.dpf(1.4f)
+                bead.color = withAlpha(accent, if (next) 0.55f + 0.45f * breathe else 0.45f)
+                canvas.drawCircle(x, y, size * (1 + 0.3f * breathe), bead)
+            }
+        }
+
+        // The count, which gives way to a check.
+        val fade = if (done) 1 - phase(doneAt, 260) else 1f
+        if (fade > 0f) {
+            val pop = if (still) 1f else 1f + 0.14f * sin(PI * phase(tapAt, 300)).toFloat()
+            number.textSize = ring * 0.5f * pop
+            number.alpha = (255 * fade).toInt()
+            canvas.drawText("$count", cx, cy + number.textSize * 0.3f, number)
+            small.textSize = ring * 0.15f
+            small.alpha = (255 * fade).toInt()
+            canvas.drawText("/ $target", cx, cy + ring * 0.42f, small)
+        }
+        val drawn = if (done) phase(doneAt, 420, delay = 180) else 0f
+        if (drawn > 0f) {
+            check.strokeWidth = ring * 0.075f
+            if (dark) check.setShadowLayer(context.dpf(6f), 0f, 0f, withAlpha(gold, 0.7f))
+            checkPart.reset()
+            measure.getSegment(0f, measure.length * easeOut(drawn), checkPart, true)
+            canvas.drawPath(checkPart, check)
+        }
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (!animationsOn) return
-        animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 4_000
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.REVERSE
-            interpolator = AccelerateDecelerateInterpolator()
-            addUpdateListener { t = it.animatedValue as Float; invalidate() }
-            addListener(object : AnimatorListenerAdapter() {
-                private var inhale = true
-                override fun onAnimationStart(animation: Animator) = onPhase?.invoke(true) ?: Unit
-                override fun onAnimationRepeat(animation: Animator) {
-                    inhale = !inhale
-                    onPhase?.invoke(inhale)
-                }
-            })
+        if (still) return
+        clock = TimeAnimator().apply {
+            setTimeListener { _, total, delta ->
+                time = total
+                val goal = count.toFloat() / target
+                shown += (goal - shown) * (1 - exp(-delta / 110.0)).toFloat()
+                if (abs(goal - shown) < 0.001f) shown = goal
+                invalidate()
+            }
             start()
         }
     }
 
     override fun onDetachedFromWindow() {
-        animator?.cancel()
+        clock?.cancel()
+        clock = null
         super.onDetachedFromWindow()
     }
 }

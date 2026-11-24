@@ -98,6 +98,36 @@ fun blend(a: Int, b: Int, t: Float): Int {
 /** The display face for big numbers and titles (the phone's serif, Noto Serif on most). */
 val Context.serif: Typeface get() = Typeface.create(Typeface.SERIF, 500, false)
 
+/**
+ * Amiri (res/font/amiri.ttf), a classical Naskh typeface in the style of old Qur'an printing, for every Arabic text.
+ * SIL Open Font License, copy in assets/licenses/Amiri-OFL.txt.
+ */
+object ArabicFont {
+    /**
+     * Amiri's letters are smaller than the phone's Arabic at the same size (its tall vowel marks take the room),
+     * so Arabic sizes are scaled up by this much.
+     */
+    const val SCALE = 1.12f
+    private var face: Typeface? = null
+
+    fun face(context: Context): Typeface =
+        face ?: runCatching { context.applicationContext.resources.getFont(R.font.amiri) }.getOrDefault(Typeface.SERIF).also { face = it }
+}
+
+val Context.arabicFace: Typeface get() = ArabicFont.face(this)
+
+/** Arabic text in Amiri, right to left: centred, or along the right edge with [center] false. */
+fun Context.arabic(text: CharSequence, sizeSp: Float, color: Int = Palette.text(this), center: Boolean = true): TextView =
+    label(text, sizeSp * ArabicFont.SCALE, color).apply {
+        typeface = arabicFace
+        textDirection = View.TEXT_DIRECTION_RTL
+        gravity = if (center) Gravity.CENTER else Gravity.RIGHT
+        includeFontPadding = false
+        setLineSpacing(0f, 1.18f)
+        // The vowel marks reach above and below the line; a little padding keeps them from being clipped.
+        setPadding(0, dp(6), 0, dp(4))
+    }
+
 /** Sets LinearLayout params; margins are in dp. */
 fun <T : View> T.lp(
     top: Int = 0, bottom: Int = 0, start: Int = 0, end: Int = 0,
@@ -128,9 +158,12 @@ fun Context.label(
     if (bold) setTypeface(typeface, Typeface.BOLD)
 }
 
+/** Upper case in the app's language, so a Turkish or Azerbaijani i becomes İ, not I. */
+fun Context.upper(text: String): String = text.uppercase(Store(this).translationLanguage.locale)
+
 /** Small capitals with wide letter spacing, for labels above things ("PRAYER · MOSCOW"). */
 fun Context.caps(text: String, color: Int = Palette.secondary(this), sizeSp: Float = 11.5f): TextView =
-    label(text.uppercase(), sizeSp, color, bold = true).apply { letterSpacing = 0.14f }
+    label(upper(text), sizeSp, color, bold = true).apply { letterSpacing = 0.14f }
 
 /** Big serif text: titles and numbers. */
 fun Context.display(text: CharSequence, sizeSp: Float, color: Int = Palette.text(this)): TextView =
@@ -256,7 +289,8 @@ fun Context.circleButton(res: Int, description: String, sizeDp: Int = 50, glow: 
     FrameLayout(this).apply {
         val fill = if (glow) buttonFill(sizeDp) else ghostFill(sizeDp)
         background = RippleDrawable(ColorStateList.valueOf(Color.argb(50, 255, 255, 255)), fill, null)
-        addView(icon(res, 21, if (glow) Palette.onButton(context) else Palette.text(context)).flp(dp(21), dp(21), Gravity.CENTER))
+        val iconDp = (sizeDp * 21 / 50).coerceAtLeast(15)
+        addView(icon(res, iconDp, if (glow) Palette.onButton(context) else Palette.text(context)).flp(dp(iconDp), dp(iconDp), Gravity.CENTER))
         contentDescription = description
         isClickable = true
         setOnClickListener { onClick() }

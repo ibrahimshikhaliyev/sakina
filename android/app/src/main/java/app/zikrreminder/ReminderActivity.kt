@@ -42,15 +42,21 @@ class ReminderActivity : Activity() {
         val card = card().apply {
             setPadding(dp(22), dp(18), dp(22), dp(20))
             isClickable = true // taps on the card don't close it
-            addView(label("Zikra · ${s.todayOfGoal(store.todayCount, store.dailyGoal)}", 13f, Palette.secondary(context)))
+            addView(horizontal().apply {
+                addView(label("Zikra · ${s.todayOfGoal(store.todayCount, store.dailyGoal)}", 13f, Palette.secondary(context)).lp(width = 0, weight = 1f))
+                // Share the zikr as a picture; the reminder stays open.
+                addView(circleButton(R.drawable.ic_ui_share, s.share, 34) {
+                    ShareCard.share(this@ReminderActivity, ShareCard.Content(
+                        zikr.arabic, zikr.transliteration, zikr.meaning(language),
+                        virtue?.text(language), virtue?.source?.text(language),
+                    ))
+                }.lp(width = dp(34), height = dp(34)))
+            })
             if (zikr.arabic.isNotEmpty()) {
                 // The Arabic over a faint eight-pointed star that turns very slowly.
                 val stage = FrameLayout(context)
                 stage.addView(StarView(context), FrameLayout.LayoutParams(dp(132), dp(132), Gravity.CENTER))
-                val arabic = label(zikr.arabic, 30f).apply {
-                    gravity = Gravity.CENTER
-                    textDirection = View.TEXT_DIRECTION_RTL
-                }
+                val arabic = arabic(zikr.arabic, 30f)
                 stage.addView(arabic, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER))
                 stage.minimumHeight = dp(132)
                 addView(stage.lp(top = 4))

@@ -1,8 +1,8 @@
 package app.zikrreminder
 
 /**
- * Every word the app shows, in English and Russian. The interface follows the Language setting.
- * Strings is abstract, so a missing translation is a compile error.
+ * Every word the app shows, in English, Russian (here), Azerbaijani (StringsAz.kt) and Turkish (StringsTr.kt).
+ * The interface follows the Language setting. Strings is abstract, so a missing translation is a compile error.
  */
 abstract class Strings {
     // Common
@@ -163,8 +163,7 @@ abstract class Strings {
     abstract val editZikr: String
     abstract val arabic: String
     abstract val transliteration: String
-    abstract val englishMeaning: String
-    abstract val russianMeaning: String
+    abstract fun meaningIn(language: TranslationLanguage): String // label of a zikr's meaning field
     abstract val formHint: String
     abstract val formError: String
     abstract val deleteTitle: String
@@ -248,9 +247,8 @@ abstract class Strings {
     abstract val momentComingTitle: String
     abstract val momentRidingTitle: String
     abstract fun pauseBefore(app: String): String
-    abstract val breatheIn: String
-    abstract val breatheOut: String
-    abstract val pauseHint: String
+    abstract val zikrTime: String
+    abstract fun pauseHint(n: Int): String
     abstract val notNow: String
     abstract fun continueTo(app: String): String
     abstract fun closedToday(n: Int): String
@@ -293,6 +291,8 @@ abstract class Strings {
     abstract val appPause: String
     abstract val appPauseHint: String
     abstract val appPauseApps: String
+    abstract val appPauseTimes: String
+    abstract fun timesCount(n: Int): String
     abstract val appPauseNone: String
     abstract val appPauseSetupTitle: String
     abstract val appPauseSetupShort: String
@@ -370,6 +370,53 @@ abstract class Strings {
     abstract val featuresSection: String
     abstract val featuresRow: String
     abstract fun featuresRowHint(count: Int): String
+
+    // Share
+    abstract val share: String
+    abstract val shareTitle: String
+    abstract val shareFailed: String
+
+    // My duas and times for dua
+    abstract val myDuas: String
+    abstract val addDua: String
+    abstract val editDua: String
+    abstract val duasIntro: String
+    abstract val timesForDua: String
+    abstract fun duaTimeName(time: DuaTime): String
+    abstract fun duaTimeShort(time: DuaTime): String
+    abstract fun duaTimeWhen(time: DuaTime): String
+    abstract fun duaNotifText(time: DuaTime): String
+    abstract fun duaNotifYours(n: Int): String
+    abstract fun duaUntil(time: String): String
+    abstract fun duaNow(name: String, until: String): String
+    abstract fun duaNext(name: String, at: String): String
+    abstract fun duaAdhanNext(prayer: String, at: String): String
+    abstract fun duaCount(n: Int): String
+    abstract val duaReminders: String
+    abstract val duaNeedsLocationTitle: String
+    abstract val duaNeedsLocation: String
+    abstract val duaNeedsLocationShort: String
+    abstract val duaEmpty: String
+    abstract val duasAnswered: String
+    abstract fun answeredOn(date: String): String
+    abstract val suggestedDuas: String
+    abstract val suggestedDuasHint: String
+    abstract val duaAdded: String
+    abstract val duaText: String
+    abstract val duaTextHint: String
+    abstract val duaArabic: String
+    abstract val duaAnsweredSwitch: String
+    abstract val duaAnsweredHint: String
+    abstract val duaFormError: String
+    abstract val duaDeleteMessage: String
+    abstract val duaFridayHint: String
+    abstract val duaLastThirdHint: String
+    abstract val duaAdhanHint: String
+    abstract val channelDua: String
+    abstract val channelDuaQuiet: String
+    abstract val tipDuaTitle: String
+    abstract val tipDuaBody: String
+
 }
 
 /** Russian plural: 1 минута, 2 минуты, 5 минут. */
@@ -541,9 +588,13 @@ object En : Strings() {
     override val editZikr = "Edit zikr"
     override val arabic = "Arabic"
     override val transliteration = "Transliteration"
-    override val englishMeaning = "English meaning"
-    override val russianMeaning = "Russian meaning"
-    override val formHint = "Fill in the Arabic, the transliteration, or both. The meanings are optional: if one is empty, the reminder shows the other."
+    override fun meaningIn(language: TranslationLanguage) = when (language) {
+        TranslationLanguage.ENGLISH -> "English meaning"
+        TranslationLanguage.RUSSIAN -> "Russian meaning"
+        TranslationLanguage.AZERBAIJANI -> "Azerbaijani meaning"
+        TranslationLanguage.TURKISH -> "Turkish meaning"
+    }
+    override val formHint = "Fill in the Arabic, the transliteration, or both. The meanings are optional: if yours is empty, the reminder shows another."
     override val formError = "Fill in the Arabic or the transliteration"
     override val deleteTitle = "Delete this zikr?"
     override fun deleteMessage(name: String) = "$name will be removed from your list."
@@ -606,7 +657,7 @@ object En : Strings() {
         "Current zikr" to "4 × 2 · the zikr, today's count and Done",
         "Tasbih" to "2 × 2 · tap to count 33 · 33 · 34",
         "Next prayer" to "4 × 1 · countdown; make it taller for all times",
-        "Prayer times" to "4 × 1 · all times with icons, the next one highlighted",
+        "Prayer times" to "4 × 1 · all times with icons, now and next highlighted",
         "Done button" to "1 × 1 · one tap counts one zikr",
         "Adhkar" to "4 × 1 · morning or evening, how many you've read",
         "Today" to "2 × 2 · progress to your goal, and days this month",
@@ -642,9 +693,8 @@ object En : Strings() {
     override val momentComingTitle = "Coming home"
     override val momentRidingTitle = "In the car"
     override fun pauseBefore(app: String) = "Before $app"
-    override val breatheIn = "Breathe in…"
-    override val breatheOut = "Breathe out…"
-    override val pauseHint = "Take a breath and say it once."
+    override val zikrTime = "Zikr time"
+    override fun pauseHint(n: Int) = if (n == 1) "Say it once, then tap the circle." else "Say it $n times, tapping the circle each time."
     override val notNow = "Not now"
     override fun continueTo(app: String) = "Continue to $app"
     override fun closedToday(n: Int) = "You chose “Not now” $n ${if (n == 1) "time" else "times"} today 🌿"
@@ -688,8 +738,10 @@ object En : Strings() {
     override val specialZikrHint = "Takbir in Dhul Hijjah, the dua of Arafah, the dua for Laylat al-Qadr"
     override val sectionAppPause = "Pause before apps"
     override val appPause = "Pause before distracting apps"
-    override val appPauseHint = "A breath and one zikr before the app opens"
+    override val appPauseHint = "Zikr time before the app opens"
     override val appPauseApps = "Apps"
+    override val appPauseTimes = "Say the zikr"
+    override fun timesCount(n: Int) = if (n == 1) "Once" else "$n times"
     override val appPauseNone = "None chosen"
     override val appPauseSetupTitle = "Two permissions needed"
     override val appPauseSetupShort = "Usage access and display over other apps. Tap to set up."
@@ -755,7 +807,7 @@ object En : Strings() {
     override val tourAppTitle = "Everything at hand"
     override fun tourAppBody(tabs: List<String>) = "At the bottom: ${tabs.dropLast(1).joinToString(", ")} and ${tabs.last()}. Add your own zikr in Settings, in the first card. And once a day, Today shows one tip about what else the app can do."
     override val tipAppPauseTitle = "Pause before apps"
-    override val tipAppPauseBody = "Before Instagram, YouTube or any app you choose: one zikr and a calm breath. Then carry on, or go back to the home screen."
+    override val tipAppPauseBody = "Before Instagram, YouTube or any app you choose: zikr time: say a zikr a few times. Then carry on, or go back to the home screen."
     override val tipMomentsTitle = "Sunnah at the right moment"
     override val tipMomentsBody = "Duas when leaving and coming home, in the car and before sleep. The phone notices the moment by your home Wi-Fi, the car's Bluetooth and your bedtime."
     override val tipAdhkarTitle = "Adhkar like stories"
@@ -769,6 +821,67 @@ object En : Strings() {
     override val featuresSection = "Features"
     override val featuresRow = "Feature tour"
     override fun featuresRowHint(count: Int) = "$count cards on what the app can do"
+
+    override val share = "Share"
+    override val shareTitle = "Share as a picture"
+    override val shareFailed = "Couldn't make the picture"
+
+    override val myDuas = "My duas"
+    override val addDua = "+ Add dua"
+    override val editDua = "Dua"
+    override val duasIntro = "The duas you want to make, and the times when dua is answered. Everything stays on this phone."
+    override val timesForDua = "Times for dua"
+    override fun duaTimeName(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "The last third of the night"
+        DuaTime.FRIDAY -> "The last hour of Friday"
+        DuaTime.ADHAN -> "Between the adhan and the iqamah"
+    }
+    override fun duaTimeShort(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "night"
+        DuaTime.FRIDAY -> "Friday"
+        DuaTime.ADHAN -> "after the adhan"
+    }
+    override fun duaTimeWhen(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "The night is counted from Maghrib to Fajr; its last third ends at Fajr."
+        DuaTime.FRIDAY -> "The hour before Maghrib on Friday."
+        DuaTime.ADHAN -> "From the adhan until the iqamah, at every prayer (the app counts 20 minutes)."
+    }
+    override fun duaNotifText(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "“Who is calling upon Me, that I may answer him?”"
+        DuaTime.FRIDAY -> "The hour of Friday when dua is answered: seek it before Maghrib."
+        DuaTime.ADHAN -> "A dua between the adhan and the iqamah is not turned away."
+    }
+    override fun duaNotifYours(n: Int) = if (n == 1) "You have 1 dua in your list." else "You have $n duas in your list."
+    override fun duaUntil(time: String) = "Until $time"
+    override fun duaNow(name: String, until: String) = "Now: $name, until $until"
+    override fun duaNext(name: String, at: String) = "Next: $name, $at"
+    override fun duaAdhanNext(prayer: String, at: String) = "Next: $prayer, $at"
+    override fun duaCount(n: Int) = when (n) { 0 -> "No duas yet"; 1 -> "1 dua"; else -> "$n duas" }
+    override val duaReminders = "Reminders"
+    override val duaNeedsLocationTitle = "Set your location"
+    override val duaNeedsLocation = "The times for dua follow the prayer times, which need your location."
+    override val duaNeedsLocationShort = "Set your location to see the times for dua"
+    override val duaEmpty = "Write what you want to ask Allah for: for yourself, your family, anyone. Then make these duas at the times above."
+    override val duasAnswered = "Answered — alhamdulillah"
+    override fun answeredOn(date: String) = "Answered on $date"
+    override val suggestedDuas = "From the Qur'an and sunnah"
+    override val suggestedDuasHint = "Tap + to add one to your duas."
+    override val duaAdded = "Added to your duas"
+    override val duaText = "Your dua, in your own words"
+    override val duaTextHint = "e.g. Health for my mother"
+    override val duaArabic = "Arabic (optional)"
+    override val duaAnsweredSwitch = "Answered"
+    override val duaAnsweredHint = "It moves to the answered duas, with today's date"
+    override val duaFormError = "Write the dua, or its Arabic"
+    override val duaDeleteMessage = "Delete this dua?"
+    override val duaFridayHint = "Fridays, an hour before Maghrib. Quietly during quiet hours."
+    override val duaLastThirdHint = "Always quiet: no sound, no pop-up. For when you're up at night."
+    override val duaAdhanHint = "A few minutes after each adhan, outside quiet hours."
+    override val channelDua = "Times for dua"
+    override val channelDuaQuiet = "Times for dua (quiet)"
+    override val tipDuaTitle = "Your duas, at the right times"
+    override val tipDuaBody = "Keep a list of your duas, and get a gentle reminder in the last hour of Friday or the last third of the night, when dua is answered."
+
 }
 
 object Ru : Strings() {
@@ -930,9 +1043,13 @@ object Ru : Strings() {
     override val editZikr = "Изменить зикр"
     override val arabic = "Арабский"
     override val transliteration = "Транслитерация"
-    override val englishMeaning = "Перевод на английский"
-    override val russianMeaning = "Перевод на русский"
-    override val formHint = "Заполните арабский текст, транслитерацию или и то и другое. Переводы необязательны: если одного нет, напоминание покажет другой."
+    override fun meaningIn(language: TranslationLanguage) = when (language) {
+        TranslationLanguage.ENGLISH -> "Перевод на английский"
+        TranslationLanguage.RUSSIAN -> "Перевод на русский"
+        TranslationLanguage.AZERBAIJANI -> "Перевод на азербайджанский"
+        TranslationLanguage.TURKISH -> "Перевод на турецкий"
+    }
+    override val formHint = "Заполните арабский текст, транслитерацию или и то и другое. Переводы необязательны: если вашего нет, напоминание покажет другой."
     override val formError = "Заполните арабский текст или транслитерацию"
     override val deleteTitle = "Удалить этот зикр?"
     override fun deleteMessage(name: String) = "«$name» будет удалён из списка."
@@ -995,7 +1112,7 @@ object Ru : Strings() {
         "Текущий зикр" to "4 × 2 · зикр, счёт за сегодня и «Готово»",
         "Тасбих" to "2 × 2 · нажимайте, чтобы считать 33 · 33 · 34",
         "Следующий намаз" to "4 × 1 · обратный отсчёт; если растянуть — все времена",
-        "Время намаза" to "4 × 1 · все времена со значками, следующий выделен",
+        "Время намаза" to "4 × 1 · все времена со значками, текущий и следующий выделены",
         "Кнопка «Готово»" to "1 × 1 · одно нажатие — один зикр",
         "Азкары" to "4 × 1 · утренние или вечерние, сколько прочитано",
         "Сегодня" to "2 × 2 · прогресс к цели и дни в этом месяце",
@@ -1031,9 +1148,8 @@ object Ru : Strings() {
     override val momentComingTitle = "Входя в дом"
     override val momentRidingTitle = "В машине"
     override fun pauseBefore(app: String) = "Перед $app"
-    override val breatheIn = "Вдох…"
-    override val breatheOut = "Выдох…"
-    override val pauseHint = "Сделайте вдох и скажите это один раз."
+    override val zikrTime = "Время зикра"
+    override fun pauseHint(n: Int) = if (n == 1) "Произнесите это один раз и нажмите на круг." else "Произнесите это $n ${ruPlural(n, "раз", "раза", "раз")}, нажимая на круг каждый раз."
     override val notNow = "Не сейчас"
     override fun continueTo(app: String) = "Открыть $app"
     override fun closedToday(n: Int) = "Сегодня вы $n ${ruPlural(n, "раз", "раза", "раз")} выбрали «Не сейчас» 🌿"
@@ -1077,8 +1193,10 @@ object Ru : Strings() {
     override val specialZikrHint = "Такбир в зуль-хиджа, мольба дня Арафа, мольба Ночи предопределения"
     override val sectionAppPause = "Пауза перед приложениями"
     override val appPause = "Пауза перед отвлекающими приложениями"
-    override val appPauseHint = "Вдох и один зикр, прежде чем приложение откроется"
+    override val appPauseHint = "Время зикра перед тем, как приложение откроется"
     override val appPauseApps = "Приложения"
+    override val appPauseTimes = "Произнести зикр"
+    override fun timesCount(n: Int) = if (n == 1) "Один раз" else "$n ${ruPlural(n, "раз", "раза", "раз")}"
     override val appPauseNone = "Не выбраны"
     override val appPauseSetupTitle = "Нужны два разрешения"
     override val appPauseSetupShort = "Доступ к истории использования и показ поверх других приложений. Нажмите, чтобы настроить."
@@ -1144,7 +1262,7 @@ object Ru : Strings() {
     override val tourAppTitle = "Всё под рукой"
     override fun tourAppBody(tabs: List<String>) = "Внизу: ${tabs.dropLast(1).joinToString(", ")} и ${tabs.last()}. Свои зикры добавляются в Настройках, в первой карточке. А на главном экране раз в день будет одна подсказка о том, что ещё умеет приложение."
     override val tipAppPauseTitle = "Пауза перед приложениями"
-    override val tipAppPauseBody = "Перед Instagram, YouTube или другим приложением, которое вы выберете, — один зикр и спокойный вдох. Потом можно продолжить или вернуться на главный экран."
+    override val tipAppPauseBody = "Перед Instagram, YouTube или другим приложением, которое вы выберете, — время зикра: произнесите зикр несколько раз. Потом можно продолжить или вернуться на главный экран."
     override val tipMomentsTitle = "Сунна в нужный момент"
     override val tipMomentsBody = "Дуа при выходе из дома и возвращении, в машине и перед сном. Телефон сам замечает момент: по домашнему Wi-Fi, Bluetooth машины и времени сна."
     override val tipAdhkarTitle = "Азкары как истории"
@@ -1158,4 +1276,65 @@ object Ru : Strings() {
     override val featuresSection = "Возможности"
     override val featuresRow = "Обзор возможностей"
     override fun featuresRowHint(count: Int) = "$count ${ruPlural(count, "карточка", "карточки", "карточек")} о том, что умеет приложение"
+
+    override val share = "Поделиться"
+    override val shareTitle = "Поделиться картинкой"
+    override val shareFailed = "Не удалось создать картинку"
+
+    override val myDuas = "Мои дуа"
+    override val addDua = "+ Добавить дуа"
+    override val editDua = "Дуа"
+    override val duasIntro = "Дуа, с которыми вы хотите обратиться, и время, когда мольба принимается. Всё хранится только на этом телефоне."
+    override val timesForDua = "Время для дуа"
+    override fun duaTimeName(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "Последняя треть ночи"
+        DuaTime.FRIDAY -> "Последний час пятницы"
+        DuaTime.ADHAN -> "Между азаном и икамой"
+    }
+    override fun duaTimeShort(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "ночь"
+        DuaTime.FRIDAY -> "пятница"
+        DuaTime.ADHAN -> "после азана"
+    }
+    override fun duaTimeWhen(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "Ночь считается от магриба до фаджра; её последняя треть заканчивается с фаджром."
+        DuaTime.FRIDAY -> "Час перед магрибом в пятницу."
+        DuaTime.ADHAN -> "От азана до икамы, на каждом намазе (приложение считает 20 минут)."
+    }
+    override fun duaNotifText(time: DuaTime) = when (time) {
+        DuaTime.LAST_THIRD -> "«Кто взывает ко Мне, чтобы Я ответил ему?»"
+        DuaTime.FRIDAY -> "Час пятницы, когда дуа принимается: ищите его перед магрибом."
+        DuaTime.ADHAN -> "Мольба между азаном и икамой не отвергается."
+    }
+    override fun duaNotifYours(n: Int) = "В вашем списке $n дуа."
+    override fun duaUntil(time: String) = "До $time"
+    override fun duaNow(name: String, until: String) = "Сейчас: ${name.replaceFirstChar { it.lowercase() }}, до $until"
+    override fun duaNext(name: String, at: String) = "Далее: ${name.replaceFirstChar { it.lowercase() }}, $at"
+    override fun duaAdhanNext(prayer: String, at: String) = "Далее: $prayer, $at"
+    override fun duaCount(n: Int) = if (n == 0) "Пока нет дуа" else "$n дуа"
+    override val duaReminders = "Напоминания"
+    override val duaNeedsLocationTitle = "Укажите местоположение"
+    override val duaNeedsLocation = "Время для дуа считается по времени намаза, а для него нужно ваше местоположение."
+    override val duaNeedsLocationShort = "Укажите местоположение, чтобы видеть время для дуа"
+    override val duaEmpty = "Запишите, о чём вы хотите просить Аллаха: для себя, для семьи, для кого угодно. И обращайтесь с этими дуа в часы, указанные выше."
+    override val duasAnswered = "Исполнилось — альхамдулиллях"
+    override fun answeredOn(date: String) = "Исполнилось $date"
+    override val suggestedDuas = "Из Корана и сунны"
+    override val suggestedDuasHint = "Нажмите +, чтобы добавить в свои дуа."
+    override val duaAdded = "Добавлено в ваши дуа"
+    override val duaText = "Ваше дуа, своими словами"
+    override val duaTextHint = "напр. Здоровья маме"
+    override val duaArabic = "На арабском (необязательно)"
+    override val duaAnsweredSwitch = "Исполнилось"
+    override val duaAnsweredHint = "Дуа перейдёт в исполнившиеся, с сегодняшней датой"
+    override val duaFormError = "Напишите дуа или его арабский текст"
+    override val duaDeleteMessage = "Удалить это дуа?"
+    override val duaFridayHint = "По пятницам, за час до магриба. В тихие часы — без звука."
+    override val duaLastThirdHint = "Всегда тихо: без звука и всплывания. Для тех, кто встаёт ночью."
+    override val duaAdhanHint = "Через несколько минут после каждого азана, вне тихих часов."
+    override val channelDua = "Время для дуа"
+    override val channelDuaQuiet = "Время для дуа (тихо)"
+    override val tipDuaTitle = "Ваши дуа — в нужное время"
+    override val tipDuaBody = "Храните список своих дуа и получайте мягкое напоминание в последний час пятницы или в последнюю треть ночи, когда мольба принимается."
+
 }

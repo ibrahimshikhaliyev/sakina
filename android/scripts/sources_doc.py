@@ -49,23 +49,26 @@ def strings(body):
     return [unescape(m) for m in re.findall(STRING, body)]
 
 
-# Named sources: val NAME = Source("en", "ru")
-SOURCES = {m.group(1): (unescape(m.group(2)), unescape(m.group(3)))
-           for m in re.finditer(r"val (\w+) = Source\(" + STRING + r", " + STRING + r"\)", src)}
+LANGS = ("en", "ru", "az", "tr")
+SOURCE_CALL = r"Source\(\s*" + r",\s*".join([STRING] * 4) + r",?\s*\)"
+
+# Named sources: val NAME = Source("en", "ru", "az", "tr")
+SOURCES = {m.group(1): tuple(unescape(g) for g in m.groups()[1:])
+           for m in re.finditer(r"val (\w+) = " + SOURCE_CALL, src)}
 
 
 def source_of(body):
-    """The last Source in a call: Src.NAME or Source("en", "ru")."""
+    """The last Source in a call: Src.NAME or Source("en", "ru", "az", "tr"), as (en, ru, az, tr)."""
     found = None
-    for m in re.finditer(r"Src\.(\w+)|Source\(\s*" + STRING + r",\s*" + STRING + r",?\s*\)", body):
-        found = SOURCES[m.group(1)] if m.group(1) else (unescape(m.group(2)), unescape(m.group(3)))
+    for m in re.finditer(r"Src\.(\w+)|" + SOURCE_CALL, body):
+        found = SOURCES[m.group(1)] if m.group(1) else tuple(unescape(g) for g in m.groups()[1:])
     return found
 
 
 def virtue_at(text, start):
     body = call_body(text, start)
     s = strings(body)
-    return {"en": s[0], "ru": s[1], "src": source_of(body)}
+    return {"en": s[0], "ru": s[1], "az": s[2], "tr": s[3], "src": source_of(body)}
 
 
 NAMED_VIRTUES = {}
@@ -97,9 +100,21 @@ def block(name):
     return src[m.end():i - 1]
 
 
+def texts(t, extra=None):
+    """Russian, *English*, then Azerbaijani and Turkish, each on its own line."""
+    out = f"- {t['ru']}  \n  *{t['en']}*  \n  🇦🇿 {t['az']}  \n  🇹🇷 {t['tr']}"
+    if extra:
+        out += "  \n  " + extra
+    return out
+
+
+def sources_line(src_tuple):
+    en, ru, az, tr = src_tuple
+    return f"**{ru}** · {en} · {az} · {tr}"
+
+
 def quote(v):
-    en, ru = v["src"]
-    return f"- {v['ru']}  \n  *{v['en']}*  \n  **{ru}** · {en}"
+    return texts(v, sources_line(v["src"]))
 
 
 lines = []
@@ -107,7 +122,7 @@ w = lines.append
 w("# Religious texts and their sources")
 w("")
 w("Everything below is generated from `android/app/src/main/java/app/zikrreminder/Sunnah.kt` by "
-  "`android/scripts/sources_doc.py`. It is exactly what the phone (and, for virtues and the calendar, the Mac) shows.")
+  "`android/scripts/sources_doc.py`. It is exactly what the phone (and, for virtues and the calendar in English and Russian, the Mac) shows.")
 w("")
 w("**How texts were chosen.** Only the Qur'an, Sahih al-Bukhari and Sahih Muslim, or hadith graded sahih or hasan by "
   "Shaykh al-Albani — as collected in *Hisn al-Muslim* (Sa'id al-Qahtani), which follows his gradings. Hadith numbers: "
@@ -115,10 +130,17 @@ w("**How texts were chosen.** Only the Qur'an, Sahih al-Bukhari and Sahih Muslim
   "Nothing is included for days without an established sunnah (15 Sha'ban, Rajab, the Mawlid, the night of Isra and "
   "Mi'raj). Attributes of Allah are translated literally (e.g. «удивляется» for يعجب), without interpretation.")
 w("")
+w("**Translations.** Qur'an verses: Sahih International (English), Elmir Kuliev (Russian), Vasim Məmmədəliyev and "
+  "Ziya Bünyadov (Azerbaijani) and the Diyanet İşleri meal (Turkish). Məmmədəliyev–Bünyadov is shown without its "
+  "explanatory brackets and in today's spelling (*mömin*, not *mö’min*), the way the Russian leaves out Kuliev's "
+  "brackets. Hadith and duas in Azerbaijani and Turkish were translated for the app from the Arabic, following the "
+  "English and Russian; they need the same check by someone you trust.")
+w("")
 w("**Please have someone you trust check every text, translation and number before relying on it.** "
   "To change something, edit `Sunnah.kt` (and the same text in `Sources/Sunnah.swift` for the Mac), then run the script.")
 w("")
-w("Each entry: Russian as shown in the app, *English as shown in the app*, **source in Russian** · source in English.")
+w("Each entry: Russian as shown in the app, *English as shown in the app*, 🇦🇿 Azerbaijani, 🇹🇷 Turkish, then "
+  "**source in Russian** · English · Azerbaijani · Turkish.")
 w("")
 
 # Virtues by zikr
@@ -155,7 +177,7 @@ def dhikrs(body):
         virtue = None
         if vm:
             virtue = NAMED_VIRTUES[vm.group(2)] if vm.group(2) else virtue_at(b, vm.end() - 1)
-        out.append({"id": s[0], "ar": s[1], "tr": s[2], "en": s[3], "ru": s[4],
+        out.append({"id": s[0], "ar": s[1], "translit": s[2], "en": s[3], "ru": s[4], "az": s[5], "tr": s[6],
                     "repeat": rep.group(1) if rep else "1", "virtue": virtue})
     return out
 
@@ -165,15 +187,15 @@ def short(text, n=60):
 
 
 def write_dhikr(d):
-    w(f"### {short(d['tr'])} — ×{d['repeat']}")
+    w(f"### {short(d['translit'])} — ×{d['repeat']}")
     w("")
-    if len(d["tr"]) > 60:
-        w(f"*{d['tr']}*")
+    if len(d["translit"]) > 60:
+        w(f"*{d['translit']}*")
         w("")
     if d["ar"].strip():
         w(f"> {d['ar']}")
         w("")
-    w(f"- {d['ru']}  \n  *{d['en']}*")
+    w(texts(d))
     if d["virtue"]:
         w(quote(d["virtue"]))
     w("")
@@ -220,7 +242,7 @@ for m in re.finditer(r"val (TAKBIR|ARAFAH_DUA|AFW_DUA) = Zikr\(", cal):
     w("")
     w(f"> {s[1]}")
     w("")
-    w(f"- {s[4]}  \n  *{s[3]}*")
+    w(texts({"en": s[3], "ru": s[4], "az": s[5], "tr": s[6]}))
     vname = {"TAKBIR": "TAKBIR_VIRTUE", "ARAFAH_DUA": "ARAFAH_VIRTUE", "AFW_DUA": "AFW_VIRTUE"}[m.group(1)]
     vm = re.search(r"val " + vname + r" = Virtue\(", cal)
     w(quote(virtue_at(cal, vm.end() - 1)))
@@ -237,17 +259,48 @@ w("")
 for m in re.finditer(r"SacredDay\(", cal):
     b = call_body(cal, m.end() - 1)
     s = strings(b)
-    if len(s) < 5:
+    if len(s) < 9:
         continue
     flags = [f for f in ("fast", "noFasting", "weekly") if re.search(r"\b" + f + r" = true", b)]
     when = re.search(r"\{ (d|_), (_|w) -> (.*?) \}", cal[m.end() + len(b):m.end() + len(b) + 200])
-    w(f"#### {s[2]} — {s[1]}" + (f" ({', '.join(flags)})" if flags else ""))
+    w(f"#### {s[2]} — {s[1]} — {s[3]} — {s[4]}" + (f" ({', '.join(flags)})" if flags else ""))
     w("")
     if when:
         w(f"`{when.group(3)}`")
         w("")
-    en, ru = source_of(b)
-    w(f"- {s[4]}  \n  *{s[3]}*  \n  **{ru}** · {en}")
+    w(texts({"en": s[5], "ru": s[6], "az": s[7], "tr": s[8]}, sources_line(source_of(b))))
+    w("")
+
+w("## 6. Times for dua")
+w("")
+w("Shown in My duas and in the reminder for each time (Settings → Times for dua). The times come from the prayer "
+  "times: the night from Maghrib to Fajr (its last third ends at Fajr), the hour before Maghrib on Fridays, and from "
+  "each adhan until the iqamah (counted as 20 minutes).")
+w("")
+dua_times = block("DuaTimeTexts")
+names = {"LAST_THIRD": "The last third of the night", "FRIDAY": "The last hour of Friday",
+         "ADHAN": "Between the adhan and the iqamah"}
+for m in re.finditer(r"val (\w+) = Virtue\(", dua_times):
+    w(f"### {names[m.group(1)]}")
+    w("")
+    w(quote(virtue_at(dua_times, m.end() - 1)))
+    w("")
+
+w("## 7. Duas to add to My duas")
+w("")
+w("Offered under *From the Qur'an and sunnah* in My duas; + adds one to your list.")
+w("")
+for d in dhikrs(block("SuggestedDuas")):
+    w(f"### {short(d['translit'])}")
+    w("")
+    if len(d["translit"]) > 60:
+        w(f"*{d['translit']}*")
+        w("")
+    w(f"> {d['ar']}")
+    w("")
+    w(texts(d))
+    if d["virtue"]:
+        w(quote(d["virtue"]))
     w("")
 
 open(OUT, "w", encoding="utf-8").write("\n".join(lines).rstrip() + "\n")

@@ -27,12 +27,12 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ScrollView
-import android.widget.TextView
 
 /**
- * Pause before distracting apps: when one of the chosen apps opens, a calm screen with one zikr and a breath
- * comes first. "Not now" goes back to the home screen; "Continue" opens the app, and it won't ask again
- * until you've been away from that app for a couple of minutes.
+ * Pause before distracting apps: when one of the chosen apps opens, "Zikr time" comes first: one zikr, said a
+ * few times (tap the circle to count). Then "Not now" goes back to the home screen; "Continue"
+ * opens the app, and it won't ask again until you've been away from that app (or locked the phone) for half a
+ * minute.
  *
  * How: a small foreground service (AppWatchService) checks once a second, while the screen is on, which app
  * was last opened (Usage access — only app names and times, nothing on the screen), and draws the pause on top
@@ -40,7 +40,7 @@ import android.widget.TextView
  * that use Accessibility, SMS or notification access.
  */
 object AppPause {
-    private const val AWAY_MS = 2 * 60_000L
+    private const val AWAY_MS = 30_000L
 
     private var current: String? = null
     private val leftAt = mutableMapOf<String, Long>()
@@ -95,6 +95,15 @@ object AppPause {
         return true
     }
 
+    /**
+     * The screen went off: that counts as leaving the app in front (the lock screen isn't an app). So unlocking
+     * straight back into it asks again, unless the phone was locked only briefly.
+     */
+    fun onScreenOff() {
+        current?.let { leftAt[it] = System.currentTimeMillis() }
+        current = null
+    }
+
     /** "Continue": let this app be until you leave it for a while. */
     fun allow(pkg: String) {
         allowed += pkg
@@ -144,7 +153,12 @@ class AppWatchService : Service() {
 
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF) stopTicking() else startTicking()
+            if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                AppPause.onScreenOff()
+                stopTicking()
+            } else {
+                startTicking()
+            }
         }
     }
 
@@ -272,10 +286,12 @@ class AppWatchService : Service() {
     }
 }
 
-/** The pause itself: a breathing circle with the star, one zikr, and after a few seconds the two choices. */
+/**
+ * The pause itself, "Zikr time": one zikr and a circle to tap each time you say it. Once it's said
+ * [Store.pauseZikrTimes] times, the circle turns gold with a check and the two choices appear. Each time counts
+ * towards today, like the tasbih.
+ */
 object PauseScreen {
-    private const val WAIT_MS = 5_000L
-
     /** The whole screen. Back means "Not now". */
     fun build(context: Context, pkg: String, onNotNow: () -> Unit, onContinue: () -> Unit): View {
         val store = Store(context)
@@ -283,6 +299,7 @@ object PauseScreen {
         val s = language.s
         val app = AppPause.appName(context, pkg)
         val zikr = ZikrLibrary.random(store.activeZikrs, store.lastZikrId)
+        val target = store.pauseZikrTimes.coerceAtLeast(1)
 
         val root = object : FrameLayout(context) {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -298,28 +315,26 @@ object PauseScreen {
         }
         val content = context.vertical().apply {
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(context.dp(16), context.dp(64), context.dp(16), context.dp(40))
+            setPadding(context.dp(16), context.dp(48), context.dp(16), context.dp(40))
         }
-        root.addView(ScrollView(context).apply { addView(content) }, FrameLayout.LayoutParams(MATCH, MATCH))
+        val scroll = ScrollView(context).apply { addView(content) }
+        root.addView(scroll, FrameLayout.LayoutParams(MATCH, MATCH))
 
         with(context) {
-            content.addView(label(s.pauseBefore(app), 15f, Palette.secondary(this)).apply { gravity = Gravity.CENTER })
+            content.addView(display(s.zikrTime, 30f).apply { gravity = Gravity.CENTER })
+            content.addView(label(s.pauseBefore(app), 15f, Palette.secondary(this)).apply { gravity = Gravity.CENTER }.lp(top = 6))
 
-            val breath: TextView = label(if (animationsOn) s.breatheIn else "", 14f, Palette.accent(this)).apply { gravity = Gravity.CENTER }
-            val circle = FrameLayout(this)
-            circle.addView(BreathingView(this).apply {
-                onPhase = { inhale -> breath.text = if (inhale) s.breatheIn else s.breatheOut }
-            }, FrameLayout.LayoutParams(MATCH, MATCH))
-            circle.addView(StarView(this), FrameLayout.LayoutParams(dp(120), dp(120), Gravity.CENTER))
-            content.addView(circle.lp(top = 28, width = dp(220), height = dp(220)))
-            content.addView(breath.lp(top = 10))
+            val circle = ZikrCircle(this, target).apply {
+                contentDescription = s.countOne
+            }
+            content.addView(circle.lp(top = 20, width = dp(250), height = dp(250)))
 
             if (zikr.arabic.isNotEmpty()) {
-                content.addView(label(zikr.arabic, 30f).apply { gravity = Gravity.CENTER; textDirection = View.TEXT_DIRECTION_RTL }.lp(top = 18))
+                content.addView(arabic(zikr.arabic, 30f).lp(top = 18))
             }
             content.addView(label(zikr.transliteration, 18f, bold = true).apply { gravity = Gravity.CENTER }.lp(top = 4))
             content.addView(label(zikr.meaning(language), 14f, Palette.secondary(this)).apply { gravity = Gravity.CENTER }.lp(top = 2, start = 16, end = 16))
-            content.addView(label(s.pauseHint, 15f).apply { gravity = Gravity.CENTER }.lp(top = 18, start = 16, end = 16))
+            content.addView(label(s.pauseHint(target), 15f).apply { gravity = Gravity.CENTER }.lp(top = 18, start = 16, end = 16))
 
             val buttons = vertical().lp(top = 26)
             buttons.addView(pillButton(s.notNow, primary = true) { onNotNow() })
@@ -329,12 +344,25 @@ object PauseScreen {
                 buttons.addView(label(s.closedToday(closed), 13f, Palette.secondary(this)).apply { gravity = Gravity.CENTER }.lp(top = 14))
             }
             content.addView(buttons)
-            // The choices come after a few seconds: time for one breath and one zikr.
+            // The choices come once the zikr is said (Back still means "Not now" before that).
             buttons.visibility = View.INVISIBLE
-            root.postDelayed({
-                buttons.visibility = View.VISIBLE
-                buttons.enter()
-            }, if (animationsOn) WAIT_MS else WAIT_MS / 2)
+            circle.setOnClickListener {
+                if (circle.done) return@setOnClickListener
+                store.recordDone()
+                if (!circle.tap()) {
+                    vibrate(20)
+                    return@setOnClickListener
+                }
+                // Done: the circle turns gold and draws its check, a few sparkles, then the choices.
+                vibrate(250)
+                Widgets.updateAll(this)
+                Sparkles.burst(root, circle, gold = true)
+                root.postDelayed({
+                    buttons.visibility = View.VISIBLE
+                    buttons.enter()
+                    scroll.post { scroll.smoothScrollTo(0, content.height) }
+                }, if (animationsOn) 650 else 0)
+            }
             circle.enter(delay = 80)
         }
         root.post { root.requestFocus() }

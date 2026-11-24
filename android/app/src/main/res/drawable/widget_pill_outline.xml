@@ -1,0 +1,9 @@
+<!-- An outlined pill: a quieter highlight than widget_pill_green (the next prayer in the times widget). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <!-- Needed: without a fill, a tinted shape (Widgets.outline) gets filled in with the tint colour. -->
+    <solid android:color="@android:color/transparent" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/zikr_accent" />
+</shape>
