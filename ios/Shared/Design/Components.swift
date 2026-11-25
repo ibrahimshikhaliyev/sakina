@@ -273,23 +273,3 @@ struct LinkRow: View {
         .contentShape(Rectangle())
     }
 }
-
-/// The scrolling page every tab uses: the night sky behind, the content in a column with room for the tab bar.
-struct PageScroll<Content: View>: View {
-    @EnvironmentObject private var store: Store
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                content
-            }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 110) // the floating tab bar
-        }
-        .scrollIndicators(.hidden)
-        .defaultScrollAnchor(LaunchOptions.scrollToBottom ? .bottom : .top)
-        .background(NightSky(moonDay: Hijri.today(offsetDays: store.hijriOffset).day))
-    }
-}

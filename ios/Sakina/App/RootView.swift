@@ -37,13 +37,18 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showLaunchScreen) {
             NavigationStack {
                 Group {
-                    if LaunchOptions.openScreen == "myDuas" { MyDuasView() } else { ZikrListView() }
+                    switch LaunchOptions.openScreen {
+                    case "myDuas": MyDuasView()
+                    case "widgets": WidgetGalleryView()
+                    default: ZikrListView()
+                    }
                 }
                 .toolbar { Button("✕") { showLaunchScreen = false } }
             }
             .themed()
         }
         .themed()
+        .onOpenURL { router.open(url: $0) }
         .task {
             if !LaunchOptions.noPermissionPrompt { await Notifier.shared.requestPermission() }
         }
@@ -194,6 +199,6 @@ enum LaunchOptions {
     /// An adhkar list to open at start, by its code: m, e, w, s or x (`-adhkarSet m`).
     static var adhkarSet: AdhkarSet? { defaults.string(forKey: "adhkarSet").flatMap(AdhkarSet.init(rawValue:)) }
 
-    /// A screen to open over the tabs at start: zikrList or myDuas (`-open zikrList`).
+    /// A screen to open over the tabs at start: zikrList, myDuas or widgets (`-open zikrList`).
     static var openScreen: String? { defaults.string(forKey: "open") }
 }

@@ -2,6 +2,7 @@ import BackgroundTasks
 import Foundation
 import UIKit
 import UserNotifications
+import WidgetKit
 
 /// Schedules the notification plan with iOS and handles the answers (the Android app's Notifier and
 /// ReminderReceiver together).
@@ -79,7 +80,9 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     @MainActor
     private func replan(now: Date) async {
         // Reminders whose time has passed came while you were away: they wait for Today's "Did you say them?".
-        store.collectDelivered(now: now, delivered: await isAllowed())
+        let allowed = await isAllowed()
+        store.notificationsAllowed = allowed // the widgets can't ask iOS themselves
+        store.collectDelivered(now: now, delivered: allowed)
         if UIApplication.shared.applicationState == .active {
             // The app is open and Today asks about them, so they needn't sit in Notification Center as well.
             let shown = await center.deliveredNotifications()
@@ -95,6 +98,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             try? await center.add(request(for: item))
         }
         scheduleBackgroundRefresh()
+        // Now, not a moment later: after answering a notification the app may be put to sleep at once.
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     private func isAllowed() async -> Bool {

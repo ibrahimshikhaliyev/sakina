@@ -9,8 +9,10 @@ import UserNotifications
 /// do, at a set time) and the adhkar layout (a link on Android's Adhkar page) sit in the adhkar section.
 ///
 /// Left out, because iPhone can't do them or does them itself: the locked-phone interval, "stay on screen",
-/// vibration-only alerts, the home Wi-Fi and car moments, the pause before apps, the azan, widgets and the quick
-/// panel button, the battery, full-screen and exact-alarm notices, and the feature tour (not on iPhone yet).
+/// vibration-only alerts, the home Wi-Fi and car moments, the pause before apps, the azan, the app icon's
+/// shortcuts and the quick panel button, the battery, full-screen and exact-alarm notices, and the feature tour
+/// (not on iPhone yet). The widgets have their own page with a preview of each (an iPhone app can't add one to
+/// the Home Screen itself, so the page says how).
 struct SettingsPage: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var router: AppRouter
@@ -43,6 +45,7 @@ struct SettingsPage: View {
                     timesForDua.id(Section.dua)
                     calendar.id(Section.calendar)
                     appearance.id(Section.appearance)
+                    widgets
                     languageSection
                     foot
                 }
@@ -104,6 +107,17 @@ struct SettingsPage: View {
 
     private func open(_ url: String) {
         if let url = URL(string: url) { UIApplication.shared.open(url) }
+    }
+
+    // MARK: Widgets
+
+    private var widgets: some View {
+        SettingsSection(title: language.widgetsTitle, symbol: "square.grid.2x2") {
+            NavigationLink { WidgetGalleryView() } label: {
+                ValueRow(title: language.widgetsRow, value: language.widgetsRowHint)
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     // MARK: Zikr list and My duas (first, as on Android, so they're easy to see and add to)

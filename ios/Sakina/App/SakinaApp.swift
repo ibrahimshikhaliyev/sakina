@@ -1,5 +1,7 @@
+import Combine
 import SwiftUI
 import UserNotifications
+import WidgetKit
 
 @main
 struct SakinaApp: App {
@@ -17,6 +19,8 @@ struct SakinaApp: App {
         .onChange(of: scenePhase) { _, phase in
             // Each time the app comes to the front: count unanswered reminders and plan the next ones.
             if phase == .active { Task { await Notifier.shared.refresh() } }
+            // Leaving the app: the widgets get what was just done, before iOS puts the app to sleep.
+            if phase == .background { WidgetCenter.shared.reloadAllTimelines() }
         }
     }
 }
@@ -24,12 +28,18 @@ struct SakinaApp: App {
 /// Things that must be set up before the app finishes launching: the notification delegate (so answers given
 /// while the app was closed arrive) and the background refresh.
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    private var widgetRefresh: AnyCancellable?
+
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         applyLaunchOptions()
         UNUserNotificationCenter.current().delegate = Notifier.shared
         Notifier.shared.registerCategories()
         Notifier.shared.registerBackgroundRefresh()
+        // The widgets are redrawn a moment after anything saved changes (a count, a setting, the next reminder).
+        widgetRefresh = Store.shared.objectWillChange
+            .debounce(for: .milliseconds(400), scheduler: RunLoop.main)
+            .sink { WidgetCenter.shared.reloadAllTimelines() }
         return true
     }
 

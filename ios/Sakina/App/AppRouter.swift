@@ -24,6 +24,12 @@ final class AppRouter: ObservableObject {
     /// The Settings section to scroll to (SettingsPage.Section's name, e.g. "prayer").
     @Published var settingsSection: String?
 
+    /// Today asks how long to pause for (or, when paused, whether to resume).
+    @Published var choosingPause = false
+    /// A tap on the Reminders widget asked for that choice. Today shows it once the app is on screen (the tap may
+    /// have started the app, and a choice shown before the app is in front never appears).
+    @Published var pauseAsked = false
+
     /// Today's count just after a reminder was tapped (which counts it): shown briefly as "✓ Done · 13 / 100".
     @Published var doneCount: Int?
 
@@ -31,6 +37,29 @@ final class AppRouter: ObservableObject {
     func openSettings(section: String) {
         tab = .settings
         settingsSection = section
+    }
+
+    /// A tap on a widget (see WidgetLink): "sakina://tasbih", "sakina://adhkar?set=e", "sakina://reminders"…
+    func open(url: URL) {
+        guard url.scheme == WidgetLink.scheme else { return }
+        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func value(_ name: String) -> String? { query.first { $0.name == name }?.value }
+        switch url.host {
+        case "adhkar":
+            adhkarSet = value("set").flatMap(AdhkarSet.init(rawValue:))
+            tab = .adhkar
+        case "tasbih":
+            tab = .tasbih
+        case "progress":
+            tab = .progress
+        case "settings":
+            if let section = value("section") { openSettings(section: section) } else { tab = .settings }
+        case "reminders":
+            tab = .today
+            pauseAsked = true
+        default:
+            tab = .today
+        }
     }
 
     func open(kind: PlannedNotification.Kind?, info: [AnyHashable: Any]) {

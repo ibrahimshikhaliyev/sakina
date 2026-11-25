@@ -34,6 +34,14 @@ struct TodayPage: View {
         .task(id: scenePhase) {
             notificationsOff = await Notifier.shared.authorizationStatus() == .denied
         }
+        .task(id: "\(router.pauseAsked) \(scenePhase)") {
+            // The Reminders widget was tapped: ask once the app is in front.
+            guard router.pauseAsked, scenePhase == .active else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            router.pauseAsked = false
+            router.choosingPause = true
+        }
     }
 
     private var s: Strings { store.language.s }
@@ -116,8 +124,6 @@ struct TodayPage: View {
 
     // MARK: Next reminder, Remind me now, Pause
 
-    @State private var choosingPause = false
-
     private func status(_ now: Date) -> (title: String, value: String) {
         if store.pausedUntil == .distantFuture { return ("", s.paused) }
         if let until = store.pausedUntil { return (s.pausedUntilLabel, Fmt.time(until)) }
@@ -161,15 +167,22 @@ struct TodayPage: View {
                 if store.isPaused {
                     Button(s.resume) { ReminderActions.resume() }.buttonStyle(.glass)
                 } else {
-                    Button(s.pause) { choosingPause = true }.buttonStyle(.glass)
+                    Button(s.pause) { router.choosingPause = true }.buttonStyle(.glass)
                 }
             }
         }
         .glassCard()
-        .confirmationDialog(s.pauseTitle, isPresented: $choosingPause, titleVisibility: .visible) {
-            Button(s.pause30) { ReminderActions.pause(until: Date().addingTimeInterval(30 * 60)) }
-            Button(s.pause60) { ReminderActions.pause(until: Date().addingTimeInterval(60 * 60)) }
-            Button(s.pauseForever) { ReminderActions.pause(until: nil) }
+        // Also opened by a tap on the Reminders widget; when reminders are paused, it offers to resume them.
+        .confirmationDialog(store.isPaused ? (value.isEmpty ? s.paused : "\(title) \(value)".trimmingCharacters(in: .whitespaces))
+                                           : s.pauseTitle,
+                            isPresented: $router.choosingPause, titleVisibility: .visible) {
+            if store.isPaused {
+                Button(s.resume) { ReminderActions.resume() }
+            } else {
+                Button(s.pause30) { ReminderActions.pause(until: Date().addingTimeInterval(30 * 60)) }
+                Button(s.pause60) { ReminderActions.pause(until: Date().addingTimeInterval(60 * 60)) }
+                Button(s.pauseForever) { ReminderActions.pause(until: nil) }
+            }
             Button(s.cancel, role: .cancel) {}
         }
     }
