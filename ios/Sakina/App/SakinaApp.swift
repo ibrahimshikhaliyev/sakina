@@ -44,6 +44,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         }
         #if DEBUG
         if LaunchOptions.demoData { DemoData.fill(Store.shared) }
+        // `-remindNow YES`: press Remind me now two seconds after start, to see the banner in a screenshot.
+        if UserDefaults.standard.bool(forKey: "remindNow") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { ReminderActions.remindNow() }
+        }
         #endif
     }
 }

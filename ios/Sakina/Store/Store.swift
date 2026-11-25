@@ -76,8 +76,10 @@ final class Store: ObservableObject {
 
     // MARK: Reminders
 
-    /// The minutes between reminders that iPhone can keep up with (see ReminderPlanner).
-    static let intervalChoices = [15, 20, 30, 45, 60, 90, 120]
+    /// The minutes between reminders. iPhone keeps at most 64 scheduled notifications and the app can only
+    /// schedule more when a reminder is answered or the app is opened, so the short ones (1–10 minutes) go quiet
+    /// after about 60 unanswered reminders, until then.
+    static let intervalChoices = [1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120]
 
     var intervalMinutes: Int {
         get { max(Store.intervalChoices[0], int(Key.interval, 30)) }

@@ -5,12 +5,22 @@ import Foundation
 enum ReminderActions {
     private static var store: Store { .shared }
 
-    /// Shows a reminder now, in the app (the card), and plans the next ones from now.
+    /// Shows a reminder now, as a banner from the top like every other reminder (as on Android), and plans the
+    /// next ones from now. Without permission to notify, the reminder card opens inside the app instead.
     static func remindNow() {
         store.pausedUntil = nil
         let next = nextReminder()
-        AppRouter.shared.reminder = AppRouter.OpenReminder(zikrID: next.zikr.id, virtueKey: next.virtue.map(Virtues.key))
-        refresh()
+        // The plan made below continues after this zikr, so the next reminder is a different one.
+        store.lastZikrID = next.zikr.id
+        if let virtue = next.virtue { store.lastVirtueKey = Virtues.key(virtue) }
+        let item = NotificationPlan.reminder(zikr: next.zikr, virtue: next.virtue, at: Date(), language: store.language)
+        Task { @MainActor in
+            await Notifier.shared.refresh() // first: it replaces everything scheduled
+            if await !Notifier.shared.showNow(item) {
+                AppRouter.shared.reminder = AppRouter.OpenReminder(zikrID: next.zikr.id,
+                                                                   virtueKey: next.virtue.map(Virtues.key))
+            }
+        }
     }
 
     /// The zikr (and virtue) a reminder would show now, with the same rules as the notifications.

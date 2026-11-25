@@ -49,8 +49,10 @@ iPhone apps can't run in the background or draw over other apps, so a few things
 - **Reminders are notifications.** Press and hold one for **Done** and **Skip**, or tap it to open the reminder
   card in the app. It doesn't stay on screen until answered; for that, set **Settings → Notifications → Sakina →
   Banner Style → Persistent** on the iPhone.
-- **Every 15 minutes at most.** iOS keeps at most 64 scheduled notifications per app, so the app plans the coming
-  reminders ahead and plans again whenever you answer one or open the app.
+- **Short intervals can go quiet.** iOS keeps at most 64 scheduled notifications per app, so the app plans the
+  coming reminders ahead and plans again whenever you answer one or open the app. With 1 to 10 minutes between
+  reminders, they stop after about 60 unanswered ones (an hour at every minute; longer with "remind less when
+  busy") until you answer one or open the app. Unanswered reminders also collect in Notification Center.
 - **Remind less when busy** works as on Android: the plan assumes no answers (the gaps grow after 3 and 6
   unanswered), and any answer brings the normal pace back.
 - **Not yet, or not possible:** the azan (an iPhone alert sound can be 30 seconds at most), the pause before
