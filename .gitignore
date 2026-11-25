@@ -1,2 +1,5 @@
 build/
 .DS_Store
+ios/Sakina.xcodeproj/
+ios/build/
+ios/Signing.local.xcconfig

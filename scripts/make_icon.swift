@@ -3,6 +3,8 @@
 //   swiftc -parse-as-library scripts/make_icon.swift Sources/Brand.swift -o build/make_icon
 //   build/make_icon <output.png>            the 1024×1024 Mac icon
 //   build/make_icon <output.png> --android  a 512×512 picture of the Android launcher icon (for the README)
+//   build/make_icon <output.png> --ios      the 1024×1024 iPhone icon: a full square without transparency
+//                                           (iOS rounds the corners itself); see ios/README.md
 import AppKit
 
 @main
@@ -10,6 +12,7 @@ struct MakeIcon {
     static func main() throws {
         let output = CommandLine.arguments[1]
         let android = CommandLine.arguments.contains("--android")
+        let ios = CommandLine.arguments.contains("--ios")
         let size = android ? 512 : 1024
 
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size,
@@ -21,17 +24,18 @@ struct MakeIcon {
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 
         // The Mac tile sits inside the canvas with room for its shadow and shows 92 units of the 108-unit icon grid.
-        // Android launchers show the middle 72 units, edge to edge.
+        // Android launchers show the middle 72 units, edge to edge. The iPhone icon is the whole canvas and shows
+        // the middle 80 units, so the mark keeps a little more room than on Android inside iOS's rounded corners.
         let canvas = NSRect(x: 0, y: 0, width: size, height: size)
-        let tileRect = android ? canvas.insetBy(dx: 24, dy: 24) : canvas.insetBy(dx: 100, dy: 100)
-        let radius = android ? tileRect.width * 0.23 : 185
-        let tile = NSBezierPath(roundedRect: tileRect, xRadius: radius, yRadius: radius)
-        let s = tileRect.width / (android ? 72 : 92)
+        let tileRect = ios ? canvas : android ? canvas.insetBy(dx: 24, dy: 24) : canvas.insetBy(dx: 100, dy: 100)
+        let radius: CGFloat = ios ? 0 : android ? tileRect.width * 0.23 : 185
+        let tile = ios ? NSBezierPath(rect: tileRect) : NSBezierPath(roundedRect: tileRect, xRadius: radius, yRadius: radius)
+        let s = tileRect.width / (ios ? 80 : android ? 72 : 92)
         // Grid (y down) to image (y up), with the grid's centre on the tile's centre.
         let grid = AffineTransform(m11: s, m12: 0, m21: 0, m22: -s, tX: tileRect.midX - 54 * s, tY: tileRect.midY + 54 * s)
         func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint { grid.transform(NSPoint(x: x, y: y)) }
 
-        if !android { // soft drop shadow under the tile
+        if !android && !ios { // soft drop shadow under the tile
             NSGraphicsContext.saveGraphicsState()
             let shadow = NSShadow()
             shadow.shadowColor = NSColor.black.withAlphaComponent(0.35)
@@ -64,6 +68,19 @@ struct MakeIcon {
         NSGradient(starting: rgb(0xF7E2AA), ending: rgb(0xE2BC6C))!.draw(in: mark, angle: -90)
 
         NSGraphicsContext.restoreGraphicsState()
+        if ios {
+            // The App Store refuses app icons with an alpha channel, even a fully opaque one: redraw without it.
+            guard let image = rep.cgImage,
+                  let opaque = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+                                         space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { fatalError("No context") }
+            opaque.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+            guard let flat = opaque.makeImage() else { fatalError("No image") }
+            let png = NSBitmapImageRep(cgImage: flat).representation(using: .png, properties: [:])
+            guard let png else { fatalError("PNG encode failed") }
+            try png.write(to: URL(fileURLWithPath: output))
+            return
+        }
         guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("PNG encode failed") }
         try png.write(to: URL(fileURLWithPath: output))
     }
