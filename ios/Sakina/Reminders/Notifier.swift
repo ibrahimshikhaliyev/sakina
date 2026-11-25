@@ -88,6 +88,20 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         scheduleBackgroundRefresh()
     }
 
+    /// Shows a notification right away, as a banner from the top (Remind me now). False if notifications aren't
+    /// allowed, so the caller can show the reminder inside the app instead.
+    @MainActor
+    func showNow(_ item: PlannedNotification) async -> Bool {
+        switch await authorizationStatus() {
+        case .authorized, .provisional, .ephemeral: break
+        default: return false
+        }
+        let planned = request(for: item)
+        let now = UNNotificationRequest(identifier: "now-\(item.id)", content: planned.content, trigger: nil)
+        do { try await center.add(now) } catch { return false }
+        return true
+    }
+
     private func request(for item: PlannedNotification) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = item.title

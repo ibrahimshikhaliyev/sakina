@@ -58,20 +58,24 @@ enum NotificationPlan {
             let virtue = store.showVirtues ? Virtues.forReminder(zikr, lastKey: lastVirtue) : nil
             lastID = zikr.id
             if let virtue { lastVirtue = Virtues.key(virtue) }
-
-            // Like Android: the Arabic as the title, then the transliteration and the meaning; the virtue below.
-            let hasArabic = !zikr.arabic.isEmpty
-            var body = [zikr.meaning(language)].filter { !$0.isEmpty }
-            if let virtue { body.append("\(virtue.text(language)) — \(virtue.source.text(language))") }
-            var info = ["zikr": zikr.id]
-            if let virtue { info["virtue"] = Virtues.key(virtue) }
-            return PlannedNotification(
-                kind: .reminder, date: at,
-                title: hasArabic ? zikr.arabic : zikr.transliteration,
-                subtitle: hasArabic ? zikr.transliteration : "",
-                body: body.joined(separator: "\n\n"),
-                info: info)
+            return reminder(zikr: zikr, virtue: virtue, at: at, language: language)
         }
+    }
+
+    /// One zikr reminder. Like Android: the Arabic as the title, then the transliteration and the meaning; the
+    /// virtue below.
+    static func reminder(zikr: Zikr, virtue: Virtue?, at: Date, language: TranslationLanguage) -> PlannedNotification {
+        let hasArabic = !zikr.arabic.isEmpty
+        var body = [zikr.meaning(language)].filter { !$0.isEmpty }
+        if let virtue { body.append("\(virtue.text(language)) — \(virtue.source.text(language))") }
+        var info = ["zikr": zikr.id]
+        if let virtue { info["virtue"] = Virtues.key(virtue) }
+        return PlannedNotification(
+            kind: .reminder, date: at,
+            title: hasArabic ? zikr.arabic : zikr.transliteration,
+            subtitle: hasArabic ? zikr.transliteration : "",
+            body: body.joined(separator: "\n\n"),
+            info: info)
     }
 
     /// Reminders pause for the namaz from each prayer's start (none without a location or with the pause off).
