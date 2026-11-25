@@ -64,6 +64,10 @@ data class Zikr(
     /** The meaning typed for [language] (may be empty). */
     fun meaningOnly(language: TranslationLanguage): String = language.pick(english, russian, azerbaijani, turkish)
 
+    /** The languages it has a meaning in (all four for built-in zikr, those you typed for yours), or all if none. */
+    val languages: List<TranslationLanguage>
+        get() = TranslationLanguage.entries.filter { meaningOnly(it).isNotEmpty() }.ifEmpty { TranslationLanguage.entries }
+
     /** The meaning in the chosen language, or in the closest language that has one. */
     fun meaning(language: TranslationLanguage): String =
         language.fallbacks.firstNotNullOfOrNull { meaningOnly(it).ifEmpty { null } } ?: ""

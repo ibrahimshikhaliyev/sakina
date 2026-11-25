@@ -519,6 +519,8 @@ class SacredDay(
     val weekly: Boolean = false,
     /** For a run of days (white days, six of Shawwal): remind only before the first one. */
     val firstDayOnly: Boolean = false,
+    /** Its name in Arabic, the heading of its share picture. */
+    val arabic: String = "",
     val matches: (HijriDate, weekday: Int) -> Boolean,
 ) {
     fun name(language: TranslationLanguage) = language.pick(english, russian, azerbaijani, turkish)
@@ -595,6 +597,7 @@ object IslamicCalendarDays {
             "Bu günün orucu geçmiş ve gelecek yılın günahlarına kefaret olur (hacda olmayanlar için). En hayırlı dua bu gün yapılandır.",
             Source("Muslim 1162; at-Tirmidhi 3585, hasan (al-Albani)", "Муслим, 1162; ат-Тирмизи, 3585, хасан (аль-Албани)", "Müslim, 1162; Tirmizi, 3585, həsən (Albani)", "Müslim, 1162; Tirmizi, 3585, hasen (Elbani)"),
             fast = true,
+            arabic = "يَوْمُ عَرَفَة",
         ) { d, _ -> d.month == 12 && d.day == 9 },
         SacredDay(
             "eid-adha", "Eid al-Adha", "Курбан-байрам", "Qurban bayramı", "Kurban Bayramı",
@@ -604,6 +607,7 @@ object IslamicCalendarDays {
             "Tekbir, bayram namazı ve kurban. Bayram günü oruç tutulmaz.",
             Source("al-Bukhari 1990, Muslim 1137", "аль-Бухари, 1990; Муслим, 1137", "Buxari, 1990; Müslim, 1137", "Buhari, 1990; Müslim, 1137"),
             noFasting = true,
+            arabic = "عِيدُ الْأَضْحَى",
         ) { d, _ -> d.month == 12 && d.day == 10 },
         SacredDay(
             "tashriq", "Days of tashriq", "Дни ташрика", "Təşriq günləri", "Teşrik günleri",
@@ -613,6 +617,7 @@ object IslamicCalendarDays {
             "“Yeme, içme ve Allah'ı anma günleridir.” Tekbir devam eder; oruç tutulmaz.",
             Source("Muslim 1141", "Муслим, 1141", "Müslim, 1141", "Müslim, 1141"),
             noFasting = true,
+            arabic = "أَيَّامُ التَّشْرِيق",
         ) { d, _ -> d.month == 12 && d.day in 11..13 },
         SacredDay(
             "dhul-hijjah-ten", "The ten days of Dhul Hijjah", "Десять дней зуль-хиджа", "Zilhiccənin ilk on günü", "Zilhicce'nin ilk on günü",
@@ -621,6 +626,7 @@ object IslamicCalendarDays {
             "Saleh əməl üçün bu günlərdən daha xeyirli günlər yoxdur. Tez-tez təkbir de.",
             "Salih amel için bu günlerden daha hayırlı günler yoktur. Sık sık tekbir getir.",
             Source("al-Bukhari 969 and the chapter before it", "аль-Бухари, 969, и глава перед ним", "Buxari, 969, və ondan əvvəlki fəsil", "Buhari, 969, ve ondan önceki bab"),
+            arabic = "عَشْرُ ذِي الْحِجَّة",
         ) { d, _ -> d.month == 12 && d.day in 1..8 },
         SacredDay(
             "eid-fitr", "Eid al-Fitr", "Ураза-байрам", "Ramazan bayramı", "Ramazan Bayramı",
@@ -630,6 +636,7 @@ object IslamicCalendarDays {
             "Tekbir ve bayram namazı. Bayram günü oruç tutulmaz.",
             Source("Al-Baqarah 2:185; al-Bukhari 1990, Muslim 1137", "Аль-Бакара 2:185; аль-Бухари, 1990; Муслим, 1137", "Bəqərə 2:185; Buxari, 1990; Müslim, 1137", "Bakara 2:185; Buhari, 1990; Müslim, 1137"),
             noFasting = true,
+            arabic = "عِيدُ الْفِطْر",
         ) { d, _ -> d.month == 10 && d.day == 1 },
         SacredDay(
             "ramadan-last-ten", "The last ten nights of Ramadan", "Последние десять ночей Рамадана", "Ramazanın son on gecəsi", "Ramazan'ın son on gecesi",
@@ -638,6 +645,7 @@ object IslamicCalendarDays {
             "Qədr gecəsini son on gecənin tək gecələrində axtarın. O, min aydan xeyirlidir.",
             "Kadir Gecesi'ni son on gecenin tek gecelerinde arayın. O, bin aydan hayırlıdır.",
             Source("al-Bukhari 2017; Al-Qadr 97:3", "аль-Бухари, 2017; Аль-Кадр 97:3", "Buxari, 2017; Qədr 97:3", "Buhari, 2017; Kadir 97:3"),
+            arabic = "الْعَشْرُ الْأَوَاخِر",
         ) { d, _ -> d.month == 9 && d.day >= 21 },
         SacredDay(
             "ramadan", "Ramadan", "Рамадан", "Ramazan", "Ramazan",
@@ -646,6 +654,7 @@ object IslamicCalendarDays {
             "Quranın nazil edildiyi ay. «Kim iman edərək və savabını Allahdan umaraq Ramazan orucunu tutsa, keçmiş günahları bağışlanar».",
             "Kur'an'ın indirildiği ay. “Kim inanarak ve sevabını Allah'tan umarak Ramazan orucunu tutarsa, geçmiş günahları bağışlanır.”",
             Source("Al-Baqarah 2:185; al-Bukhari 38, Muslim 760", "Аль-Бакара 2:185; аль-Бухари, 38; Муслим, 760", "Bəqərə 2:185; Buxari, 38; Müslim, 760", "Bakara 2:185; Buhari, 38; Müslim, 760"),
+            arabic = "شَهْرُ رَمَضَان",
         ) { d, _ -> d.month == 9 },
         SacredDay(
             "tasua", "Tasu'a (9 Muharram)", "Тасу‘а (9 мухаррама)", "Tasua (9 Məhərrəm)", "Tasua (9 Muharrem)",
@@ -655,6 +664,7 @@ object IslamicCalendarDays {
             "Peygamber ﷺ Aşure ile birlikte dokuzuncu günü de oruç tutmaya niyet etmişti.",
             Source("Muslim 1134", "Муслим, 1134", "Müslim, 1134", "Müslim, 1134"),
             fast = true,
+            arabic = "تَاسُوعَاء",
         ) { d, _ -> d.month == 1 && d.day == 9 },
         SacredDay(
             "ashura", "Ashura (10 Muharram)", "Ашура (10 мухаррама)", "Aşura (10 Məhərrəm)", "Aşure (10 Muharrem)",
@@ -664,6 +674,7 @@ object IslamicCalendarDays {
             "Bu günün orucu geçmiş yılın günahlarına kefaret olur.",
             Source("Muslim 1162", "Муслим, 1162", "Müslim, 1162", "Müslim, 1162"),
             fast = true,
+            arabic = "عَاشُورَاء",
         ) { d, _ -> d.month == 1 && d.day == 10 },
         SacredDay(
             "shawwal-six", "Six days of Shawwal", "Шесть дней шавваля", "Şəvvalın altı günü", "Şevval'in altı günü",
@@ -673,6 +684,7 @@ object IslamicCalendarDays {
             "“Kim Ramazan orucunu tutar, ardından Şevval'den altı gün daha oruç tutarsa, bütün yılı oruçlu geçirmiş gibi olur.”",
             Source("Muslim 1164", "Муслим, 1164", "Müslim, 1164", "Müslim, 1164"),
             fast = true, firstDayOnly = true,
+            arabic = "سِتٌّ مِنْ شَوَّال",
         ) { d, _ -> d.month == 10 && d.day >= 2 },
         SacredDay(
             "muharram", "Muharram, the month of Allah", "Мухаррам — месяц Аллаха", "Məhərrəm — Allahın ayı", "Muharrem, Allah'ın ayı",
@@ -681,6 +693,7 @@ object IslamicCalendarDays {
             "«Ramazandan sonra ən fəzilətli oruc Allahın ayı Məhərrəmdə tutulan orucdur».",
             "“Ramazan'dan sonra en faziletli oruç, Allah'ın ayı Muharrem'de tutulan oruçtur.”",
             Source("Muslim 1163", "Муслим, 1163", "Müslim, 1163", "Müslim, 1163"),
+            arabic = "شَهْرُ اللَّهِ الْمُحَرَّم",
         ) { d, _ -> d.month == 1 },
         SacredDay(
             "white-days", "The white days", "Белые дни", "Ağ günlər", "Beyaz günler",
@@ -690,6 +703,7 @@ object IslamicCalendarDays {
             "Her ay üç gün oruç tutmak, bütün yılı oruçlu geçirmek gibidir; Peygamber ﷺ ayın 13, 14 ve 15. günlerini belirtti.",
             Source("al-Bukhari 1981, Muslim 721; at-Tirmidhi 761, hasan (al-Albani)", "аль-Бухари, 1981; Муслим, 721; ат-Тирмизи, 761, хасан (аль-Албани)", "Buxari, 1981; Müslim, 721; Tirmizi, 761, həsən (Albani)", "Buhari, 1981; Müslim, 721; Tirmizi, 761, hasen (Elbani)"),
             fast = true, firstDayOnly = true,
+            arabic = "الْأَيَّامُ الْبِيض",
         ) { d, _ -> d.day in 13..15 && d.month != 9 && d.month != 12 },
         SacredDay(
             "monday-thursday", "Monday and Thursday", "Понедельник и четверг", "Bazar ertəsi və cümə axşamı", "Pazartesi ve perşembe",
@@ -699,6 +713,7 @@ object IslamicCalendarDays {
             "“Ameller pazartesi ve perşembe günleri arz olunur. Ben de amelimin oruçlu iken arz olunmasını severim.”",
             Source("at-Tirmidhi 747; sahih (al-Albani)", "ат-Тирмизи, 747; достоверный (аль-Албани)", "Tirmizi, 747; səhih (Albani)", "Tirmizi, 747; sahih (Elbani)"),
             fast = true, weekly = true,
+            arabic = "الِاثْنَيْن وَالْخَمِيس",
         ) { d, w -> (w == MONDAY || w == THURSDAY) && d.month != 9 },
         SacredDay(
             "friday", "Friday", "Пятница", "Cümə", "Cuma",
@@ -708,6 +723,7 @@ object IslamicCalendarDays {
             "Peygamber'e ﷺ çokça salavat getir ve Kehf suresini oku.",
             Source("Abu Dawud 1047; al-Hakim — both sahih (al-Albani, Sahih al-Jami' 6470)", "Абу Дауд, 1047; аль-Хаким — оба достоверны (аль-Албани, «Сахих аль-джами‘», 6470)", "Əbu Davud, 1047; Hakim — hər ikisi səhih (Albani, «Səhihul-Cami», 6470)", "Ebu Davud, 1047; Hâkim — ikisi de sahih (Elbani, Sahîhu'l-Câmi', 6470)"),
             weekly = true,
+            arabic = "يَوْمُ الْجُمُعَة",
         ) { _, w -> w == FRIDAY },
     )
 

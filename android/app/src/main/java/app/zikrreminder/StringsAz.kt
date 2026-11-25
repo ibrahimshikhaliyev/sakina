@@ -406,6 +406,11 @@ object Az : Strings() {
     override val share = "Paylaş"
     override val shareTitle = "Şəkil kimi paylaş"
     override val shareFailed = "Şəkli yaratmaq alınmadı"
+    override val sharePost = "Post"
+    override val shareStory = "Hekayə"
+    override val shareArabicOnly = "Yalnız ərəbcə"
+    override val shareSaved = "Qalereyaya saxlandı"
+    override val shareSaveFailed = "Şəkli saxlamaq alınmadı"
 
     override val myDuas = "Dualarım"
     override val addDua = "+ Dua əlavə et"

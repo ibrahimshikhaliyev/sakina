@@ -208,7 +208,8 @@ From top to bottom:
 - **My duas**: how many are in your list, and the [time for dua](#my-duas-and-times-for-dua) now (highlighted,
   e.g. *Now: The last hour of Friday, until 16:12*) or the next one. Its **+** adds a dua straight away.
 - **Islamic calendar**: the next special days, e.g. *The white days · in 3 days*. Tap one for what the sunnah
-  is and its source.
+  is and its source, and **Share** to send it as a [picture](#share-as-a-picture). On a special day its name
+  is also at the top of Today; tap it for the same.
 - **Prayer times** for today, with the next prayer in green.
 - **This month**: the [month garden](#calm-animations), a leaf for each day.
 - **History** of the last 7 or 30 days.
@@ -353,10 +354,23 @@ in your list, opens My duas, and goes away by itself when the time is over.
 ## Share as a picture
 
 The **share** button (an arrow rising from a tray) is on the reminder card, on each adhkar card (one by one and
-in the list), on your duas and on the suggested duas. It makes a picture (1080 × 1350) in the theme's night
-colours: a gold frame, the Arabic in Amiri over a faint eight-pointed star, the transliteration and meaning, the
-virtue or hadith in gold with its source, and the Sakina mark at the bottom. Then Android's share sheet opens:
-Telegram, WhatsApp, Instagram, Save to gallery… Tapping share on an adhkar card doesn't count it.
+in the list), on your duas and on the suggested duas, and on each special day of the Islamic calendar (its
+name in Arabic at the top, then its name, the sunnah and its source). The picture is in the theme's night
+colours: a gold frame, the Arabic in Amiri, the transliteration and meaning, the virtue or hadith in gold with its
+source, and at the bottom the Sakina mark as a little scene: tonight's moon over still water, its reflection
+breaking into three lines, and the name, SAKINA ◆ سكينة. Tapping share on an adhkar card doesn't count it.
+
+A sheet opens with the picture as it will be sent, and choices under it:
+
+- **Post** (1080 × 1350, which chats and feeds show whole) or **Story** (1080 × 1920, for WhatsApp Status and
+  stories; the texts stay clear of the story's name bar and reply bar)
+- **EN · RU · AZ · TR**: the language of the meaning, e.g. Russian for a relative while the app is in
+  Azerbaijani. It starts as the app's language each time. Only the languages the text has are offered: your
+  own zikr in the languages you typed, your own duas not at all.
+- **Arabic only**: just the Arabic, larger
+
+**Share** opens Android's share sheet (Telegram, WhatsApp, Instagram…); **Save** puts the picture in your photos,
+in Pictures/Sakina. Post or Story and Arabic only are remembered for next time.
 
 ---
 
@@ -850,6 +864,7 @@ android/app/src/main/
 │   ├── Design.kt              Night sky, floating tab bar, the tasbih's bead ring (BeadRing), adhkar segments, swipe card
 │   ├── Duas.kt                My duas (DuaActivity), the times for dua (DuaTimes), the Dua model
 │   ├── ShareCard.kt           The share picture, and ShareProvider (hands it to the app it's shared with)
+│   ├── ShareSheet.kt          What share opens: the preview, post or story, language, Arabic only, Save and Share
 └── res/                       Theme, icons, widget layouts (layout/widget_*.xml) and info (xml/widget_*_info.xml)
 ```
 

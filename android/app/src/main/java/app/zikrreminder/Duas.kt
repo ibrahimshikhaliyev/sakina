@@ -362,11 +362,14 @@ class DuaActivity : Activity() {
             }
             row.addView(texts.lp(width = 0, weight = 1f, end = 6))
             row.addView(shareButton {
-                ShareCard.share(this@DuaActivity, ShareCard.Content(
-                    arabic = dua.arabic.ifEmpty { if (hasArabic(dua.text)) dua.text else "" },
-                    meaning = if (hasArabic(dua.text) && dua.arabic.isEmpty()) "" else dua.text,
-                    source = from?.virtue?.source?.text(language),
-                ))
+                // Your dua is in the language you wrote it in: no choice of language.
+                ShareCard.share(this@DuaActivity, listOf(language)) { l ->
+                    ShareCard.Content(
+                        arabic = dua.arabic.ifEmpty { if (hasArabic(dua.text)) dua.text else "" },
+                        meaning = if (hasArabic(dua.text) && dua.arabic.isEmpty()) "" else dua.text,
+                        source = from?.virtue?.source?.text(l),
+                    )
+                }
             })
             addView(row)
             foreground = ripple()
@@ -397,7 +400,9 @@ class DuaActivity : Activity() {
                 Toast.makeText(context, s.duaAdded, Toast.LENGTH_SHORT).show()
             })
             actions.addView(shareButton {
-                ShareCard.share(this@DuaActivity, ShareCard.Content(d.arabic, d.transliteration, d.meaning(language), d.virtue?.text(language), d.virtue?.source?.text(language)))
+                ShareCard.share(this@DuaActivity) { l ->
+                    ShareCard.Content(d.arabic, d.transliteration, d.meaning(l), d.virtue?.text(l), d.virtue?.source?.text(l))
+                }
             }.lp(width = WRAP, top = 6))
             row.addView(actions.lp(width = WRAP))
             addView(row)

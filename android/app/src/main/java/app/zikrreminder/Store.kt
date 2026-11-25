@@ -178,6 +178,15 @@ class Store(context: Context) {
         get() = prefs.getBoolean(KEY_SHOW_VIRTUES, true)
         set(value) = putBool(KEY_SHOW_VIRTUES, value)
 
+    /** The share sheet's last choices: a story (9:16) rather than a post, and the Arabic alone. */
+    var shareStory: Boolean
+        get() = prefs.getBoolean(KEY_SHARE_STORY, false)
+        set(value) = putBool(KEY_SHARE_STORY, value)
+
+    var shareArabicOnly: Boolean
+        get() = prefs.getBoolean(KEY_SHARE_ARABIC_ONLY, false)
+        set(value) = putBool(KEY_SHARE_ARABIC_ONLY, value)
+
     /** Key of the virtue on the current reminder (see Virtues.key), so the card shows the same one. */
     var lastVirtueKey: String?
         get() = prefs.getString(KEY_LAST_VIRTUE, null)
@@ -901,6 +910,8 @@ class Store(context: Context) {
         private const val KEY_DUA_THIRD = "duaLastThird"
         private const val KEY_DUA_FRIDAY = "duaFriday"
         private const val KEY_DUA_ADHAN = "duaAdhan"
+        private const val KEY_SHARE_STORY = "shareStory"
+        private const val KEY_SHARE_ARABIC_ONLY = "shareArabicOnly"
 
         /** Fatigue guard: unanswered reminders in a row before backing off, and the most it backs off. */
         const val FATIGUE_STEP = 3

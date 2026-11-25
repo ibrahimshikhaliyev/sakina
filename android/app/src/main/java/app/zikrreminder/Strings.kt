@@ -378,6 +378,11 @@ abstract class Strings {
     abstract val share: String
     abstract val shareTitle: String
     abstract val shareFailed: String
+    abstract val sharePost: String
+    abstract val shareStory: String
+    abstract val shareArabicOnly: String
+    abstract val shareSaved: String
+    abstract val shareSaveFailed: String
 
     // My duas and times for dua
     abstract val myDuas: String
@@ -830,6 +835,11 @@ object En : Strings() {
     override val share = "Share"
     override val shareTitle = "Share as a picture"
     override val shareFailed = "Couldn't make the picture"
+    override val sharePost = "Post"
+    override val shareStory = "Story"
+    override val shareArabicOnly = "Arabic only"
+    override val shareSaved = "Saved to your photos"
+    override val shareSaveFailed = "Couldn't save the picture"
 
     override val myDuas = "My duas"
     override val addDua = "+ Add dua"
@@ -1287,6 +1297,11 @@ object Ru : Strings() {
     override val share = "Поделиться"
     override val shareTitle = "Поделиться картинкой"
     override val shareFailed = "Не удалось создать картинку"
+    override val sharePost = "Пост"
+    override val shareStory = "История"
+    override val shareArabicOnly = "Только арабский"
+    override val shareSaved = "Сохранено в галерею"
+    override val shareSaveFailed = "Не удалось сохранить картинку"
 
     override val myDuas = "Мои дуа"
     override val addDua = "+ Добавить дуа"

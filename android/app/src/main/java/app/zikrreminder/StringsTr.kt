@@ -402,6 +402,11 @@ object Tr : Strings() {
     override val share = "Paylaş"
     override val shareTitle = "Resim olarak paylaş"
     override val shareFailed = "Resim oluşturulamadı"
+    override val sharePost = "Gönderi"
+    override val shareStory = "Hikâye"
+    override val shareArabicOnly = "Yalnızca Arapça"
+    override val shareSaved = "Galeriye kaydedildi"
+    override val shareSaveFailed = "Resim kaydedilemedi"
 
     override val myDuas = "Dualarım"
     override val addDua = "+ Dua ekle"
