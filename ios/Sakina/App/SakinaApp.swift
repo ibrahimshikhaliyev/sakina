@@ -26,41 +26,19 @@ struct SakinaApp: App {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        applyLaunchOptions()
         UNUserNotificationCenter.current().delegate = Notifier.shared
         Notifier.shared.registerCategories()
         Notifier.shared.registerBackgroundRefresh()
         return true
     }
-}
 
-/// A first screen while the real tabs are being built: the night sky, the name and a zikr.
-struct RootView: View {
-    @EnvironmentObject private var store: Store
-    private let zikr = ZikrLibrary.builtIn[0]
-
-    var body: some View {
-        let c = store.appTheme.colors(dark: true)
-        ZStack {
-            LinearGradient(colors: [Color(hex: "22325F"), c.page], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-            VStack(spacing: 16) {
-                Text("Sakina")
-                    .font(.system(size: 34, weight: .semibold, design: .serif))
-                Text(zikr.arabic)
-                    .font(.custom("Amiri", size: 44))
-                Text(zikr.transliteration)
-                    .font(.headline)
-                Text(zikr.meaning(store.language))
-                    .foregroundStyle(c.secondary)
-                Text(Hijri.format(Hijri.today(offsetDays: store.hijriOffset), store.language))
-                    .foregroundStyle(c.secondary)
-                    .padding(.top, 24)
-            }
-            .foregroundStyle(c.gold)
-            .multilineTextAlignment(.center)
-            .padding()
-        }
-        .preferredColorScheme(.dark)
-        .task { await Notifier.shared.requestPermission() }
+    /// Launch arguments for trying the app in the Simulator (see LaunchOptions).
+    private func applyLaunchOptions() {
+        if let tab = LaunchOptions.startTab { AppRouter.shared.tab = tab }
+        if let language = LaunchOptions.language { Store.shared.language = language }
+        #if DEBUG
+        if LaunchOptions.demoData { DemoData.fill(Store.shared) }
+        #endif
     }
 }

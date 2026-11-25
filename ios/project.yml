@@ -26,7 +26,9 @@ targets:
     type: application
     platform: iOS
     sources:
+      # A synced folder: Xcode picks up files added to Sakina/ without running xcodegen again.
       - path: Sakina
+        type: syncedFolder
     settings:
       base:
         # Same id as the Android app (app.zikrreminder); the Mac app is app.zikrreminder.mac.
@@ -49,6 +51,9 @@ targets:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # A chance now and then to plan the next reminders when the app hasn't been opened (Notifier.swift).
+        NSLocationWhenInUseUsageDescription: >-
+          Sakina uses your location to work out prayer times and the direction of the Qibla.
+          It stays on your iPhone.
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [app.zikrreminder.refresh]
         UIApplicationSceneManifest:
@@ -59,6 +64,7 @@ targets:
     platform: iOS
     sources:
       - path: SakinaTests
+        type: syncedFolder
     dependencies:
       - target: Sakina
     settings:

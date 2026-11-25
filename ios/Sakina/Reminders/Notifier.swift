@@ -65,6 +65,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     func refresh(now: Date = Date()) async {
         await countUnanswered(now: now)
         let plan = NotificationPlan.make(store: store, now: now)
+        store.nextDue = plan.first { $0.kind == .reminder }?.date
         center.removeAllPendingNotificationRequests()
         for item in plan {
             try? await center.add(request(for: item))

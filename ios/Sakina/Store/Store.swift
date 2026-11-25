@@ -116,6 +116,12 @@ final class Store: ObservableObject {
 
     var isPaused: Bool { pausedUntil != nil }
 
+    /// When the next zikr reminder is scheduled (the plan's first), or nil if none is.
+    var nextDue: Date? {
+        get { date(Key.nextDue) }
+        set { set(newValue, Key.nextDue) }
+    }
+
     // MARK: Quiet hours
 
     var quietWork: QuietPeriod {
@@ -593,6 +599,7 @@ final class Store: ObservableObject {
         static let quietSleep = "quietSleep"
         static let pausedUntil = "pausedUntil"
         static let lastZikr = "lastZikrId"
+        static let nextDue = "nextDue"
         static let lat = "prayerLat"
         static let lon = "prayerLon"
         static let place = "placeName"
