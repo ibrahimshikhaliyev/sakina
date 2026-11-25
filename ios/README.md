@@ -46,8 +46,11 @@ limit and allows TestFlight and the App Store.
 
 iPhone apps can't run in the background or draw over other apps, so a few things work differently:
 
-- **Reminders are notifications.** Press and hold one for **Done** and **Skip**, or tap it to open the reminder
-  card in the app. It doesn't stay on screen until answered; for that, set **Settings → Notifications → Sakina →
+- **Reminders are notifications, and you don't have to answer them.** iPhone can't put a one-tap Done on a
+  notification: a tap opens the app, and its buttons are behind press-and-hold. So when a reminder comes, just say
+  the zikr. Next time you open Sakina, Today asks "Did you say them?" about every reminder that came, and counts
+  all of them, some, or none. To count one at once without opening the app, press and hold it and choose
+  **Done**. (With Mindful Done, a tap opens the reminder card instead.) It doesn't stay on screen until answered; for that, set **Settings → Notifications → Sakina →
   Banner Style → Persistent** on the iPhone.
 - **Short intervals can go quiet.** iOS keeps at most 64 scheduled notifications per app, so the app plans the
   coming reminders ahead and plans again whenever you answer one or open the app. With 1 to 10 minutes between

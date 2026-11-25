@@ -24,6 +24,9 @@ final class AppRouter: ObservableObject {
     /// The Settings section to scroll to (SettingsPage.Section's name, e.g. "prayer").
     @Published var settingsSection: String?
 
+    /// Today's count just after a reminder was tapped (which counts it): shown briefly as "✓ Done · 13 / 100".
+    @Published var doneCount: Int?
+
     /// Opens Settings at one of its sections.
     func openSettings(section: String) {
         tab = .settings

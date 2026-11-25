@@ -20,6 +20,17 @@ struct RootView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 6)
         }
+        .overlay(alignment: .top) {
+            if let count = router.doneCount {
+                DoneToast(count: count)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .task {
+                        try? await Task.sleep(for: .seconds(2.5))
+                        withAnimation { router.doneCount = nil }
+                    }
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: router.doneCount)
         .sheet(item: $router.reminder) { reminder in
             ReminderCardView(reminder: reminder)
         }
@@ -47,6 +58,29 @@ struct RootView: View {
         case .progress: ProgressPage()
         case .settings: SettingsPage()
         }
+    }
+}
+
+/// "✓ Done · 13 / 100 today", shown for a moment at the top after a reminder was tapped.
+struct DoneToast: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.palette) private var palette
+    let count: Int
+
+    var body: some View {
+        let s = store.language.s
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(palette.gold)
+            Text("\(s.done) · \(s.todayOfGoal(count, goal: store.dailyGoal))")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(palette.colors.text)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .background(GlassBackground(cornerRadius: 22, highlight: true))
+        .shadow(color: .black.opacity(0.3), radius: 12, y: 4)
+        .padding(.top, 8)
+        .accessibilityAddTraits(.isStaticText)
     }
 }
 
