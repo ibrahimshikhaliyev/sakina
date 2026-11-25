@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "5 reminders came while you were away. Did you say them?" at the top of Today.
+/// "5 reminders came. Did you say them?" at the top of Today.
 ///
 /// Nobody has to answer a reminder when it comes (on iPhone that would mean leaving the app you're in, or pressing
 /// and holding the notification). Say the zikr, carry on, and count them here with one tap: all of them, only
@@ -109,10 +109,11 @@ struct WaitingRemindersCard: View {
 // drafts to check.
 extension TranslationLanguage {
     func waitingTitle(_ n: Int) -> String {
-        pick(n == 1 ? "1 reminder came while you were away" : "\(n) reminders came while you were away",
-             "Пока вас не было, " + ruPlural(n, one: "пришло \(n) напоминание", few: "пришло \(n) напоминания", many: "пришло \(n) напоминаний"),
-             "Siz olmayanda \(n) xatırlatma gəldi",
-             "Siz yokken \(n) hatırlatma geldi")
+        // No "while you were away": the person was not away, they just had not opened Sakina.
+        pick(n == 1 ? "1 reminder came" : "\(n) reminders came",
+             ruPlural(n, one: "Пришло \(n) напоминание", few: "Пришло \(n) напоминания", many: "Пришло \(n) напоминаний"),
+             "\(n) xatırlatma gəldi",
+             "\(n) hatırlatma geldi")
     }
 
     func waitingQuestion(_ n: Int) -> String {
