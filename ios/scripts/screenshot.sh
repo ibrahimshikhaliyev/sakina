@@ -4,7 +4,8 @@
 #   tab: today (default), adhkar, tasbih, progress, settings · language: en (default), ru, az, tr
 #   simulator: "iPhone 17" by default (xcrun simctl list devices available shows the others)
 # The app starts with sample counts (-demoData) and without the notification permission prompt.
-# Set SCROLL=bottom to see the end of the page. Set SKIP_BUILD=1 to reuse the last build. Each simulator name gets its own build folder, so several can run at once.
+# Set SCROLL=bottom to see the end of the page, THEME=SAND (or another theme's name) for another theme, and
+# EXTRA_ARGS for more launch options (e.g. EXTRA_ARGS="-open zikrList" or "-adhkarSet m"; see LaunchOptions). Set SKIP_BUILD=1 to reuse the last build. Each simulator name gets its own build folder, so several can run at once.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
@@ -31,7 +32,7 @@ xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged 
 xcrun simctl install "$DEVICE" "$APP"
 xcrun simctl terminate "$DEVICE" app.zikrreminder 2>/dev/null || true
 xcrun simctl launch "$DEVICE" app.zikrreminder -startTab "$TAB" -language "$LANG_CODE" -demoData YES \
-  -noPermissionPrompt YES -scroll "${SCROLL:-top}" >/dev/null
+  -noPermissionPrompt YES -scroll "${SCROLL:-top}" -theme "${THEME:-NIGHT}" ${EXTRA_ARGS:-} >/dev/null
 sleep "${WAIT:-3}"
 xcrun simctl io "$DEVICE" screenshot "$OUT" >/dev/null 2>&1
 echo "$OUT"

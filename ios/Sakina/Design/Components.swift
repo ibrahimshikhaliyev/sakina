@@ -57,7 +57,7 @@ struct CapsLabel: View {
     }
 
     var body: some View {
-        Text(text.uppercased())
+        Text(text.uppercased(with: Store.shared.language.locale))
             .font(.system(size: size, weight: .semibold))
             .tracking(1.6)
             .foregroundStyle(color ?? palette.bright)
@@ -171,7 +171,7 @@ struct Badge: View {
     var filled = true
 
     var body: some View {
-        Text(text.uppercased())
+        Text(text.uppercased(with: Store.shared.language.locale))
             .font(.system(size: 10, weight: .bold))
             .tracking(0.8)
             .padding(.horizontal, 7)

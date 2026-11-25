@@ -19,6 +19,16 @@ final class AppRouter: ObservableObject {
     @Published var reminder: OpenReminder?
     /// The adhkar list to open on the Adhkar tab.
     @Published var adhkarSet: AdhkarSet?
+    /// A time for dua whose notification was tapped: My duas opens on the Today tab with it on top.
+    @Published var duaTime: DuaTime?
+    /// The Settings section to scroll to (SettingsPage.Section's name, e.g. "prayer").
+    @Published var settingsSection: String?
+
+    /// Opens Settings at one of its sections.
+    func openSettings(section: String) {
+        tab = .settings
+        settingsSection = section
+    }
 
     func open(kind: PlannedNotification.Kind?, info: [AnyHashable: Any]) {
         switch kind {
@@ -32,7 +42,10 @@ final class AppRouter: ObservableObject {
             tab = .adhkar
         case .tasbih:
             tab = .tasbih
-        case .fast, .dua, .none:
+        case .dua:
+            duaTime = (info["dua"] as? String).flatMap(DuaTime.init(rawValue:))
+            tab = .today
+        case .fast, .none:
             tab = .today
         }
     }

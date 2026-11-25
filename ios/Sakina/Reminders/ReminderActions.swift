@@ -38,6 +38,7 @@ enum ReminderActions {
         store.lastZikrID = reminder.zikrID
         store.lastVirtueKey = reminder.virtueKey ?? store.lastVirtueKey
         store.recordDone()
+        store.resetFatigue()
         refresh()
     }
 

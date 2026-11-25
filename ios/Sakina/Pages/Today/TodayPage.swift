@@ -28,6 +28,7 @@ struct TodayPage: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(item: $router.duaTime) { time in MyDuasView(time: time) }
         }
         .task(id: scenePhase) {
             notificationsOff = await Notifier.shared.authorizationStatus() == .denied
@@ -269,7 +270,7 @@ struct TodayPage: View {
             }
             .glassCard()
         } else {
-            Button { router.tab = .settings } label: {
+            Button { router.openSettings(section: "prayer") } label: {
                 LinkRow(symbol: "clock", title: s.setUpPrayer, subtitle: s.setUpPrayerHint).glassCard(padding: 14)
             }
             .buttonStyle(.plain)

@@ -25,7 +25,12 @@ final class Store: ObservableObject {
     // MARK: Reading and writing
 
     private func set(_ value: Any?, _ key: String) {
-        objectWillChange.send()
+        // Views must hear about changes on the main thread; notification answers can arrive on another one.
+        if Thread.isMainThread {
+            objectWillChange.send()
+        } else {
+            DispatchQueue.main.async { self.objectWillChange.send() }
+        }
         if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
     }
 
@@ -500,7 +505,8 @@ final class Store: ObservableObject {
 
     var totalCount: Int { int(Key.total, 0) }
 
-    /// Records one completed zikr and returns the new count for today. Done also ends "remind less".
+    /// Records one completed zikr and returns the new count for today. (Answering a reminder with Done also ends
+    /// "remind less when busy"; counting on the tasbih or in the adhkar doesn't, as on Android.)
     @discardableResult
     func recordDone(now: Date = Date()) -> Int {
         let today = todayCount + 1
@@ -510,7 +516,6 @@ final class Store: ObservableObject {
         set(today, Key.todayCount)
         set(totalCount + 1, Key.total)
         setJSON(Days.pruned(history, keepDays: 400, now: now), Key.history)
-        resetFatigue()
         return today
     }
 

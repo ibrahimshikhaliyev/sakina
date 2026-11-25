@@ -62,7 +62,22 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     // MARK: Scheduling
 
     /// Counts reminders left unanswered, then replaces every scheduled notification with a fresh plan.
+    /// One at a time: a second refresh waits for the first, so their clearing and adding can't interleave.
+    @MainActor
     func refresh(now: Date = Date()) async {
+        let previous = refreshing
+        let task = Task { @MainActor in
+            await previous?.value
+            await self.replan(now: now)
+        }
+        refreshing = task
+        await task.value
+    }
+
+    @MainActor private var refreshing: Task<Void, Never>?
+
+    @MainActor
+    private func replan(now: Date) async {
         await countUnanswered(now: now)
         let plan = NotificationPlan.make(store: store, now: now)
         store.nextDue = plan.first { $0.kind == .reminder }?.date
@@ -157,6 +172,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         switch response.actionIdentifier {
         case Action.done where isReminder:
             store.recordDone()
+            store.resetFatigue()
         case Action.skip where isReminder, UNNotificationDismissActionIdentifier where isReminder:
             store.noteUnanswered()
         case UNNotificationDefaultActionIdentifier:

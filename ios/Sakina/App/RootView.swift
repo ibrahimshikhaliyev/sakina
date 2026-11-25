@@ -4,6 +4,8 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var router: AppRouter
+    /// A screen opened at start with `-open` (for screenshots).
+    @State private var showLaunchScreen = LaunchOptions.openScreen != nil
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -20,6 +22,15 @@ struct RootView: View {
         }
         .sheet(item: $router.reminder) { reminder in
             ReminderCardView(reminder: reminder)
+        }
+        .fullScreenCover(isPresented: $showLaunchScreen) {
+            NavigationStack {
+                Group {
+                    if LaunchOptions.openScreen == "myDuas" { MyDuasView() } else { ZikrListView() }
+                }
+                .toolbar { Button("✕") { showLaunchScreen = false } }
+            }
+            .themed()
         }
         .themed()
         .task {
@@ -129,7 +140,10 @@ enum LaunchOptions {
     }
 
     /// Don't ask for notification permission (it would cover the screen).
-    static var noPermissionPrompt: Bool { defaults.bool(forKey: "noPermissionPrompt") }
+    static var noPermissionPrompt: Bool {
+        // Also while the unit tests run: they start the app, and an unanswered prompt would stay on the Simulator.
+        defaults.bool(forKey: "noPermissionPrompt") || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
 
     /// Fill in a few weeks of counts and some adhkar progress, for screenshots (Debug builds only).
     static var demoData: Bool { defaults.bool(forKey: "demoData") }
@@ -139,4 +153,13 @@ enum LaunchOptions {
 
     /// The app's language for this run: en, ru, az or tr.
     static var language: TranslationLanguage? { TranslationLanguage.fromCode(defaults.string(forKey: "language")) }
+
+    /// The colour theme for this run, by Android's name: NIGHT, EMERALD, DUSK, MOON, SAGE, SEA, SAND or SKY.
+    static var theme: AppTheme? { defaults.string(forKey: "theme").flatMap(AppTheme.init(rawValue:)) }
+
+    /// An adhkar list to open at start, by its code: m, e, w, s or x (`-adhkarSet m`).
+    static var adhkarSet: AdhkarSet? { defaults.string(forKey: "adhkarSet").flatMap(AdhkarSet.init(rawValue:)) }
+
+    /// A screen to open over the tabs at start: zikrList or myDuas (`-open zikrList`).
+    static var openScreen: String? { defaults.string(forKey: "open") }
 }

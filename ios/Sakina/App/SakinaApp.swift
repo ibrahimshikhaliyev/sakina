@@ -37,6 +37,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     private func applyLaunchOptions() {
         if let tab = LaunchOptions.startTab { AppRouter.shared.tab = tab }
         if let language = LaunchOptions.language { Store.shared.language = language }
+        if let theme = LaunchOptions.theme { Store.shared.appTheme = theme }
+        if let set = LaunchOptions.adhkarSet {
+            AppRouter.shared.adhkarSet = set
+            AppRouter.shared.tab = .adhkar
+        }
         #if DEBUG
         if LaunchOptions.demoData { DemoData.fill(Store.shared) }
         #endif
