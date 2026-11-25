@@ -48,6 +48,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         if UserDefaults.standard.bool(forKey: "remindNow") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { ReminderActions.remindNow() }
         }
+        // `-waiting 5`: as if 5 reminders came while the app was closed, to see Today's card in a screenshot.
+        let waiting = UserDefaults.standard.integer(forKey: "waiting")
+        if waiting > 0 {
+            Store.shared.skipWaiting()
+            for i in 0..<waiting {
+                let zikr = ZikrLibrary.builtIn[i % ZikrLibrary.builtIn.count]
+                Store.shared.addWaiting(WaitingReminder(id: "sample-\(i)", time: Date().addingTimeInterval(Double(i - waiting) * 900), zikr: zikr.id))
+            }
+        }
         #endif
     }
 }

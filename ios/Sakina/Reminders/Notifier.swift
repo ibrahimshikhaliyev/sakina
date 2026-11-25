@@ -1,14 +1,14 @@
 import BackgroundTasks
 import Foundation
+import UIKit
 import UserNotifications
 
 /// Schedules the notification plan with iOS and handles the answers (the Android app's Notifier and
 /// ReminderReceiver together).
 ///
-/// The plan is made again whenever the app has a moment to run: when it opens, when a notification is answered
-/// (Done, Skip, or swiped away), and in the background refresh iOS grants now and then. Reminders still sitting
-/// in Notification Center by then were never answered: they count for "remind less when busy" and are cleared,
-/// so there's only ever the latest reminder, like on Android.
+/// The plan is made again whenever the app has a moment to run: when it opens, when a notification is answered,
+/// and in the background refresh iOS grants now and then. Reminders that came meanwhile wait for Today's
+/// "Did you say them?" (see WaitingReminders.swift).
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     static let shared = Notifier()
 
@@ -61,7 +61,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: Scheduling
 
-    /// Counts reminders left unanswered, then replaces every scheduled notification with a fresh plan.
+    /// Collects the reminders that came, then replaces every scheduled notification with a fresh plan.
     /// One at a time: a second refresh waits for the first, so their clearing and adding can't interleave.
     @MainActor
     func refresh(now: Date = Date()) async {
@@ -78,9 +78,18 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     @MainActor
     private func replan(now: Date) async {
-        await countUnanswered(now: now)
+        // Reminders whose time has passed came while you were away: they wait for Today's "Did you say them?".
+        store.collectDelivered(now: now, delivered: await isAllowed())
+        if UIApplication.shared.applicationState == .active {
+            // The app is open and Today asks about them, so they needn't sit in Notification Center as well.
+            let shown = await center.deliveredNotifications()
+                .filter { ($0.request.content.userInfo["kind"] as? String) == PlannedNotification.Kind.reminder.rawValue }
+            center.removeDeliveredNotifications(withIdentifiers: shown.map(\.request.identifier))
+        }
         let plan = NotificationPlan.make(store: store, now: now)
-        store.nextDue = plan.first { $0.kind == .reminder }?.date
+        let reminders = plan.filter { $0.kind == .reminder }
+        store.nextDue = reminders.first?.date
+        store.plannedReminders = reminders.map { WaitingReminder(id: $0.id, time: $0.date, zikr: $0.info["zikr"] ?? "") }
         center.removeAllPendingNotificationRequests()
         for item in plan {
             try? await center.add(request(for: item))
@@ -88,17 +97,24 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         scheduleBackgroundRefresh()
     }
 
+    private func isAllowed() async -> Bool {
+        switch await authorizationStatus() {
+        case .authorized, .provisional, .ephemeral: return true
+        default: return false
+        }
+    }
+
     /// Shows a notification right away, as a banner from the top (Remind me now). False if notifications aren't
     /// allowed, so the caller can show the reminder inside the app instead.
     @MainActor
     func showNow(_ item: PlannedNotification) async -> Bool {
-        switch await authorizationStatus() {
-        case .authorized, .provisional, .ephemeral: break
-        default: return false
-        }
+        guard await isAllowed() else { return false }
         let planned = request(for: item)
-        let now = UNNotificationRequest(identifier: "now-\(item.id)", content: planned.content, trigger: nil)
-        do { try await center.add(now) } catch { return false }
+        let id = "now-\(item.id)"
+        do {
+            try await center.add(UNNotificationRequest(identifier: id, content: planned.content, trigger: nil))
+        } catch { return false }
+        store.addWaiting(WaitingReminder(id: id, time: item.date, zikr: item.info["zikr"] ?? ""))
         return true
     }
 
@@ -122,24 +138,6 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: item.date)
         let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
         return UNNotificationRequest(identifier: item.id, content: content, trigger: trigger)
-    }
-
-    /// Reminders delivered today and still in Notification Center weren't answered: like a skipped reminder on
-    /// Android they count for "remind less when busy", and the newest one's zikr becomes the last one shown.
-    private func countUnanswered(now: Date) async {
-        let delivered = await center.deliveredNotifications()
-            .filter { ($0.request.content.userInfo["kind"] as? String) == PlannedNotification.Kind.reminder.rawValue }
-            .sorted { $0.date < $1.date }
-        guard !delivered.isEmpty else { return }
-        let today = Days.key(now)
-        for notification in delivered where Days.key(notification.date) == today {
-            store.noteUnanswered()
-        }
-        if let last = delivered.last?.request.content.userInfo {
-            store.lastZikrID = last["zikr"] as? String ?? store.lastZikrID
-            store.lastVirtueKey = last["virtue"] as? String ?? store.lastVirtueKey
-        }
-        center.removeDeliveredNotifications(withIdentifiers: delivered.map(\.request.identifier))
     }
 
     // MARK: Background refresh
@@ -170,33 +168,40 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         completionHandler([.banner, .list, .sound])
     }
 
-    /// Done, Skip, swiped away, or tapped.
+    /// Done or Skip (press and hold a reminder), or a tap on a notification.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
+        let id = response.notification.request.identifier
         let info = response.notification.request.content.userInfo
+        let action = response.actionIdentifier
         let kind = (info["kind"] as? String).flatMap(PlannedNotification.Kind.init(rawValue:))
-        let zikr = info["zikr"] as? String
-        let virtue = info["virtue"] as? String
         let isReminder = kind == .reminder
-        if isReminder {
-            store.lastZikrID = zikr ?? store.lastZikrID
-            store.lastVirtueKey = virtue ?? store.lastVirtueKey
-        }
-
-        switch response.actionIdentifier {
-        case Action.done where isReminder:
-            store.recordDone()
-            store.resetFatigue()
-        case Action.skip where isReminder, UNNotificationDismissActionIdentifier where isReminder:
-            store.noteUnanswered()
-        case UNNotificationDefaultActionIdentifier:
-            DispatchQueue.main.async { self.router.open(kind: kind, info: info) }
-        default:
-            break
-        }
-        // This notification is answered: it doesn't count as unanswered when the plan is made again.
-        center.removeDeliveredNotifications(withIdentifiers: [response.notification.request.identifier])
-        Task {
+        Task { @MainActor in
+            if isReminder {
+                // This one, and any before it, came: they wait for Today unless answered here.
+                store.collectDelivered(delivered: true)
+                switch action {
+                case Action.done:
+                    store.removeWaiting(id: id)
+                    store.recordDone()
+                    store.resetFatigue()
+                case Action.skip:
+                    store.removeWaiting(id: id) // it already counted as unanswered when it was collected
+                case UNNotificationDefaultActionIdentifier where store.mindfulDone:
+                    // Mindful Done: the card opens, where Done works after 2 seconds.
+                    store.removeWaiting(id: id)
+                    router.open(kind: kind, info: info)
+                case UNNotificationDefaultActionIdentifier:
+                    // A tap opens the app (iPhone's rule); it counts nothing by itself. Today asks about every
+                    // reminder that came, this one included.
+                    router.tab = .today
+                default:
+                    break // cleared from Notification Center: it still waits for Today
+                }
+            } else if action == UNNotificationDefaultActionIdentifier {
+                router.open(kind: kind, info: info)
+            }
+            center.removeDeliveredNotifications(withIdentifiers: [id])
             await refresh()
             completionHandler()
         }

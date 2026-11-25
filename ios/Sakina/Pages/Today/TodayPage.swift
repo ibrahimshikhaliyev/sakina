@@ -17,6 +17,7 @@ struct TodayPage: View {
                 let now = timeline.date
                 PageScroll {
                     header(now)
+                    if !store.waitingReminders.isEmpty { WaitingRemindersCard() }
                     hero(now)
                     reminderCard(now)
                     if notificationsOff { notificationsNotice }
@@ -148,6 +149,11 @@ struct TodayPage: View {
                 .buttonStyle(.plain)
             } else if store.isReturning {
                 Text(s.welcomeBack).font(.system(size: 13.5)).foregroundStyle(palette.bright)
+            }
+            if store.waitingReminders.isEmpty, !store.mindfulDone {
+                Text(language.reminderTip(done: s.done))
+                    .font(.system(size: 12.5)).foregroundStyle(palette.colors.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
                 Button(s.remindNow) { ReminderActions.remindNow() }

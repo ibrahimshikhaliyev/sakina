@@ -521,6 +521,24 @@ final class Store: ObservableObject {
         return today
     }
 
+    /// Records `count` zikr said on the day of `date`: today, or an earlier day (reminders that came yesterday and
+    /// are confirmed today belong to yesterday).
+    func record(_ count: Int, on date: Date, now: Date = Date()) {
+        guard count > 0 else { return }
+        let day = Days.key(date)
+        var history = historyMap()
+        if day == dayKey(now: now) {
+            let today = todayCount + count
+            set(day, Key.todayKey)
+            set(today, Key.todayCount)
+            history[day] = today
+        } else {
+            history[day, default: 0] += count
+        }
+        set(totalCount + count, Key.total)
+        setJSON(Days.pruned(history, keepDays: 400, now: now), Key.history)
+    }
+
     /// Takes back one zikr counted by mistake (the tasbih counter's −1).
     func undoDone(now: Date = Date()) {
         let today = todayCount
