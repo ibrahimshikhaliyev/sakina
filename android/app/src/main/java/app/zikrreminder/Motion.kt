@@ -411,22 +411,23 @@ class MoonView(context: Context, private val hijriDay: Int) : View(context) {
         val cy = height / 2f
         val r = min(width, height) / 2f
         canvas.drawCircle(cx, cy, r, dark)
-        // Moon age in days ≈ Hijri day − 0.5 (the month starts when the crescent is first seen).
-        val phase = 2 * PI * ((hijriDay - 0.5) / 29.53).coerceIn(0.0, 1.0)
-        val k = cos(phase).toFloat() // 1 = new, 0 = half, −1 = full
-        val waxing = phase < PI
-        canvas.save()
-        if (!waxing) canvas.scale(-1f, 1f, cx, cy) // waning: lit on the left
-        val path = Path().apply {
-            moveTo(cx, cy - r)
-            arcTo(RectF(cx - r, cy - r, cx + r, cy + r), -90f, 180f) // the lit limb, on the right
-            val w = r * abs(k)
-            // Back up the terminator: bulging right (crescent) or left (gibbous).
-            arcTo(RectF(cx - w, cy - r, cx + w, cy + r), 90f, if (k > 0) -180f else 180f)
-            close()
-        }
-        canvas.drawPath(path, lit)
-        canvas.restore()
+        canvas.drawPath(moonLitPath(cx, cy, r, hijriDay), lit)
+    }
+}
+
+/** The lit part of the moon on a day of the Hijri month, in the circle at ([cx], [cy]) of radius [r]. */
+fun moonLitPath(cx: Float, cy: Float, r: Float, hijriDay: Int): Path {
+    // Moon age in days ≈ Hijri day − 0.5 (the month starts when the crescent is first seen).
+    val phase = 2 * PI * ((hijriDay - 0.5) / 29.53).coerceIn(0.0, 1.0)
+    val k = cos(phase).toFloat() // 1 = new, 0 = half, −1 = full
+    return Path().apply {
+        moveTo(cx, cy - r)
+        arcTo(RectF(cx - r, cy - r, cx + r, cy + r), -90f, 180f) // the lit limb, on the right
+        val w = r * abs(k)
+        // Back up the terminator: bulging right (crescent) or left (gibbous).
+        arcTo(RectF(cx - w, cy - r, cx + w, cy + r), 90f, if (k > 0) -180f else 180f)
+        close()
+        if (phase >= PI) transform(android.graphics.Matrix().apply { setScale(-1f, 1f, cx, cy) }) // waning: lit on the left
     }
 }
 

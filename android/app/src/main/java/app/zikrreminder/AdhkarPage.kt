@@ -283,11 +283,12 @@ class AdhkarPage(private val host: MainActivity) : ContextWrapper(host), Page {
 
     /** The dhikr as a picture to send (ShareCard). */
     private fun share(dhikr: Dhikr) {
-        val language = store.translationLanguage
-        ShareCard.share(host, ShareCard.Content(
-            dhikr.arabic, dhikr.transliteration, dhikr.meaning(language),
-            dhikr.virtue?.text(language), dhikr.virtue?.source?.text(language),
-        ))
+        ShareCard.share(host) { language ->
+            ShareCard.Content(
+                dhikr.arabic, dhikr.transliteration, dhikr.meaning(language),
+                dhikr.virtue?.text(language), dhikr.virtue?.source?.text(language),
+            )
+        }
     }
 
     /** The dhikr's virtue and source, on a soft gold box. */

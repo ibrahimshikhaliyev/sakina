@@ -517,6 +517,19 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
             .setTitle(day.name(language))
             .setMessage("${day.note(language)}\n\n${day.source.text(language)}")
             .setPositiveButton("OK", null)
+            .setNeutralButton(store.s.share) { _, _ -> share(day) }
             .show()
+    }
+
+    /** The special day as a picture to send (ShareCard): its Arabic name, its name, what the sunnah is and why. */
+    private fun share(day: SacredDay) {
+        ShareCard.share(host) { language ->
+            ShareCard.Content(
+                arabic = day.arabic,
+                meaning = day.name(language),
+                note = day.note(language),
+                source = day.source.text(language),
+            )
+        }
     }
 }

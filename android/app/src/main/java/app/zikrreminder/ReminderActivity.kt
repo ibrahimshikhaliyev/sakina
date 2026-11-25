@@ -46,10 +46,12 @@ class ReminderActivity : Activity() {
                 addView(label("Sakina · ${s.todayOfGoal(store.todayCount, store.dailyGoal)}", 13f, Palette.secondary(context)).lp(width = 0, weight = 1f))
                 // Share the zikr as a picture; the reminder stays open.
                 addView(circleButton(R.drawable.ic_ui_share, s.share, 34) {
-                    ShareCard.share(this@ReminderActivity, ShareCard.Content(
-                        zikr.arabic, zikr.transliteration, zikr.meaning(language),
-                        virtue?.text(language), virtue?.source?.text(language),
-                    ))
+                    ShareCard.share(this@ReminderActivity, zikr.languages) { l ->
+                        ShareCard.Content(
+                            zikr.arabic, zikr.transliteration, zikr.meaning(l),
+                            virtue?.text(l), virtue?.source?.text(l),
+                        )
+                    }
                 }.lp(width = dp(34), height = dp(34)))
             })
             if (zikr.arabic.isNotEmpty()) {
