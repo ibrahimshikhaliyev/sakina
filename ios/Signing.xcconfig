@@ -1,0 +1,4 @@
+// Signing for installing Sakina on your own iPhone. Your team id goes in Signing.local.xcconfig, which isn't in
+// git, as one line:  DEVELOPMENT_TEAM = ABCDE12345
+// (Xcode → Settings → Accounts shows it after you add your Apple Account; see ios/README.md.)
+#include? "Signing.local.xcconfig"
