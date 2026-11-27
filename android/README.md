@@ -187,6 +187,20 @@ it and only get the tips.
 where **Готово fills with green over 2 seconds** and only then works, so answering doesn't become an
 automatic tap. You have time to actually say the zikr. The notification then has only **Пропустить**.
 
+**Count reminders later** (optional, **⚙ Settings → Reminders**). For when tapping every reminder gets in the
+way. When it's on, a reminder **shows and goes by itself**: say the zikr and carry on, with nothing to tap.
+
+- While you use the phone, the reminder appears at the top, then leaves the notification panel after
+  30 seconds. On a locked phone it waits on the lock screen until the next one takes its place.
+- Each reminder that came is remembered. Next time you open Sakina, the top of the main screen asks
+  *5 reminders came. Did you say them?* **Yes, count 5** adds them to your day, **No, skip** counts none, and
+  **Only some of them** lets you choose how many with − and +. Yesterday's reminders count for yesterday;
+  older ones are let go.
+- You can still answer one at once: **Готово** or **Пропустить** on the notification, or **Готово** on the
+  widget. Tapping the notification itself opens the main screen. Swiping it away only clears it.
+- **Stay on screen until answered** has no meaning then and is hidden, and reminders you leave alone don't
+  count as unanswered for **Remind less when I'm busy**.
+
 ---
 
 ## The main screen
@@ -437,13 +451,18 @@ out. Every text and source is in [docs/SOURCES.md](../docs/SOURCES.md).
 Choose apps (e.g. Instagram, TikTok, YouTube) in **⚙ Settings → Pause before apps**. When you open one,
 **Zikr time** (*Время зикра*) comes first: one zikr and a softly glowing circle. Say the zikr **5 times**,
 tapping the circle each time: a bead on its ring lights up with each one (*3 / 5*), and each counts towards
-today, like the tasbih. After the last one the circle turns gold and draws a check, and two buttons appear:
+today, like the tasbih. After the last one the circle turns gold and draws a check, and the app opens by
+itself.
 
-- **Не сейчас / Not now** goes back to the home screen. The screen counts these: *You chose “Not now”
-  3 times today 🌿*. (Back does the same at any time, even before you finish.)
-- **Открыть … / Continue** opens the app. It asks again only after you've been away from that app for more
-  than 30 seconds. Locking the phone counts as being away: unlock straight back into the app a minute later
-  and it asks again (a quick lock and unlock, under 30 seconds, doesn't).
+It asks again only after you've been away from that app for more than 30 seconds. Locking the phone counts as
+being away: unlock straight back into the app a minute later and it asks again (a quick lock and unlock, under
+30 seconds, doesn't).
+
+**Need the app right now?** Until the zikr is said, a small **Skip** (*Пропустить*) button sits in the top
+right corner: one tap opens the app straight away. It's up there on purpose, away from the circle and out of
+easy reach of your thumb, so you don't skip without meaning to.
+
+**Changed your mind?** Press Back: the screen closes and you're on the home screen, without the app.
 
 How many times to say it: **⚙ Settings → Pause before apps → Say the zikr** (once, 3, 5, 10 or 33 times;
 5 by default).
@@ -456,8 +475,11 @@ Turn the switch on for Sakina and come back:
 2. **Display over other apps** (*Поверх других приложений*): so the pause can appear on top of that app.
 
 While it's on, a quiet notification *Pause before apps · On for Instagram, YouTube* stays in the notification
-panel (Android requires one for anything that keeps watching; you can swipe it away). It checks once a second
-only while the screen is on, and sleeps when the screen is off.
+panel: Android requires one for anything that keeps watching, and no app can remove its own. **To hide it for
+good**, tap **Hide the notification** on it (or **⚙ Settings → Pause before apps → Hide the notification**) and
+turn off the one switch on the page that opens. The pause keeps working and your reminders aren't affected. You
+can also just swipe it away; it comes back only after a restart or when you change the list of apps. The pause
+checks once a second only while the screen is on, and sleeps when the screen is off.
 
 If Android says **Restricted setting**, open **Settings → Apps → Sakina → ⋮ (top right) → Allow
 restricted settings** and try again.
@@ -714,6 +736,7 @@ form already open.
 | | **When the phone is locked** | Every 15, 20, 30, 45, 60, 90 or 120 minutes, or **same as usual**; longer or shorter than **How often**. Until you choose: 30 minutes if **How often** is shorter, otherwise same as usual |
 | | **Alert** | Sound and vibration / vibration only / silent |
 | | **Stay on screen until answered** | The reminder waits at the top while you use the phone |
+| | **Count reminders later** | Reminders show and go by themselves; the main screen asks *Did you say them?* when you open the app ([details](#the-reminder)) |
 | | **Mindful Готово** | Tapping the reminder opens a card; Готово works after 2 seconds ([details](#the-reminder)) |
 | | **More salawat on Fridays** | On Jumu'ah, salawat in about half of the reminders |
 | | **Show virtues** | A hadith or verse about the zikr under each reminder |

@@ -2,6 +2,7 @@ package app.zikrreminder
 
 import android.app.AppOpsManager
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.app.usage.UsageEvents
@@ -10,9 +11,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.Icon
+import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -30,9 +35,9 @@ import android.widget.ScrollView
 
 /**
  * Pause before distracting apps: when one of the chosen apps opens, "Zikr time" comes first: one zikr, said a
- * few times (tap the circle to count). Then "Not now" goes back to the home screen; "Continue"
- * opens the app, and it won't ask again until you've been away from that app (or locked the phone) for half a
- * minute.
+ * few times (tap the circle to count). Then the app opens by itself, and it won't ask again until you've been
+ * away from that app (or locked the phone) for half a minute. "Skip" in the top corner opens the app without
+ * the zikr, for when it's needed right now; Back goes to the home screen instead.
  *
  * How: a small foreground service (AppWatchService) checks once a second, while the screen is on, which app
  * was last opened (Usage access — only app names and times, nothing on the screen), and draws the pause on top
@@ -68,11 +73,30 @@ object AppPause {
     fun update(context: Context) {
         val intent = Intent(context, AppWatchService::class.java)
         if (shouldRun(context)) {
-            // Allowed from the background too: the app is exempt from battery optimisation, or it's at boot.
-            runCatching { context.startForegroundService(intent) }
+            // Already watching: only its notification's list of apps may need refreshing. Starting it again would
+            // bring the notification back each time the app is opened, even after it was swiped away.
+            AppWatchService.refresh()
+                // Allowed from the background too: the app is exempt from battery optimisation, or it's at boot.
+                ?: runCatching { context.startForegroundService(intent) }
         } else {
             context.stopService(intent)
         }
+    }
+
+    /**
+     * Android's page for the watching notification's category: one switch turns it off, and the pause keeps
+     * working. Android shows a notification for anything that keeps watching, and only the user can hide it.
+     */
+    fun notificationSettings(context: Context): Intent =
+        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, Notifier.CHANNEL_WATCH)
+
+    /** False once the user has turned the watching notification off. */
+    fun notificationShown(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        return manager.areNotificationsEnabled() &&
+            manager.getNotificationChannel(Notifier.CHANNEL_WATCH)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
     /** The status bar, the keyboard and this app don't count as switching apps. */
@@ -104,7 +128,7 @@ object AppPause {
         current = null
     }
 
-    /** "Continue": let this app be until you leave it for a while. */
+    /** The zikr is said (or skipped): let this app be until you leave it for a while. */
     fun allow(pkg: String) {
         allowed += pkg
         leftAt.remove(pkg)
@@ -130,13 +154,23 @@ object AppPause {
 
 /**
  * Watches which app is opened, once a second while the screen is on (asleep otherwise), and shows the pause
- * over the chosen apps. Runs as a quiet foreground service; its notification can be swiped away.
+ * over the chosen apps. Runs as a quiet foreground service. Android requires its notification; it can be swiped
+ * away, or turned off for good with its "Hide the notification" button (Android's switch for its category).
  */
 class AppWatchService : Service() {
     companion object {
         private const val POLL_MS = 1_000L
         private const val NOTIFICATION_ID = 20
+
+        /** The running service, if any. */
+        @Volatile private var live: AppWatchService? = null
+
+        /** Shows the current list of apps in the running service's notification. Null if it isn't running. */
+        fun refresh(): Unit? = live?.refreshNotification()
     }
+
+    /** The apps named in the notification now, to post it again only when they change. */
+    private var shownApps: String? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private var lastQuery = 0L
@@ -166,6 +200,7 @@ class AppWatchService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        live = this
         goForeground()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
@@ -184,19 +219,32 @@ class AppWatchService : Service() {
     }
 
     override fun onDestroy() {
+        live = null
         stopTicking()
         runCatching { unregisterReceiver(screen) }
         hideOverlay()
         super.onDestroy()
     }
 
+    private fun appNames(store: Store) =
+        store.pauseApps.map { AppPause.appName(this, it) }.sortedBy { it.lowercase() }.joinToString(", ")
+
+    private fun refreshNotification() {
+        if (appNames(Store(this)) != shownApps) goForeground()
+    }
+
     private fun goForeground() {
         val store = Store(this)
         val s = store.s
-        val apps = store.pauseApps.map { AppPause.appName(this, it) }.sortedBy { it.lowercase() }.joinToString(", ")
+        val apps = appNames(store)
+        shownApps = apps
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(
-            this, 30, MainActivity.intent(this, Tab.SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            this, 30, MainActivity.settings(this, SettingsSection.APP_PAUSE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags,
+        )
+        // "Hide the notification": straight to Android's switch for it.
+        val hide = PendingIntent.getActivity(
+            this, 31, AppPause.notificationSettings(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags,
         )
         val notification = Notification.Builder(this, Notifier.CHANNEL_WATCH)
             .setSmallIcon(R.drawable.ic_notification)
@@ -204,6 +252,7 @@ class AppWatchService : Service() {
             .setContentTitle(s.sectionAppPause)
             .setContentText(s.appPauseWatching(apps))
             .setContentIntent(open)
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_notification), s.appPauseHideNotif, hide).build())
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 34) {
@@ -247,12 +296,11 @@ class AppWatchService : Service() {
         val ui = ContextThemeWrapper(this, R.style.Theme_Zikr)
         val view = PauseScreen.build(
             ui, pkg,
-            onNotNow = {
-                Store(this).notePauseClosed()
+            onBack = {
                 goHome()
                 hideOverlay()
             },
-            onContinue = {
+            onOpen = {
                 AppPause.allow(pkg)
                 hideOverlay()
             },
@@ -288,12 +336,16 @@ class AppWatchService : Service() {
 
 /**
  * The pause itself, "Zikr time": one zikr and a circle to tap each time you say it. Once it's said
- * [Store.pauseZikrTimes] times, the circle turns gold with a check and the two choices appear. Each time counts
- * towards today, like the tasbih.
+ * [Store.pauseZikrTimes] times, the circle turns gold with a check and the app opens. Each time counts
+ * towards today, like the tasbih. Until then there's a small "Skip" in the top corner that opens the app without the zikr.
  */
 object PauseScreen {
-    /** The whole screen. Back means "Not now". */
-    fun build(context: Context, pkg: String, onNotNow: () -> Unit, onContinue: () -> Unit): View {
+    /** From the last tap to the app opening: long enough to see the circle turn gold and its check drawn. */
+    private const val OPEN_AFTER_MS = 1_100L
+    private const val OPEN_AFTER_STILL_MS = 500L
+
+    /** The whole screen. [onOpen]: the zikr is said or skipped, so let the app through. [onBack]: Back was pressed. */
+    fun build(context: Context, pkg: String, onBack: () -> Unit, onOpen: () -> Unit): View {
         val store = Store(context)
         val language = store.translationLanguage
         val s = language.s
@@ -304,7 +356,7 @@ object PauseScreen {
         val root = object : FrameLayout(context) {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                 if (event.keyCode == KeyEvent.KEYCODE_BACK) {
-                    if (event.action == KeyEvent.ACTION_UP) onNotNow()
+                    if (event.action == KeyEvent.ACTION_UP) onBack()
                     return true
                 }
                 return super.dispatchKeyEvent(event)
@@ -336,16 +388,24 @@ object PauseScreen {
             content.addView(label(zikr.meaning(language), 14f, Palette.secondary(this)).apply { gravity = Gravity.CENTER }.lp(top = 2, start = 16, end = 16))
             content.addView(label(s.pauseHint(target), 15f).apply { gravity = Gravity.CENTER }.lp(top = 18, start = 16, end = 16))
 
-            val buttons = vertical().lp(top = 26)
-            buttons.addView(pillButton(s.notNow, primary = true) { onNotNow() })
-            buttons.addView(pillButton(s.continueTo(app), primary = false) { onContinue() }.lp(top = 10))
-            val closed = store.pauseClosedToday
-            if (closed > 0) {
-                buttons.addView(label(s.closedToday(closed), 13f, Palette.secondary(this)).apply { gravity = Gravity.CENTER }.lp(top = 14))
+            // A small quiet "Skip" for when the app is needed right now: one tap opens it without the zikr.
+            // It sits in the top corner, away from the circle and out of the thumb's easy reach, so it takes
+            // meaning it.
+            val skip = label(s.skip, 14f, Palette.secondary(this), bold = true).apply {
+                gravity = Gravity.CENTER
+                background = RippleDrawable(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), ghostFill(18), null)
+                setPadding(dp(16), dp(8), dp(16), dp(8))
+                setOnClickListener { onOpen() }
             }
-            content.addView(buttons)
-            // The choices come once the zikr is said (Back still means "Not now" before that).
-            buttons.visibility = View.INVISIBLE
+            val skipPlace = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END)
+            root.addView(skip, skipPlace)
+            // Below the status bar where the window reaches under it (it doesn't on phones with a camera cutout).
+            root.setOnApplyWindowInsetsListener { _, insets ->
+                @Suppress("DEPRECATION")
+                skipPlace.setMargins(0, insets.systemWindowInsetTop + dp(6), insets.systemWindowInsetRight + dp(12), 0)
+                skip.layoutParams = skipPlace
+                insets
+            }
             circle.setOnClickListener {
                 if (circle.done) return@setOnClickListener
                 store.recordDone()
@@ -353,15 +413,12 @@ object PauseScreen {
                     vibrate(20)
                     return@setOnClickListener
                 }
-                // Done: the circle turns gold and draws its check, a few sparkles, then the choices.
+                skip.visibility = View.GONE
+                // Done: the circle turns gold and draws its check, a few sparkles, and then the app opens.
                 vibrate(250)
                 Widgets.updateAll(this)
                 Sparkles.burst(root, circle, gold = true)
-                root.postDelayed({
-                    buttons.visibility = View.VISIBLE
-                    buttons.enter()
-                    scroll.post { scroll.smoothScrollTo(0, content.height) }
-                }, if (animationsOn) 650 else 0)
+                root.postDelayed({ onOpen() }, if (animationsOn) OPEN_AFTER_MS else OPEN_AFTER_STILL_MS)
             }
             circle.enter(delay = 80)
         }

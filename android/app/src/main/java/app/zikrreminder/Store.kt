@@ -233,6 +233,14 @@ class Store(context: Context) {
         get() = prefs.getBoolean(KEY_MINDFUL, false)
         set(value) = putBool(KEY_MINDFUL, value)
 
+    /**
+     * Count reminders later: a reminder shows and goes by itself and needs no answer. Each one that came waits
+     * ([waitingReminders]) until Today asks "Did you say them?".
+     */
+    var answerLater: Boolean
+        get() = prefs.getBoolean(KEY_ANSWER_LATER, false)
+        set(value) = putBool(KEY_ANSWER_LATER, value)
+
     var fridaySalawat: Boolean
         get() = prefs.getBoolean(KEY_FRIDAY, true)
         set(value) = putBool(KEY_FRIDAY, value)
@@ -511,14 +519,6 @@ class Store(context: Context) {
         get() = prefs.getInt(KEY_PAUSE_TIMES, 5)
         set(value) = putInt(KEY_PAUSE_TIMES, value)
 
-    /** How many times today "Not now" was chosen on the pause screen. */
-    val pauseClosedToday: Int
-        get() = if (prefs.getString(KEY_PAUSE_CLOSED_DAY, null) == dayKey()) prefs.getInt(KEY_PAUSE_CLOSED, 0) else 0
-
-    fun notePauseClosed() {
-        prefs.edit().putString(KEY_PAUSE_CLOSED_DAY, dayKey()).putInt(KEY_PAUSE_CLOSED, pauseClosedToday + 1).apply()
-    }
-
     // MARK: Animations
 
     /** The day the daily goal was celebrated (once a day). */
@@ -714,6 +714,64 @@ class Store(context: Context) {
         return today
     }
 
+    // MARK: Reminders waiting to be counted (Count reminders later)
+
+    /** A reminder that came and hasn't been answered: when it came and which zikr it showed. */
+    class WaitingReminder(val time: Long, val zikr: String)
+
+    /** The reminders that came since the last answer, oldest first. Only today's and yesterday's: older ones are let go. */
+    val waitingReminders: List<WaitingReminder>
+        get() {
+            val array = runCatching { JSONArray(prefs.getString(KEY_WAITING, null) ?: "[]") }.getOrDefault(JSONArray())
+            val oldest = Calendar.getInstance().apply {
+                add(Calendar.DAY_OF_YEAR, -1)
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            return (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+                .map { WaitingReminder(it.optLong("t"), it.optString("z")) }
+                .filter { it.time >= oldest }
+                .sortedBy { it.time }
+        }
+
+    private fun waitingJson(list: List<WaitingReminder>): String =
+        JSONArray().apply { list.forEach { put(JSONObject().put("t", it.time).put("z", it.zikr)) } }.toString()
+
+    /** A reminder was shown at [time] and waits to be asked about. */
+    fun addWaiting(time: Long, zikr: String) =
+        putString(KEY_WAITING, waitingJson(waitingReminders.filter { it.time != time } + WaitingReminder(time, zikr)))
+
+    /** The reminder shown at [time] was answered by itself (Done or Skip on its notification, its card or the widget). */
+    fun removeWaiting(time: Long) {
+        val waiting = waitingReminders
+        if (waiting.any { it.time == time }) putString(KEY_WAITING, waitingJson(waiting.filter { it.time != time }))
+    }
+
+    /**
+     * "Yes, count them": counts the latest [count] of the waiting reminders, each on the day it came, and lets the
+     * rest go. Returns the new count for today.
+     */
+    fun confirmWaiting(count: Int): Int {
+        val said = waitingReminders.takeLast(count.coerceAtLeast(0))
+        val history = historyMap()
+        var today = todayCount
+        for (reminder in said) {
+            val day = dayKeyAt(reminder.time)
+            history[day] = (history[day] ?: 0) + 1
+            if (day == dayKey()) today++
+        }
+        prefs.edit()
+            .putString(KEY_TODAY_KEY, dayKey())
+            .putInt(KEY_TODAY_COUNT, today)
+            .putInt(KEY_TOTAL, totalCount + said.size)
+            .putString(KEY_HISTORY, trimmed(history).toString())
+            .remove(KEY_WAITING)
+            .commit()
+        return today
+    }
+
+    /** "No, skip": none of them are counted. */
+    fun skipWaiting() = prefs.edit().remove(KEY_WAITING).apply()
+
     /** Takes back one zikr counted by mistake (tasbih counter's −1). */
     fun undoDone() {
         val today = todayCount
@@ -823,6 +881,12 @@ class Store(context: Context) {
             return "${c.get(Calendar.YEAR)}-${c.get(Calendar.MONTH) + 1}-${c.get(Calendar.DAY_OF_MONTH)}"
         }
 
+        /** The day key of the day [time] (ms) falls on. */
+        fun dayKeyAt(time: Long): String {
+            val c = Calendar.getInstance().apply { timeInMillis = time }
+            return "${c.get(Calendar.YEAR)}-${c.get(Calendar.MONTH) + 1}-${c.get(Calendar.DAY_OF_MONTH)}"
+        }
+
         private const val KEY_INTERVAL = "intervalMinutes"
         private const val KEY_RANDOM = "randomInterval"
         private const val KEY_LOCKED_INTERVAL = "lockedIntervalMinutes"
@@ -835,6 +899,8 @@ class Store(context: Context) {
         private const val KEY_STAY_ON_SCREEN = "stayOnScreen"
         private const val KEY_FRIDAY = "fridaySalawat"
         private const val KEY_MINDFUL = "mindfulDone"
+        private const val KEY_ANSWER_LATER = "answerLater"
+        private const val KEY_WAITING = "waitingReminders"
         private const val KEY_ADHKAR_FLOW = "adhkarFlow"
         private const val KEY_GOAL = "dailyGoal"
         private const val KEY_QUIET_WORK = "quietWork"
@@ -903,8 +969,6 @@ class Store(context: Context) {
         private const val KEY_APP_PAUSE = "appPause"
         private const val KEY_PAUSE_APPS = "pauseApps"
         private const val KEY_PAUSE_TIMES = "pauseZikrTimes"
-        private const val KEY_PAUSE_CLOSED = "pauseClosed"
-        private const val KEY_PAUSE_CLOSED_DAY = "pauseClosedDay"
         private const val KEY_CELEBRATED = "celebratedDay"
         private const val KEY_DUAS = "duas"
         private const val KEY_DUA_THIRD = "duaLastThird"

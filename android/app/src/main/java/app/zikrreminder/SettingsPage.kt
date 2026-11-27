@@ -111,8 +111,12 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             addView(divider())
             addView(settingRow(s.alert, alertName(store.alertStyle)) { chooseAlert() })
             addView(divider())
-            addView(switchRow(s.stayOnScreen, store.stayOnScreen, s.stayOnScreenHint) { store.stayOnScreen = it })
+            addView(switchRow(s.answerLater, store.answerLater, s.answerLaterHint) { store.answerLater = it })
             addView(divider())
+            if (!store.answerLater) { // a reminder that goes by itself doesn't wait on screen
+                addView(switchRow(s.stayOnScreen, store.stayOnScreen, s.stayOnScreenHint) { store.stayOnScreen = it })
+                addView(divider())
+            }
             addView(switchRow(s.mindfulDone, store.mindfulDone, s.mindfulDoneHint) { store.mindfulDone = it })
             addView(divider())
             addView(switchRow(s.fridaySalawat, store.fridaySalawat, s.fridaySalawatHint) { store.fridaySalawat = it })
@@ -294,6 +298,9 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             if (store.appPause && !ready) {
                 addView(divider())
                 addView(settingRow(s.appPauseSetupTitle, s.appPauseSetupShort) { setUpAppPause() })
+            } else if (store.appPause && store.pauseApps.isNotEmpty() && AppPause.notificationShown(context)) {
+                addView(divider())
+                addView(settingRow(s.appPauseHideNotif, s.appPauseHideNotifHint) { hidePauseNotification() })
             }
         })
 
@@ -804,6 +811,21 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
             .setMessage(if (need == Need.USAGE) s.appPauseUsageBody else s.appPauseOverlayBody)
             .setPositiveButton(s.openSettings) { _, _ -> openPermission(need) }
             .setNeutralButton(s.appInfo) { _, _ -> openAppInfo(need) }
+            .setNegativeButton(s.cancel, null)
+            .show()
+    }
+
+    /** Android shows a notification while the pause watches; only the user can turn it off, on Android's page for it. */
+    private fun hidePauseNotification() {
+        val s = store.s
+        AlertDialog.Builder(host)
+            .setTitle(s.appPauseHideNotif)
+            .setMessage(s.appPauseHideNotifBody)
+            .setPositiveButton(s.openSettings) { _, _ ->
+                runCatching { startActivity(AppPause.notificationSettings(this)) }.onFailure {
+                    startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+            }
             .setNegativeButton(s.cancel, null)
             .show()
     }

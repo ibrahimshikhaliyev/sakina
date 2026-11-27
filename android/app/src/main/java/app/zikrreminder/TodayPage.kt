@@ -58,6 +58,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         val y = scroll.scrollY
         content.removeAllViews()
         addHeader()
+        addWaiting()
         addHero(animate)
         addReminderCard()
         addNotices()
@@ -107,6 +108,87 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
             addView(MoonView(context, date.day).flp(dp(30), dp(30), Gravity.CENTER))
         }.lp(width = dp(56), height = dp(56)))
         content.addView(row.lp(top = 4))
+    }
+
+    // MARK: "5 reminders came. Did you say them?" (Settings → Reminders → Count reminders later)
+
+    /** "Only some of them": how many to count (null: all). */
+    private var someWaiting: Int? = null
+
+    /**
+     * The reminders that came and weren't answered, asked about all at once: count all of them, only some, or none.
+     * With Count reminders later nobody has to tap a reminder when it comes.
+     */
+    private fun addWaiting() {
+        val waiting = store.waitingReminders
+        if (waiting.isEmpty()) {
+            someWaiting = null
+            return
+        }
+        val s = store.s
+        val total = waiting.size
+        val count = (someWaiting ?: total).coerceIn(1, total)
+        val card = card().apply {
+            background = glass(24, highlight = true)
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+        }
+        val row = horizontal().apply { gravity = Gravity.TOP }
+        row.addView(iconTile(R.drawable.ic_ui_bell, 42, 20))
+        val texts = vertical()
+        texts.addView(label(s.waitingTitle(total), 16.5f, bold = true))
+        texts.addView(label(waitingNames(waiting), 13f, Palette.secondary(this)).apply {
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }.lp(top = 3))
+        row.addView(texts.lp(width = 0, weight = 1f, start = 12))
+        card.addView(row)
+        card.addView(display(s.waitingQuestion(total), 22f, bright).lp(top = 14))
+
+        if (someWaiting != null) {
+            fun step(icon: Int, name: String, to: Int) = circleButton(icon, name, 44) {
+                someWaiting = to
+                render(animate = false)
+            }.apply {
+                isEnabled = to != count
+                alpha = if (isEnabled) 1f else 0.4f
+            }
+            val stepper = horizontal().apply { gravity = Gravity.CENTER_VERTICAL }
+            stepper.addView(step(R.drawable.ic_ui_minus, "−1", (count - 1).coerceAtLeast(1)))
+            stepper.addView(display("$count", 30f).apply {
+                gravity = Gravity.CENTER
+                minWidth = dp(64)
+            }.lp(width = WRAP))
+            stepper.addView(step(R.drawable.ic_ui_plus, "+1", (count + 1).coerceAtMost(total)))
+            card.addView(stepper.lp(top = 12))
+        }
+
+        card.addView(pillButton(s.waitingYes(count), primary = true) {
+            someWaiting = null
+            vibrate(40)
+            ReminderActions.confirmWaiting(host, count)
+        }.lp(top = 14))
+        card.addView(pillButton(s.waitingNo, primary = false) {
+            someWaiting = null
+            ReminderActions.skipWaiting(host)
+        }.lp(top = 8))
+        if (total > 1 && someWaiting == null) {
+            card.addView(label(s.waitingSome, 13.5f, bright, bold = true).apply {
+                setPadding(0, dp(8), dp(12), dp(8))
+                setOnClickListener {
+                    someWaiting = total - 1
+                    render(animate = false)
+                }
+            }.lp(top = 6, width = WRAP))
+        }
+        card.addView(label(s.waitingHint, 12.5f, Palette.secondary(this)).lp(top = 6))
+        content.addView(card.lp(top = 18))
+    }
+
+    /** The zikr that came, each once, the latest first: "SubhanAllah · Alhamdulillah · …". */
+    private fun waitingNames(waiting: List<Store.WaitingReminder>): String {
+        val names = waiting.asReversed().map { it.zikr }.distinct()
+            .mapNotNull { id -> store.findZikr(id)?.let { it.transliteration.ifEmpty { it.arabic } } }
+        return names.take(3).joinToString(" · ") + if (names.size > 3) " …" else ""
     }
 
     // MARK: Today's zikr
@@ -232,7 +314,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
                 startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             })
         }
-        if (store.stayOnScreen && !Notifier.canStayOnScreen(this)) {
+        if (store.stayOnScreen && !store.answerLater && !Notifier.canStayOnScreen(this)) {
             content.addView(notice(s.fullScreenTitle, s.fullScreenBody, s.allow) {
                 try {
                     startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
