@@ -212,6 +212,9 @@ From top to bottom:
   sits next to the date).
 - **Today**: a ring that fills towards your daily goal (it turns gold when you reach it), your all-time total
   and **🌿 This month: 17 of 20 days** (days with at least one zikr).
+- **Tap the ring** to see how many are left to the goal: today's number rolls up and *79 left to the goal*
+  (*Осталось до цели*) comes up from below, while the part of the ring still to go tints softly. It rolls back
+  after 4 seconds, or when you tap again.
 - After a break of a day or more it says *Welcome back. Start with one zikr — that's enough.*, never that
   you've lost anything.
 - **Status**: when the next reminder comes, or *Paused* / *Quiet hours until 17:00*.
@@ -453,6 +456,11 @@ Choose apps (e.g. Instagram, TikTok, YouTube) in **⚙ Settings → Pause before
 tapping the circle each time: a bead on its ring lights up with each one (*3 / 5*), and each counts towards
 today, like the tasbih. After the last one the circle turns gold and draws a check, and the app opens by
 itself.
+
+Tapping fast without saying it doesn't get you in sooner: each tap has to come at least as long after the last
+one as the zikr takes to say (about 0.7 seconds for *SubhanAllah*, longer for longer ones). A quicker tap isn't
+counted: the circle shakes, the phone ticks twice, and a note pops up on the circle, *Too quick, not counted.
+Say it first, then tap.* The wait starts again. At a normal pace you won't notice it.
 
 It asks again only after you've been away from that app for more than 30 seconds. Locking the phone counts as
 being away: unlock straight back into the app a minute later and it asks again (a quick lock and unlock, under

@@ -7,6 +7,7 @@ import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
@@ -30,6 +31,15 @@ class ProgressRing(context: Context) : View(context) {
     var glow = Palette.isDark(context)
     /** The sub text in small spaced capitals ("OF 100 TODAY") instead of "/ 33". */
     var capsSub = false
+    /** A second number and line that [roll] brings in from below ("79 LEFT TO THE GOAL" on Today's ring). */
+    var backText = ""
+    var backSub = ""
+    /**
+     * 0: the number and its line as usual. 1: they've rolled up and away, [backText] and [backSub] have come up
+     * from below, and the way still to go round the ring is softly tinted. In between while it rolls.
+     */
+    var roll = 0f
+        set(value) { field = value; invalidate() }
 
     private val dark = Palette.isDark(context)
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -38,6 +48,10 @@ class ProgressRing(context: Context) : View(context) {
         color = if (dark) Color.argb(22, 255, 255, 255) else Palette.greenSoft(context)
     }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val rest = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
@@ -52,6 +66,7 @@ class ProgressRing(context: Context) : View(context) {
     }
     private val oval = RectF()
     private val matrix = Matrix()
+    private val inside = Path()
 
     override fun onDraw(canvas: Canvas) {
         val pad = if (glow) context.dpf(7f) else 0f
@@ -61,10 +76,17 @@ class ProgressRing(context: Context) : View(context) {
         val cy = height / 2f
         val r = (min(width, height) - thickness) / 2f - pad
         canvas.drawCircle(cx, cy, r, track)
+        oval.set(cx - r, cy - r, cx + r, cy + r)
 
         val complete = progress >= 1f
         val color = if (complete) Palette.goldShape(context) else Palette.accent(context)
         val sweep = 360f * progress.coerceIn(0f, 1f)
+        // The way still to go, tinted while rolled: under the arc, so the arc's round end stays on top.
+        if (roll > 0f && sweep < 360f) {
+            rest.strokeWidth = thickness
+            rest.color = withAlpha(Palette.goldShape(context), 0.3f * roll)
+            canvas.drawArc(oval, -90f + sweep, 360f - sweep, false, rest)
+        }
         if (sweep > 0f) {
             if (complete) {
                 arc.shader = null
@@ -78,21 +100,41 @@ class ProgressRing(context: Context) : View(context) {
                 }
             }
             if (glow) arc.setShadowLayer(context.dpf(8f), 0f, 0f, withAlpha(color, 0.6f)) else arc.clearShadowLayer()
-            oval.set(cx - r, cy - r, cx + r, cy + r)
             canvas.drawArc(oval, -90f, sweep, false, arc)
         }
 
-        number.textSize = r * if (centerText.length > 3) 0.52f else 0.66f
-        canvas.drawText(centerText, cx, cy + number.textSize * 0.3f - if (capsSub) r * 0.08f else 0f, number)
-        if (subText.isNotEmpty()) {
+        if (roll <= 0f) {
+            drawFace(canvas, centerText, subText, cx, cy, r, 0f, 1f)
+        } else {
+            // Rolling: the two faces move up together inside the ring, each fading as it leaves.
+            canvas.save()
+            inside.reset()
+            inside.addCircle(cx, cy, r - thickness / 2, Path.Direction.CW)
+            canvas.clipPath(inside)
+            val shift = r * 0.62f
+            drawFace(canvas, centerText, subText, cx, cy, r, -shift * roll, (1f - roll * 1.4f).coerceIn(0f, 1f))
+            drawFace(canvas, backText, backSub, cx, cy, r, shift * (1f - roll), ((roll - 0.2f) / 0.8f).coerceIn(0f, 1f))
+            canvas.restore()
+        }
+    }
+
+    /** The number and the line under it, moved down by [dy] and drawn at [alpha]. */
+    private fun drawFace(canvas: Canvas, text: String, sub: String, cx: Float, cy: Float, r: Float, dy: Float, alpha: Float) {
+        if (alpha <= 0f) return
+        val a = (255 * alpha).toInt()
+        number.textSize = r * if (text.length > 3) 0.52f else 0.66f
+        number.alpha = a
+        canvas.drawText(text, cx, cy + dy + number.textSize * 0.3f - if (capsSub) r * 0.08f else 0f, number)
+        if (sub.isNotEmpty()) {
+            small.alpha = a
             if (capsSub) {
                 small.textSize = r * 0.12f
                 small.letterSpacing = 0.14f
                 small.isFakeBoldText = true
-                canvas.drawText(context.upper(subText), cx, cy + r * 0.42f, small)
+                canvas.drawText(context.upper(sub), cx, cy + dy + r * 0.42f, small)
             } else {
                 small.textSize = r * 0.2f
-                canvas.drawText(subText, cx, cy + r * 0.56f, small)
+                canvas.drawText(sub, cx, cy + dy + r * 0.56f, small)
             }
         }
     }

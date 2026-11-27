@@ -1,5 +1,6 @@
 package app.zikrreminder
 
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ContextWrapper
@@ -16,6 +17,7 @@ import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import java.text.NumberFormat
@@ -28,6 +30,11 @@ import kotlin.math.roundToInt
  * Today: the Hijri date, today's zikr in a glowing ring, the next reminder with Remind me now and Pause,
  * prayer times, today's adhkar as tiles, the zikr list and My duas (each with + to add one), and the next special day.
  */
+/** How long Today's ring shows the times left after a tap, before going back to today's count. */
+private const val LEFT_SHOWN_MS = 4_000L
+/** How long the ring's number takes to roll to the times left, and back. */
+private const val ROLL_MS = 300L
+
 class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
     private val store get() = host.store
     private val content = vertical()
@@ -222,11 +229,44 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
             subText = s.ofGoalToday(goal)
         }
         column.addView(ring.lp(width = dp(196), height = dp(196)))
+        var filling: ValueAnimator? = null
         if (animate || shownCount in 0 until count) {
             val from = if (animate) 0 else shownCount
-            ring.animateTo(count / goal.toFloat(), from / goal.toFloat(), count, from, duration = if (animate) 1000 else 450)
+            filling = ring.animateTo(count / goal.toFloat(), from / goal.toFloat(), count, from, duration = if (animate) 1000 else 450)
         }
         shownCount = count
+        ring.contentDescription = "$count ${s.ofGoalToday(goal)}"
+        // Tap the ring: today's number rolls up and away, and how many are left to the goal comes up from below
+        // ("79 LEFT TO THE GOAL"), while the way still to go round the ring tints softly. It rolls back by itself
+        // after a few seconds, or on a second tap. Once the goal is reached, "Goal reached" below says it all.
+        if (count < goal) {
+            ring.backText = "${goal - count}"
+            ring.backSub = s.leftToGoal
+            var showingLeft = false
+            var rolling: ValueAnimator? = null
+            fun show(left: Boolean) {
+                showingLeft = left
+                ring.contentDescription = if (left) "${goal - count} ${s.leftToGoal}" else "$count ${s.ofGoalToday(goal)}"
+                rolling?.cancel()
+                val to = if (left) 1f else 0f
+                if (!animationsOn) { ring.roll = to; return }
+                // From wherever it is, so a tap mid-roll just turns it round.
+                rolling = ValueAnimator.ofFloat(ring.roll, to).apply {
+                    duration = ROLL_MS
+                    interpolator = PathInterpolator(0.3f, 0.9f, 0.35f, 1f)
+                    addUpdateListener { ring.roll = it.animatedValue as Float }
+                    start()
+                }
+            }
+            val home = Runnable { show(false) }
+            ring.setOnClickListener {
+                filling?.end() // still counting up: finish now, so it doesn't write over the number
+                filling = null
+                ring.removeCallbacks(home)
+                show(!showingLeft)
+                if (showingLeft) ring.postDelayed(home, LEFT_SHOWN_MS)
+            }
+        }
         if (count >= goal) {
             column.addView(horizontal().apply {
                 background = GradientDrawable().apply {

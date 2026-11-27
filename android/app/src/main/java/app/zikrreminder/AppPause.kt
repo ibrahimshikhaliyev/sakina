@@ -1,5 +1,6 @@
 package app.zikrreminder
 
+import android.animation.ObjectAnimator
 import android.app.AppOpsManager
 import android.app.Notification
 import android.app.NotificationManager
@@ -16,6 +17,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
@@ -24,6 +26,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -31,6 +34,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.view.animation.DecelerateInterpolator
 import android.widget.ScrollView
 
 /**
@@ -338,6 +342,8 @@ class AppWatchService : Service() {
  * The pause itself, "Zikr time": one zikr and a circle to tap each time you say it. Once it's said
  * [Store.pauseZikrTimes] times, the circle turns gold with a check and the app opens. Each time counts
  * towards today, like the tasbih. Until then there's a small "Skip" in the top corner that opens the app without the zikr.
+ * A tap sooner after the last one than the zikr takes to say ([sayingTime]) isn't counted, so tapping fast without
+ * saying it doesn't open the app.
  */
 object PauseScreen {
     /** From the last tap to the app opening: long enough to see the circle turn gold and its check drawn. */
@@ -379,7 +385,13 @@ object PauseScreen {
             val circle = ZikrCircle(this, target).apply {
                 contentDescription = s.countOne
             }
-            content.addView(circle.lp(top = 20, width = dp(250), height = dp(250)))
+            // The circle, and the note that pops up on its lower edge when a tap comes too quickly: right where the
+            // eyes are, so the shake comes with its reason. It can be wider than the circle.
+            val circleBox = FrameLayout(this)
+            circleBox.addView(circle, FrameLayout.LayoutParams(dp(250), dp(250), Gravity.CENTER_HORIZONTAL))
+            val note = tooQuickNote(s.pauseTooQuick)
+            circleBox.addView(note, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+            content.addView(circleBox.lp(top = 20, height = dp(250)))
 
             if (zikr.arabic.isNotEmpty()) {
                 content.addView(arabic(zikr.arabic, 30f).lp(top = 18))
@@ -406,8 +418,26 @@ object PauseScreen {
                 skip.layoutParams = skipPlace
                 insets
             }
+            // Each tap has to come at least the time it takes to say the zikr after the last one (or after the
+            // screen appeared). A quicker tap isn't counted and starts that time again, so tapping fast without
+            // saying it never opens the app. The circle shakes, two quick ticks say "no", and the note says why.
+            val saying = sayingTime(zikr)
+            var nextAt = SystemClock.uptimeMillis() + saying
+            val hideNote = Runnable { note.hideNote() }
             circle.setOnClickListener {
                 if (circle.done) return@setOnClickListener
+                val now = SystemClock.uptimeMillis()
+                val tooQuick = now < nextAt
+                nextAt = now + saying
+                root.removeCallbacks(hideNote)
+                if (tooQuick) {
+                    circle.shake()
+                    vibrateNo()
+                    note.showNote()
+                    root.postDelayed(hideNote, NOTE_MS)
+                    return@setOnClickListener
+                }
+                note.hideNote()
                 store.recordDone()
                 if (!circle.tap()) {
                     vibrate(20)
@@ -424,5 +454,66 @@ object PauseScreen {
         }
         root.post { root.requestFocus() }
         return root
+    }
+
+    /**
+     * About how long saying [zikr] once takes, briskly: its syllables (the vowel groups of its transliteration, or
+     * half its Arabic letters) at [MS_PER_SYLLABLE] each. "SubhanAllah" ≈ 0.7 s, "La hawla wa la quwwata illa
+     * billah" ≈ 1.7 s. Kept on the quick side so that saying it at a normal pace is never turned down.
+     */
+    fun sayingTime(zikr: Zikr): Long {
+        var syllables = VOWELS.findAll(zikr.transliteration).count()
+        if (syllables == 0) syllables = zikr.arabic.count { it in 'ء'..'ي' } / 2
+        if (syllables == 0) syllables = 5
+        return (syllables * MS_PER_SYLLABLE).coerceIn(MIN_SAYING_MS, MAX_SAYING_MS)
+    }
+
+    private const val MS_PER_SYLLABLE = 140L
+    private const val MIN_SAYING_MS = 700L
+    private const val MAX_SAYING_MS = 4_000L
+    /** Latin (with Turkish and Azerbaijani letters) and Cyrillic vowels, for transliterations typed in either. */
+    private val VOWELS = Regex("[aeiouâîûıöüəаеёиоуыэюя]+", RegexOption.IGNORE_CASE)
+
+    /** How long the "too quick" note stays after the last tap that brought it. */
+    private const val NOTE_MS = 3_000L
+
+    /** A small "no" from side to side: that tap wasn't counted. */
+    private fun View.shake() {
+        if (!animationsOn) return
+        val d = context.dpf(8f)
+        ObjectAnimator.ofFloat(this, View.TRANSLATION_X, 0f, d, -d, d * 0.6f, -d * 0.6f, 0f).setDuration(340).start()
+    }
+
+    /** "Too quick, not counted": a solid pill with a gold edge, readable over the circle's glow. Hidden at first. */
+    private fun Context.tooQuickNote(text: String) = label(text, 14f, Palette.text(this), bold = true).apply {
+        gravity = Gravity.CENTER
+        val gold = Palette.goldShape(context)
+        background = GradientDrawable().apply {
+            cornerRadius = dpf(22f)
+            setColor(blend(Palette.page(context), gold, 0.16f))
+            setStroke(dp(1), withAlpha(gold, 0.7f))
+        }
+        setPadding(dp(18), dp(10), dp(18), dp(10))
+        elevation = dpf(6f)
+        visibility = View.INVISIBLE
+    }
+
+    /** Pops up (again, if it's showing: each too-quick tap is answered). */
+    private fun View.showNote() {
+        animate().cancel()
+        visibility = View.VISIBLE
+        if (!animationsOn) { alpha = 1f; return }
+        alpha = 0f
+        scaleX = 0.88f; scaleY = 0.88f
+        translationY = context.dpf(8f)
+        animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(220)
+            .setInterpolator(DecelerateInterpolator(1.6f)).start()
+    }
+
+    private fun View.hideNote() {
+        if (visibility != View.VISIBLE) return
+        animate().cancel()
+        if (!animationsOn) { visibility = View.INVISIBLE; return }
+        animate().alpha(0f).setDuration(200).withEndAction { visibility = View.INVISIBLE }.start()
     }
 }

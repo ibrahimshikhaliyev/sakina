@@ -257,6 +257,8 @@ abstract class Strings {
     abstract fun pauseBefore(app: String): String
     abstract val zikrTime: String
     abstract fun pauseHint(n: Int): String
+    /** The pause screen's note on the circle after a tap too quick to have said the zikr (it isn't counted). Two lines. */
+    abstract val pauseTooQuick: String
     abstract val showVirtues: String
     abstract val showVirtuesHint: String
     abstract val lessWhenBusy: String
@@ -327,6 +329,8 @@ abstract class Strings {
     abstract val tabAdhkar: String
     abstract val tabProgress: String
     abstract fun ofGoalToday(goal: Int): String
+    /** Under the number of times left, after tapping Today's ring. */
+    abstract val leftToGoal: String
     abstract val statToday: String
     abstract val statThisMonth: String
     abstract val statGoalDays: String
@@ -719,6 +723,7 @@ object En : Strings() {
     override fun pauseBefore(app: String) = "Before $app"
     override val zikrTime = "Zikr time"
     override fun pauseHint(n: Int) = if (n == 1) "Say it once, then tap the circle." else "Say it $n times, tapping the circle each time."
+    override val pauseTooQuick = "Too quick, not counted.\nSay it first, then tap."
     override val showVirtues = "Show virtues"
     override val showVirtuesHint = "A hadith or verse about the zikr, with its source"
     override val lessWhenBusy = "Remind less when I'm busy"
@@ -791,6 +796,7 @@ object En : Strings() {
     override val tabAdhkar = "Adhkar"
     override val tabProgress = "Progress"
     override fun ofGoalToday(goal: Int) = "OF $goal TODAY"
+    override val leftToGoal = "LEFT TO THE GOAL"
     override val statToday = "today"
     override val statThisMonth = "days this month"
     override val statGoalDays = "days at goal"
@@ -1189,6 +1195,7 @@ object Ru : Strings() {
     override fun pauseBefore(app: String) = "Перед $app"
     override val zikrTime = "Время зикра"
     override fun pauseHint(n: Int) = if (n == 1) "Произнесите это один раз и нажмите на круг." else "Произнесите это $n ${ruPlural(n, "раз", "раза", "раз")}, нажимая на круг каждый раз."
+    override val pauseTooQuick = "Слишком быстро, не засчитано.\nСначала произнесите, потом нажмите."
     override val showVirtues = "Показывать достоинства"
     override val showVirtuesHint = "Хадис или аят о зикре, с источником"
     override val lessWhenBusy = "Реже, когда я занят"
@@ -1261,6 +1268,7 @@ object Ru : Strings() {
     override val tabAdhkar = "Азкары"
     override val tabProgress = "Прогресс"
     override fun ofGoalToday(goal: Int) = "ИЗ $goal СЕГОДНЯ"
+    override val leftToGoal = "ОСТАЛОСЬ ДО ЦЕЛИ"
     override val statToday = "сегодня"
     override val statThisMonth = "дней в месяце"
     override val statGoalDays = "дней с целью"
