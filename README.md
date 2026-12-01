@@ -62,6 +62,7 @@ knows the Hijri calendar, and can ask you to pause for a breath before you open 
 - [Troubleshooting](#troubleshooting)
 - [Uninstall](#uninstall)
 - [For developers](#for-developers)
+- [License](#license)
 
 ---
 
@@ -705,3 +706,12 @@ with `./build.sh --install`. See [Sharing with others](docs/DEVELOPMENT.md#shari
 To change the phrases, colours, sound, or anything else, see the
 **[developer guide](docs/DEVELOPMENT.md)**. It covers the project structure, how the app
 works, and step-by-step recipes for common changes.
+
+To publish a new Android version to F-Droid, Huawei AppGallery and Samsung Galaxy Store, see
+**[publishing](docs/PUBLISHING.md)**.
+
+## License
+
+Sakina is free software under the [GNU General Public License v3.0](LICENSE). The Amiri font is under the
+SIL Open Font License, and the built-in azan recording is in the public domain (CC0).
+Privacy: Sakina collects nothing ([privacy policy](PRIVACY.md)).
