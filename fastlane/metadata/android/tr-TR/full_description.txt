@@ -1,0 +1,30 @@
+Allah'ı an, huzur bul.
+
+Seçtiğiniz aralıkta ekranın üstünde bir zikir belirir: Arapçası, okunuşu ve anlamı. Söyleyin ve saymak için hatırlatmaya dokunun. Telefonu kullanırken panelde kaybolmak yerine üstte bekler.
+
+Gününüze nazik
+• İş ve uyku için sessiz saatler, namaz sırasında mola
+• Telefon kilitliyken ya da meşgulken daha az hatırlatma
+• Kesintisiz gün sayacı yok: kaçırılan bir gün hiçbir şeyi silmez
+
+Her şey tek yerde
+• Tesbih sayacı: namazdan sonra 33 · 33 · 34 ya da serbest sayım
+• Sabah ve akşam zikirleri, uyumadan önce okunanlar
+• Günde 100: dört zikir, her biri yüz kez
+• Sünnet anlar: evden çıkarken ya da dönerken, arabaya binerken, uyumadan önce kısa bir dua
+• Dualarım ve dua vakitleri
+• Namaz vakitleri, ezan ve kıble pusulası
+• Sünnet oruçlar için hatırlatmalı Hicri takvim
+• Uygulamalardan önce mola: seçtiğiniz uygulamalardan önce tek bir zikir
+• Günlük hedef, bu ayın bahçesi (zikirli her gün bir yaprak) ve geçmiş
+• Widget'lar, hızlı ayarlar panelinde mola düğmesi ve kısayollar
+• Herhangi bir zikri ya da duayı resim olarak paylaşın
+• Kendi zikirlerinizi ekleyin, listenizi dışa ve içe aktarın
+
+Hatırlatmanın altında zikrin fazileti kaynağıyla gösterilebilir. Metinler yalnızca Kur'an'dan, Sahih-i Buhari ve Sahih-i Müslim'den ya da sahih veya hasen derecesindeki hadislerden alınmıştır; hepsi kaynaklarıyla burada listelenir: https://github.com/ibrahimshikhaliyev/zikr-reminder/blob/main/docs/SOURCES.md
+
+Arapça metinler klasik bir nesih yazı tipi olan Amiri ile dizilmiştir. Uygulama Türkçe, İngilizce, Rusça ve Azerbaycan Türkçesi dillerindedir.
+
+Gizlilik: Sakina'nın internet erişimi yok; hesap, reklam ve takip yok. Her şey telefonunuzda kalır.
+
+Ücretsiz ve açık kaynak (GPL-3.0).

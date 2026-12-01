@@ -82,6 +82,14 @@ abstract class Strings {
     abstract val stayOnScreenHint: String
     abstract val mindfulDone: String
     abstract val mindfulDoneHint: String
+    abstract val answerLater: String
+    abstract val answerLaterHint: String
+    abstract fun waitingTitle(n: Int): String
+    abstract fun waitingQuestion(n: Int): String
+    abstract fun waitingYes(n: Int): String
+    abstract val waitingNo: String
+    abstract val waitingSome: String
+    abstract val waitingHint: String
     abstract val fridaySalawat: String
     abstract val fridaySalawatHint: String
     abstract val sectionQuiet: String
@@ -249,9 +257,8 @@ abstract class Strings {
     abstract fun pauseBefore(app: String): String
     abstract val zikrTime: String
     abstract fun pauseHint(n: Int): String
-    abstract val notNow: String
-    abstract fun continueTo(app: String): String
-    abstract fun closedToday(n: Int): String
+    /** The pause screen's note on the circle after a tap too quick to have said the zikr (it isn't counted). Two lines. */
+    abstract val pauseTooQuick: String
     abstract val showVirtues: String
     abstract val showVirtuesHint: String
     abstract val lessWhenBusy: String
@@ -299,6 +306,9 @@ abstract class Strings {
     abstract val appPauseUsageBody: String
     abstract val appPauseOverlayBody: String
     abstract fun appPauseWatching(apps: String): String
+    abstract val appPauseHideNotif: String
+    abstract val appPauseHideNotifHint: String
+    abstract val appPauseHideNotifBody: String
     abstract val openSettings: String
     abstract val appInfo: String
     abstract val usageAccessName: String
@@ -319,6 +329,8 @@ abstract class Strings {
     abstract val tabAdhkar: String
     abstract val tabProgress: String
     abstract fun ofGoalToday(goal: Int): String
+    /** Under the number of times left, after tapping Today's ring. */
+    abstract val leftToGoal: String
     abstract val statToday: String
     abstract val statThisMonth: String
     abstract val statGoalDays: String
@@ -518,6 +530,14 @@ object En : Strings() {
     override val stayOnScreenHint = "While you use the phone, the reminder waits at the top instead of hiding in the panel"
     override val mindfulDone = "Mindful Done"
     override val mindfulDoneHint = "Tapping the reminder opens a card where Done becomes available after 2 seconds — time to actually say the zikr"
+    override val answerLater = "Count reminders later"
+    override val answerLaterHint = "Reminders show and go by themselves: no need to tap them. When you open Sakina, it asks whether you said them."
+    override fun waitingTitle(n: Int) = if (n == 1) "1 reminder came" else "$n reminders came"
+    override fun waitingQuestion(n: Int) = if (n == 1) "Did you say it?" else "Did you say them?"
+    override fun waitingYes(n: Int) = "Yes, count $n"
+    override val waitingNo = "No, skip"
+    override val waitingSome = "Only some of them"
+    override val waitingHint = "You don't need to answer a reminder when it comes. Say the zikr, then count them here."
     override val fridaySalawat = "More salawat on Fridays"
     override val fridaySalawatHint = "On Jumu'ah, salawat comes up in about half of the reminders"
     override val sectionQuiet = "Quiet hours"
@@ -703,9 +723,7 @@ object En : Strings() {
     override fun pauseBefore(app: String) = "Before $app"
     override val zikrTime = "Zikr time"
     override fun pauseHint(n: Int) = if (n == 1) "Say it once, then tap the circle." else "Say it $n times, tapping the circle each time."
-    override val notNow = "Not now"
-    override fun continueTo(app: String) = "Continue to $app"
-    override fun closedToday(n: Int) = "You chose “Not now” $n ${if (n == 1) "time" else "times"} today 🌿"
+    override val pauseTooQuick = "Too quick, not counted.\nSay it first, then tap."
     override val showVirtues = "Show virtues"
     override val showVirtuesHint = "A hadith or verse about the zikr, with its source"
     override val lessWhenBusy = "Remind less when I'm busy"
@@ -756,6 +774,9 @@ object En : Strings() {
     override val appPauseUsageBody = "Step 1 of 2: Usage access.\n\nThis lets the app see which app you open — nothing else: not what's on the screen, not your messages.\n\nOn the next screen, find Sakina, turn it on, then come back."
     override val appPauseOverlayBody = "Step 2 of 2: Display over other apps.\n\nThis lets the pause appear on top of the app you open.\n\nOn the next screen, turn it on for Sakina, then come back.\n\nIf Android says “Restricted setting”: tap App info, then ⋮ (top right) → Allow restricted settings, and try again."
     override fun appPauseWatching(apps: String) = "On for $apps"
+    override val appPauseHideNotif = "Hide the notification"
+    override val appPauseHideNotifHint = "Android shows one while the pause is on"
+    override val appPauseHideNotifBody = "Android shows a notification while Sakina watches for the apps you chose.\n\nTo hide it: on the next screen, turn the switch off. The pause keeps working, and your reminders are not affected."
     override val openSettings = "Open settings"
     override val appInfo = "App info"
     override val usageAccessName = "Usage access"
@@ -775,6 +796,7 @@ object En : Strings() {
     override val tabAdhkar = "Adhkar"
     override val tabProgress = "Progress"
     override fun ofGoalToday(goal: Int) = "OF $goal TODAY"
+    override val leftToGoal = "LEFT TO THE GOAL"
     override val statToday = "today"
     override val statThisMonth = "days this month"
     override val statGoalDays = "days at goal"
@@ -815,7 +837,7 @@ object En : Strings() {
     override val tourAppTitle = "Everything at hand"
     override fun tourAppBody(tabs: List<String>) = "At the bottom: ${tabs.dropLast(1).joinToString(", ")} and ${tabs.last()}. Add your own zikr in Settings, in the first card. And once a day, Today shows one tip about what else the app can do."
     override val tipAppPauseTitle = "Pause before apps"
-    override val tipAppPauseBody = "Before Instagram, YouTube or any app you choose: zikr time: say a zikr a few times. Then carry on, or go back to the home screen."
+    override val tipAppPauseBody = "Before Instagram, YouTube or any app you choose: zikr time: say a zikr a few times, and then the app opens. In a hurry? Tap Skip in the top corner."
     override val tipMomentsTitle = "Sunnah at the right moment"
     override val tipMomentsBody = "Duas when leaving and coming home, in the car and before sleep. The phone notices the moment by your home Wi-Fi, the car's Bluetooth and your bedtime."
     override val tipAdhkarTitle = "Adhkar like stories"
@@ -980,6 +1002,14 @@ object Ru : Strings() {
     override val stayOnScreenHint = "Пока вы пользуетесь телефоном, напоминание ждёт вверху экрана, а не прячется в панели"
     override val mindfulDone = "Осознанное «Готово»"
     override val mindfulDoneHint = "Нажатие на напоминание открывает карточку, где «Готово» становится доступным через 2 секунды — время, чтобы произнести зикр"
+    override val answerLater = "Засчитывать напоминания позже"
+    override val answerLaterHint = "Напоминания появляются и уходят сами: нажимать на них не нужно. Когда вы откроете Sakina, она спросит, произнесли ли вы их."
+    override fun waitingTitle(n: Int) = ruPlural(n, "Пришло $n напоминание", "Пришло $n напоминания", "Пришло $n напоминаний")
+    override fun waitingQuestion(n: Int) = if (n == 1) "Вы произнесли его?" else "Вы произнесли их?"
+    override fun waitingYes(n: Int) = "Да, засчитать $n"
+    override val waitingNo = "Нет, пропустить"
+    override val waitingSome = "Только часть"
+    override val waitingHint = "Не нужно отвечать на напоминание сразу. Произнесите зикр, а посчитайте их здесь."
     override val fridaySalawat = "Больше салавата по пятницам"
     override val fridaySalawatHint = "В джума салават будет примерно в половине напоминаний"
     override val sectionQuiet = "Тихие часы"
@@ -1165,9 +1195,7 @@ object Ru : Strings() {
     override fun pauseBefore(app: String) = "Перед $app"
     override val zikrTime = "Время зикра"
     override fun pauseHint(n: Int) = if (n == 1) "Произнесите это один раз и нажмите на круг." else "Произнесите это $n ${ruPlural(n, "раз", "раза", "раз")}, нажимая на круг каждый раз."
-    override val notNow = "Не сейчас"
-    override fun continueTo(app: String) = "Открыть $app"
-    override fun closedToday(n: Int) = "Сегодня вы $n ${ruPlural(n, "раз", "раза", "раз")} выбрали «Не сейчас» 🌿"
+    override val pauseTooQuick = "Слишком быстро, не засчитано.\nСначала произнесите, потом нажмите."
     override val showVirtues = "Показывать достоинства"
     override val showVirtuesHint = "Хадис или аят о зикре, с источником"
     override val lessWhenBusy = "Реже, когда я занят"
@@ -1218,6 +1246,9 @@ object Ru : Strings() {
     override val appPauseUsageBody = "Шаг 1 из 2: доступ к истории использования.\n\nТак приложение видит, какое приложение вы открыли, — и ничего больше: ни того, что на экране, ни ваших сообщений.\n\nНа следующем экране найдите Sakina, включите и вернитесь назад."
     override val appPauseOverlayBody = "Шаг 2 из 2: поверх других приложений.\n\nТак пауза сможет появиться поверх открытого приложения.\n\nНа следующем экране включите это для Sakina и вернитесь назад.\n\nЕсли Android пишет «Ограниченная настройка»: нажмите «О приложении», затем ⋮ (справа вверху) → «Разрешить ограниченные настройки» и попробуйте снова."
     override fun appPauseWatching(apps: String) = "Включена для: $apps"
+    override val appPauseHideNotif = "Скрыть уведомление"
+    override val appPauseHideNotifHint = "Android показывает его, пока пауза включена"
+    override val appPauseHideNotifBody = "Android показывает уведомление, пока Sakina следит за выбранными приложениями.\n\nЧтобы скрыть его, на следующем экране выключите переключатель. Пауза продолжит работать, напоминания не изменятся."
     override val openSettings = "Открыть настройки"
     override val appInfo = "О приложении"
     override val usageAccessName = "Доступ к истории использования"
@@ -1237,6 +1268,7 @@ object Ru : Strings() {
     override val tabAdhkar = "Азкары"
     override val tabProgress = "Прогресс"
     override fun ofGoalToday(goal: Int) = "ИЗ $goal СЕГОДНЯ"
+    override val leftToGoal = "ОСТАЛОСЬ ДО ЦЕЛИ"
     override val statToday = "сегодня"
     override val statThisMonth = "дней в месяце"
     override val statGoalDays = "дней с целью"
@@ -1277,7 +1309,7 @@ object Ru : Strings() {
     override val tourAppTitle = "Всё под рукой"
     override fun tourAppBody(tabs: List<String>) = "Внизу: ${tabs.dropLast(1).joinToString(", ")} и ${tabs.last()}. Свои зикры добавляются в Настройках, в первой карточке. А на главном экране раз в день будет одна подсказка о том, что ещё умеет приложение."
     override val tipAppPauseTitle = "Пауза перед приложениями"
-    override val tipAppPauseBody = "Перед Instagram, YouTube или другим приложением, которое вы выберете, — время зикра: произнесите зикр несколько раз. Потом можно продолжить или вернуться на главный экран."
+    override val tipAppPauseBody = "Перед Instagram, YouTube или другим приложением, которое вы выберете, — время зикра: произнесите зикр несколько раз, и приложение откроется. Спешите? Нажмите «Пропустить» в верхнем углу."
     override val tipMomentsTitle = "Сунна в нужный момент"
     override val tipMomentsBody = "Дуа при выходе из дома и возвращении, в машине и перед сном. Телефон сам замечает момент: по домашнему Wi-Fi, Bluetooth машины и времени сна."
     override val tipAdhkarTitle = "Азкары как истории"

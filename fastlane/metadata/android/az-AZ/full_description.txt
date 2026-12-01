@@ -1,0 +1,30 @@
+Allahı zikr et, sükunət tap.
+
+Seçdiyiniz intervalla ekranın yuxarısında zikr görünür: ərəbcə mətni, transliterasiyası və mənası. Onu deyin və saymaq üçün xatırlatmaya toxunun. Telefondan istifadə edərkən o, paneldə gizlənmək əvəzinə yuxarıda gözləyir.
+
+Gününüzə qayğı ilə
+• İş və yuxu üçün sakit saatlar, namaz vaxtı fasilə
+• Telefon kilidli olanda və ya məşğul olanda xatırlatmalar azalır
+• Heç bir «seriya» yoxdur: buraxılmış gün heç nəyi əlinizdən almır
+
+Hər şey bir yerdə
+• Təsbeh sayğacı: namazdan sonra 33 · 33 · 34 və ya sərbəst say
+• Səhər və axşam zikrləri, yatmazdan əvvəl zikrlər
+• Gündə 100 dəfə: dörd zikr, hər biri yüz dəfə
+• Sünnə anları: evdən çıxanda və ya qayıdanda, maşına minəndə, yatmazdan əvvəl qısa dua
+• Dualarım və dua vaxtları
+• Namaz vaxtları, azan və qiblə kompası
+• Sünnə orucları üçün xatırlatmaları olan İslam təqvimi
+• Tətbiqlərdən əvvəl fasilə: seçdiyiniz tətbiqlərdən əvvəl bir zikr
+• Gündəlik hədəf, bu ayın bağı (zikr olan hər gün üçün bir yarpaq) və tarixçə
+• Vidcetlər, sürətli ayarlar panelində fasilə düyməsi və qısayollar
+• İstənilən zikri və ya duanı şəkil kimi paylaşın
+• Öz zikrinizi əlavə edin, siyahını ixrac və idxal edin
+
+Xatırlatmanın altında zikrin fəziləti mənbəyi ilə göstərilə bilər. Mətnlər yalnız Qurandan, Səhih əl-Buxari və Səhih Müslimdən, ya da səhih və ya həsən dərəcəli hədislərdən götürülüb; hamısı mənbələri ilə burada sadalanır: https://github.com/ibrahimshikhaliyev/zikr-reminder/blob/main/docs/SOURCES.md
+
+Ərəb mətni klassik nəsx şrifti olan Amiri ilə yazılıb. Tətbiq Azərbaycan, ingilis, rus və türk dillərindədir.
+
+Məxfilik: tətbiqin internetə çıxışı yoxdur; hesab, reklam və izləmə yoxdur. Hər şey telefonunuzda qalır.
+
+Pulsuz və açıq mənbəli tətbiq (GPL-3.0).

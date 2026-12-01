@@ -400,10 +400,17 @@ fun Window.systemBarsFor(context: Context) {
 
 /** A short vibration (widget taps, which otherwise give no feedback). */
 fun Context.vibrate(ms: Long) {
-    val vibrator = if (android.os.Build.VERSION.SDK_INT >= 31) {
+    runCatching { vibrator().vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE)) }
+}
+
+/** Two quick ticks, unlike the single buzz of a count: "no", that tap wasn't counted. */
+fun Context.vibrateNo() {
+    runCatching { vibrator().vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 18, 80, 18), -1)) }
+}
+
+private fun Context.vibrator(): android.os.Vibrator =
+    if (android.os.Build.VERSION.SDK_INT >= 31) {
         getSystemService(android.os.VibratorManager::class.java).defaultVibrator
     } else {
         @Suppress("DEPRECATION") getSystemService(android.os.Vibrator::class.java)
     }
-    runCatching { vibrator.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE)) }
-}

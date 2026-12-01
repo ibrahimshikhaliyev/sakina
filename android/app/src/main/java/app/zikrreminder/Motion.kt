@@ -58,14 +58,14 @@ fun View.pop(scale: Float = 1.12f) {
     }.start()
 }
 
-/** Fills the ring from [from] to [to] and counts the number up with it. */
-fun ProgressRing.animateTo(to: Float, from: Float = 0f, count: Int? = null, fromCount: Int = 0, duration: Long = 900) {
+/** Fills the ring from [from] to [to] and counts the number up with it. The animator, to end it early (null when still). */
+fun ProgressRing.animateTo(to: Float, from: Float = 0f, count: Int? = null, fromCount: Int = 0, duration: Long = 900): ValueAnimator? {
     if (!animationsOn) {
         progress = to
         if (count != null) centerText = "$count"
-        return
+        return null
     }
-    ValueAnimator.ofFloat(0f, 1f).apply {
+    return ValueAnimator.ofFloat(0f, 1f).apply {
         this.duration = duration
         interpolator = DecelerateInterpolator(1.8f)
         addUpdateListener {

@@ -20,6 +20,20 @@ final class Store: ObservableObject {
 
     init(defaults: UserDefaults? = nil) {
         self.defaults = defaults ?? UserDefaults(suiteName: Store.appGroup) ?? .standard
+        if defaults == nil { moveOldData() }
+    }
+
+    /// Before the widgets, the app wasn't in the App Group and iOS kept this data in the app's own folder, under
+    /// the group's name. The first time the app runs with the group, everything is copied over (the widgets can't
+    /// see the old file, and for them it isn't there).
+    private func moveOldData() {
+        let old = URL(fileURLWithPath: NSHomeDirectory())
+            .appendingPathComponent("Library/Preferences/\(Store.appGroup).plist")
+        guard FileManager.default.fileExists(atPath: old.path), defaults.object(forKey: Key.movedToGroup) == nil,
+              let values = NSDictionary(contentsOf: old) as? [String: Any] else { return }
+        for (key, value) in values where defaults.object(forKey: key) == nil { defaults.set(value, forKey: key) }
+        defaults.set(true, forKey: Key.movedToGroup)
+        try? FileManager.default.removeItem(at: old)
     }
 
     // MARK: Reading and writing
@@ -312,8 +326,8 @@ final class Store: ObservableObject {
 
     /// How many times each dhikr has been said today, per list (morning, evening, wird, before sleep).
     /// Saved as {"day": "2026-11-20", "sets": {"m": {id: n}, "e": {…}}}, like Android; a new day starts empty.
-    func progress(_ set: AdhkarSet) -> [String: Int] {
-        guard let o = json(Key.adhkarProgress) as? [String: Any], o["day"] as? String == dayKey(),
+    func progress(_ set: AdhkarSet, now: Date = Date()) -> [String: Int] {
+        guard let o = json(Key.adhkarProgress) as? [String: Any], o["day"] as? String == dayKey(now: now),
               let counts = (o["sets"] as? [String: Any])?[set.rawValue] as? [String: Any] else { return [:] }
         return counts.compactMapValues { ($0 as? NSNumber)?.intValue }
     }
@@ -501,8 +515,11 @@ final class Store: ObservableObject {
     // MARK: Counts and history
 
     /// Zikr completed today; starts again from 0 on a new day.
-    var todayCount: Int {
-        string(Key.todayKey) == dayKey() ? int(Key.todayCount, 0) : 0
+    var todayCount: Int { todayCount(now: Date()) }
+
+    /// The count for the day of `now` (a widget drawn ahead for after midnight shows 0).
+    func todayCount(now: Date) -> Int {
+        string(Key.todayKey) == dayKey(now: now) ? int(Key.todayCount, 0) : 0
     }
 
     var totalCount: Int { int(Key.total, 0) }
@@ -552,17 +569,17 @@ final class Store: ObservableObject {
     }
 
     /// Counts per day (day key → count). Today's entry is at least today's counter.
-    func historyMap() -> [String: Int] {
+    func historyMap(now: Date = Date()) -> [String: Int] {
         var map = ((json(Key.history) as? [String: Any]) ?? [:]).compactMapValues { ($0 as? NSNumber)?.intValue }
-        let today = todayCount
-        if today > 0, (map[dayKey()] ?? 0) < today { map[dayKey()] = today }
+        let today = todayCount(now: now)
+        if today > 0, (map[dayKey(now: now)] ?? 0) < today { map[dayKey(now: now)] = today }
         return map
     }
 
     /// The last `n` days' counts, oldest first, ending today.
-    func lastDays(_ n: Int) -> [Int] {
-        let map = historyMap()
-        return (0..<n).reversed().map { map[dayKey(daysAgo: $0)] ?? 0 }
+    func lastDays(_ n: Int, now: Date = Date()) -> [Int] {
+        let map = historyMap(now: now)
+        return (0..<n).reversed().map { map[dayKey(daysAgo: $0, now: now)] ?? 0 }
     }
 
     /// Counts for each day of this month so far (index 0 = the 1st).
@@ -574,8 +591,10 @@ final class Store: ObservableObject {
 
     /// (days this month with at least one zikr, days of the month so far). Forgiving on purpose: a missed day
     /// costs one day, not everything (unlike a streak), and every month is a fresh start.
-    var monthConsistency: (activeDays: Int, daysSoFar: Int) {
-        Days.monthConsistency(in: historyMap(), todayCount: todayCount)
+    var monthConsistency: (activeDays: Int, daysSoFar: Int) { monthConsistency(now: Date()) }
+
+    func monthConsistency(now: Date) -> (activeDays: Int, daysSoFar: Int) {
+        Days.monthConsistency(in: historyMap(now: now), todayCount: todayCount(now: now), today: now)
     }
 
     /// Did zikr before, but none yesterday or today: show a gentle welcome back, never a "lost streak".
@@ -588,6 +607,32 @@ final class Store: ObservableObject {
     var celebratedDay: String {
         get { string(Key.celebrated) ?? "" }
         set { set(newValue, Key.celebrated) }
+    }
+
+    // MARK: Widgets
+
+    /// Whether iOS lets the app notify, as the app last saw it. The widgets can't ask, and without it a reminder
+    /// whose time has passed never appeared.
+    var notificationsAllowed: Bool {
+        get { bool(Key.notificationsAllowed, false) }
+        set { if newValue != notificationsAllowed { set(newValue, Key.notificationsAllowed) } }
+    }
+
+    /// The Tasbih widget's own round of 33 · 33 · 34: the part, the count in it, and when it was last tapped
+    /// (Android's widgetTasbihStep, widgetTasbihCount and widgetTasbihAt).
+    var widgetTasbihStep: Int {
+        get { int(Key.widgetTasbihStep, 0) }
+        set { set(newValue, Key.widgetTasbihStep) }
+    }
+
+    var widgetTasbihCount: Int {
+        get { int(Key.widgetTasbihCount, 0) }
+        set { set(newValue, Key.widgetTasbihCount) }
+    }
+
+    var widgetTasbihAt: Date? {
+        get { date(Key.widgetTasbihAt) }
+        set { set(newValue, Key.widgetTasbihAt) }
     }
 
     // MARK: Sharing and the tour
@@ -669,5 +714,10 @@ final class Store: ObservableObject {
         static let shareStory = "shareStory"
         static let shareArabicOnly = "shareArabicOnly"
         static let tourSeen = "tourSeen"
+        static let notificationsAllowed = "notificationsAllowed"
+        static let widgetTasbihStep = "widgetTasbihStep"
+        static let widgetTasbihCount = "widgetTasbihCount"
+        static let widgetTasbihAt = "widgetTasbihAt"
+        static let movedToGroup = "movedToGroup"
     }
 }

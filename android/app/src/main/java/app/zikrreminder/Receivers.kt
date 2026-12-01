@@ -14,6 +14,7 @@ object ReminderActions {
             return
         }
         store.reminderPending = false
+        store.removeWaiting(store.lastReminderAt) // answered here, so Today doesn't ask about this one
         store.resetFatigue()
         val count = store.recordDone()
         Notifier.showDone(context, store, count)
@@ -22,10 +23,38 @@ object ReminderActions {
 
     fun skip(context: Context) {
         val store = Store(context)
-        if (store.reminderPending) store.noteUnanswered() // skipped or swiped away: maybe busy
+        if (store.reminderPending) {
+            store.noteUnanswered() // skipped or swiped away: maybe busy
+            store.removeWaiting(store.lastReminderAt)
+        }
         store.reminderPending = false
         Notifier.cancel(context)
         Scheduler.reschedule(context, store)
+    }
+
+    /** Today's "Yes, count them": counts the latest [count] of the reminders that came and lets the rest go. */
+    fun confirmWaiting(context: Context, count: Int) {
+        val store = Store(context)
+        val backedOff = store.fatigueLevel > 0
+        store.confirmWaiting(count)
+        answeredWaiting(context, store)
+        if (backedOff) { // like any Готово, it brings the usual pace back
+            store.resetFatigue()
+            Scheduler.reschedule(context, store)
+        }
+    }
+
+    /** Today's "No, skip": none of the reminders that came are counted. */
+    fun skipWaiting(context: Context) {
+        val store = Store(context)
+        store.skipWaiting()
+        answeredWaiting(context, store)
+    }
+
+    /** The reminders that came are answered, the one still in the notification panel too. */
+    private fun answeredWaiting(context: Context, store: Store) {
+        store.reminderPending = false
+        Notifier.cancel(context)
     }
 
     /** The widget's Готово: answers the waiting reminder, or simply counts one zikr. */
@@ -130,7 +159,8 @@ class ReminderReceiver : BroadcastReceiver() {
         }
 
         // The last reminder is still waiting: it was ignored. Several in a row and the fatigue guard backs off.
-        if (store.reminderPending) store.noteUnanswered()
+        // Not with Count reminders later: there, leaving a reminder alone is the normal thing to do.
+        if (store.reminderPending && !store.answerLater) store.noteUnanswered()
         Notifier.showReminder(context, store)
         // If this one is ignored, the next alarm replaces it with a fresh reminder.
         Scheduler.reschedule(context, store)

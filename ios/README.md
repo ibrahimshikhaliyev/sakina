@@ -24,8 +24,7 @@ xcodegen                     # makes Sakina.xcodeproj from project.yml
 open Sakina.xcodeproj        # then pick an iPhone simulator at the top and press ▶ (Run)
 ```
 
-Run `xcodegen` again after adding or removing files, or after changing `project.yml`. The generated
-`Sakina.xcodeproj` isn't kept in git.
+Run `xcodegen` again after changing `project.yml`. The generated `Sakina.xcodeproj` isn't kept in git.
 
 ## Install on your iPhone (free Apple Account)
 
@@ -41,6 +40,31 @@ Run `xcodegen` again after adding or removing files, or after changing `project.
 With a free account the app stops opening after **7 days**: connect the phone and press ▶ again (your counts and
 settings stay). The paid Apple Developer Program ($99 a year, the same one the Mac App Store needs) removes that
 limit and allows TestFlight and the App Store.
+
+## Widgets
+
+The same nine as the Android app, for the Home Screen; two also fit the Lock Screen. **Settings → Widgets** in the
+app shows each one with your own counts and times.
+
+| Widget | Sizes | What it does |
+| --- | --- | --- |
+| Current zikr | medium | The zikr of the latest reminder, today's count, and **Done** (counts one without opening the app) |
+| Tasbih | small, medium | Tap to count 33 · 33 · 34; ↺ starts again, and so does leaving it for 30 minutes |
+| Next prayer | small, medium, Lock Screen | The time left; the medium one adds all of the day's times |
+| Prayer times | medium | All six times with icons; the current prayer is filled in and the next one outlined |
+| Done button | small | One tap counts one zikr |
+| Adhkar | small | Morning or evening adhkar, how many you've read; a tap opens the list |
+| Today | small, Lock Screen | A ring towards your daily goal, and days this month |
+| Last 7 days | medium | A bar for each day |
+| Reminders | small | When the next reminder comes; a tap opens the app to pause or resume |
+
+To add one: touch and hold an empty spot on the Home Screen, tap **Edit**, then **Add Widget**, and find Sakina.
+iPhone has no 1 × 1 or 4 × 1 widgets, so Android's smallest ones are the small square here and its wide ones the
+medium rectangle.
+
+Done and the tasbih count at once, but the widgets can't plan notifications: after Done on a widget, the pace of
+reminders returns to normal the next time the app is opened. Pause and Resume open the app for the same reason.
+The widgets have no vibration (iPhone doesn't allow it).
 
 ## How it differs from the Android app
 
@@ -64,13 +88,25 @@ iPhone apps can't run in the background or draw over other apps, so a few things
 
 ## For developers
 
-- `Sakina/Model/`: the zikr, virtues, adhkar, Islamic calendar, duas, prayer times and Qibla, ported from the
-  Android app's Kotlin (same ids, texts and rules). Foundation only.
-- `Sakina/Strings/`: every interface text in English, Russian, Azerbaijani and Turkish, ported from Android.
-- `Sakina/Store/`: settings, counts and history in UserDefaults, with Android's keys.
+Three folders, each picked up by Xcode as it is (no need to run `xcodegen` after adding a file):
+
+- `Shared/`: built into both the app and the widgets.
+  - `Model/`: the zikr, virtues, adhkar, Islamic calendar, duas, prayer times, Qibla and the tasbih counter, ported
+    from the Android app's Kotlin (same ids, texts and rules). Foundation only.
+  - `Strings/`: every interface text in English, Russian, Azerbaijani and Turkish, ported from Android.
+  - `Store/`: settings, counts and history in UserDefaults, with Android's keys. They're kept in the App Group
+    `group.app.zikrreminder`, which is how the widgets read them.
+  - `Design/`: the eight colour themes (Night & Gold first) and the building blocks of the screens.
+  - `Widgets/`: what each widget shows (`WidgetSnapshot`: everything for one moment), its face (`WidgetFaces`) and
+    what its buttons do (`WidgetActions`). The app draws the same faces in Settings → Widgets.
+- `Sakina/`: the app alone (its screens, and the reminders below).
+- `SakinaWidgets/`: the widget extension, which only hands the faces to iOS with the moments they change at.
+
+In `Sakina/`:
+
 - `Sakina/Reminders/`: the plan of reminders and events (`ReminderPlanner`, `NotificationPlan`) and the
   notifications themselves (`Notifier`).
-- `Sakina/Design/`: the eight colour themes (Night & Gold first).
+- `Sakina/Design/`: the night sky behind the screens.
 
 Tests: `xcodebuild test -project Sakina.xcodeproj -scheme Sakina -destination 'platform=iOS Simulator,name=iPhone 17'`.
 

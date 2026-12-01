@@ -58,6 +58,9 @@ object Notifier {
         manager(context).createNotificationChannels(listOf(sound, vibrate, silent, other, watch, dua, duaQuiet))
     }
 
+    /** Count reminders later: how long a reminder stays in the panel while the phone is in use. */
+    private const val GO_AFTER_MS = 30_000L
+
     private fun reminderChannel(store: Store) = when (store.alertStyle) {
         AlertStyle.SOUND -> CHANNEL_SOUND
         AlertStyle.VIBRATE -> CHANNEL_VIBRATE
@@ -75,6 +78,7 @@ object Notifier {
         store.lastVirtueKey = virtue?.let { Virtues.key(it) }
         store.reminderPending = true
         store.lastReminderAt = System.currentTimeMillis()
+        if (store.answerLater) store.addWaiting(store.lastReminderAt, zikr.id) // Today asks about it later
         return zikr to virtue
     }
 
@@ -100,19 +104,28 @@ object Notifier {
             .setSubText(s.todayOfGoal(store.todayCount, store.dailyGoal))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setDeleteIntent(receiverIntent(context, ReminderReceiver.ACTION_SKIP)) // swiped away = skip
-        if (store.mindfulDone) {
+        // Count reminders later: the reminder needs no answer. Swiping it away only clears it, and Today asks later.
+        val later = store.answerLater
+        if (!later) builder.setDeleteIntent(receiverIntent(context, ReminderReceiver.ACTION_SKIP)) // swiped away = skip
+        when {
             // Mindful Done: tapping opens the card, where Готово works after 2 seconds. No instant Готово button.
-            builder.setContentIntent(activity(context, 1, ReminderActivity::class.java))
-        } else {
-            builder.setContentIntent(receiverIntent(context, ReminderReceiver.ACTION_DONE)) // tap anywhere = Готово
+            store.mindfulDone -> builder.setContentIntent(activity(context, 1, ReminderActivity::class.java))
+            // A tap opens Today, where "Did you say them?" waits. Готово on the notification still counts this one at once.
+            later -> builder.setContentIntent(activity(context, 16, MainActivity.intent(context, Tab.TODAY)))
+                .setAutoCancel(true)
+                .addAction(action(context, s.done, receiverIntent(context, ReminderReceiver.ACTION_DONE)))
+            else -> builder.setContentIntent(receiverIntent(context, ReminderReceiver.ACTION_DONE)) // tap anywhere = Готово
                 .addAction(action(context, s.done, receiverIntent(context, ReminderReceiver.ACTION_DONE)))
         }
         builder.addAction(action(context, s.skip, receiverIntent(context, ReminderReceiver.ACTION_SKIP)))
 
-        // A full-screen intent makes the pop-up stay at the top until it's answered (like an incoming call).
-        // Only while the phone is unlocked and in use, so it never turns the screen on.
-        if (store.stayOnScreen && isPhoneInUse(context)) {
+        if (later) {
+            // It shows and goes: no waiting at the top, and it leaves the panel by itself while the phone is in use.
+            // On a locked phone it stays (nobody has seen it yet) until the next reminder takes its place.
+            if (isPhoneInUse(context)) builder.setTimeoutAfter(GO_AFTER_MS)
+        } else if (store.stayOnScreen && isPhoneInUse(context)) {
+            // A full-screen intent makes the pop-up stay at the top until it's answered (like an incoming call).
+            // Only while the phone is unlocked and in use, so it never turns the screen on.
             builder.setFullScreenIntent(activity(context, 1, ReminderActivity::class.java), true)
         }
         post(context, REMINDER_ID, builder.build())

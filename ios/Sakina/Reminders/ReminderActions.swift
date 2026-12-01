@@ -71,38 +71,3 @@ enum ReminderActions {
         Task { await Notifier.shared.refresh() }
     }
 }
-
-extension Store {
-    /// Today's prayer times in minutes after midnight, and the minutes of today's morning and evening adhkar
-    /// reminders (Android's Events.todayMinutes).
-    private func adhkarMinutes(now: Date, calendar: Calendar) -> (morning: Int, evening: Int, fajr: Int?, asr: Int?) {
-        let dayStart = calendar.startOfDay(for: now)
-        func minute(_ date: Date) -> Int { Int(date.timeIntervalSince(dayStart) / 60) }
-        let times = prayerTimes(on: Days.at(now, daysAhead: 0, minute: 12 * 60, calendar: calendar))
-        if adhkarAfterPrayer, let times {
-            return (minute(times[PrayerTimes.fajr]) + morningAfterFajr, minute(times[PrayerTimes.asr]) + eveningAfterAsr,
-                    minute(times[PrayerTimes.fajr]), minute(times[PrayerTimes.asr]))
-        }
-        return (morningMinute, eveningMinute, nil, nil)
-    }
-
-    /// True in the evening half of the day, for opening the right adhkar list: from Asr when the adhkar follow the
-    /// prayer times (otherwise halfway between the two reminders) until Fajr (otherwise 2 hours before the morning
-    /// reminder).
-    func isEvening(now: Date = Date(), calendar: Calendar = .current) -> Bool {
-        let m = adhkarMinutes(now: now, calendar: calendar)
-        let morningStart = m.fajr ?? (m.morning - 120)
-        let eveningStart = m.asr ?? ((m.morning + m.evening) / 2)
-        let c = calendar.dateComponents([.hour, .minute], from: now)
-        let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
-        return minute >= eveningStart || minute < morningStart
-    }
-
-    /// (said completely, all) for an adhkar list today.
-    func doneOf(_ set: AdhkarSet) -> (done: Int, total: Int) {
-        if set == .wird { return (wirdDone, Wird.list.count) }
-        let list = set.list()
-        let progress = progress(set)
-        return (list.filter { (progress[$0.id] ?? 0) >= $0.repeatCount }.count, list.count)
-    }
-}

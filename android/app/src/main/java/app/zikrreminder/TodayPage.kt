@@ -1,5 +1,6 @@
 package app.zikrreminder
 
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ContextWrapper
@@ -16,6 +17,7 @@ import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import java.text.NumberFormat
@@ -28,6 +30,11 @@ import kotlin.math.roundToInt
  * Today: the Hijri date, today's zikr in a glowing ring, the next reminder with Remind me now and Pause,
  * prayer times, today's adhkar as tiles, the zikr list and My duas (each with + to add one), and the next special day.
  */
+/** How long Today's ring shows the times left after a tap, before going back to today's count. */
+private const val LEFT_SHOWN_MS = 4_000L
+/** How long the ring's number takes to roll to the times left, and back. */
+private const val ROLL_MS = 300L
+
 class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
     private val store get() = host.store
     private val content = vertical()
@@ -58,6 +65,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         val y = scroll.scrollY
         content.removeAllViews()
         addHeader()
+        addWaiting()
         addHero(animate)
         addReminderCard()
         addNotices()
@@ -109,6 +117,87 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
         content.addView(row.lp(top = 4))
     }
 
+    // MARK: "5 reminders came. Did you say them?" (Settings → Reminders → Count reminders later)
+
+    /** "Only some of them": how many to count (null: all). */
+    private var someWaiting: Int? = null
+
+    /**
+     * The reminders that came and weren't answered, asked about all at once: count all of them, only some, or none.
+     * With Count reminders later nobody has to tap a reminder when it comes.
+     */
+    private fun addWaiting() {
+        val waiting = store.waitingReminders
+        if (waiting.isEmpty()) {
+            someWaiting = null
+            return
+        }
+        val s = store.s
+        val total = waiting.size
+        val count = (someWaiting ?: total).coerceIn(1, total)
+        val card = card().apply {
+            background = glass(24, highlight = true)
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+        }
+        val row = horizontal().apply { gravity = Gravity.TOP }
+        row.addView(iconTile(R.drawable.ic_ui_bell, 42, 20))
+        val texts = vertical()
+        texts.addView(label(s.waitingTitle(total), 16.5f, bold = true))
+        texts.addView(label(waitingNames(waiting), 13f, Palette.secondary(this)).apply {
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }.lp(top = 3))
+        row.addView(texts.lp(width = 0, weight = 1f, start = 12))
+        card.addView(row)
+        card.addView(display(s.waitingQuestion(total), 22f, bright).lp(top = 14))
+
+        if (someWaiting != null) {
+            fun step(icon: Int, name: String, to: Int) = circleButton(icon, name, 44) {
+                someWaiting = to
+                render(animate = false)
+            }.apply {
+                isEnabled = to != count
+                alpha = if (isEnabled) 1f else 0.4f
+            }
+            val stepper = horizontal().apply { gravity = Gravity.CENTER_VERTICAL }
+            stepper.addView(step(R.drawable.ic_ui_minus, "−1", (count - 1).coerceAtLeast(1)))
+            stepper.addView(display("$count", 30f).apply {
+                gravity = Gravity.CENTER
+                minWidth = dp(64)
+            }.lp(width = WRAP))
+            stepper.addView(step(R.drawable.ic_ui_plus, "+1", (count + 1).coerceAtMost(total)))
+            card.addView(stepper.lp(top = 12))
+        }
+
+        card.addView(pillButton(s.waitingYes(count), primary = true) {
+            someWaiting = null
+            vibrate(40)
+            ReminderActions.confirmWaiting(host, count)
+        }.lp(top = 14))
+        card.addView(pillButton(s.waitingNo, primary = false) {
+            someWaiting = null
+            ReminderActions.skipWaiting(host)
+        }.lp(top = 8))
+        if (total > 1 && someWaiting == null) {
+            card.addView(label(s.waitingSome, 13.5f, bright, bold = true).apply {
+                setPadding(0, dp(8), dp(12), dp(8))
+                setOnClickListener {
+                    someWaiting = total - 1
+                    render(animate = false)
+                }
+            }.lp(top = 6, width = WRAP))
+        }
+        card.addView(label(s.waitingHint, 12.5f, Palette.secondary(this)).lp(top = 6))
+        content.addView(card.lp(top = 18))
+    }
+
+    /** The zikr that came, each once, the latest first: "SubhanAllah · Alhamdulillah · …". */
+    private fun waitingNames(waiting: List<Store.WaitingReminder>): String {
+        val names = waiting.asReversed().map { it.zikr }.distinct()
+            .mapNotNull { id -> store.findZikr(id)?.let { it.transliteration.ifEmpty { it.arabic } } }
+        return names.take(3).joinToString(" · ") + if (names.size > 3) " …" else ""
+    }
+
     // MARK: Today's zikr
 
     private fun addHero(animate: Boolean) {
@@ -140,11 +229,44 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
             subText = s.ofGoalToday(goal)
         }
         column.addView(ring.lp(width = dp(196), height = dp(196)))
+        var filling: ValueAnimator? = null
         if (animate || shownCount in 0 until count) {
             val from = if (animate) 0 else shownCount
-            ring.animateTo(count / goal.toFloat(), from / goal.toFloat(), count, from, duration = if (animate) 1000 else 450)
+            filling = ring.animateTo(count / goal.toFloat(), from / goal.toFloat(), count, from, duration = if (animate) 1000 else 450)
         }
         shownCount = count
+        ring.contentDescription = "$count ${s.ofGoalToday(goal)}"
+        // Tap the ring: today's number rolls up and away, and how many are left to the goal comes up from below
+        // ("79 LEFT TO THE GOAL"), while the way still to go round the ring tints softly. It rolls back by itself
+        // after a few seconds, or on a second tap. Once the goal is reached, "Goal reached" below says it all.
+        if (count < goal) {
+            ring.backText = "${goal - count}"
+            ring.backSub = s.leftToGoal
+            var showingLeft = false
+            var rolling: ValueAnimator? = null
+            fun show(left: Boolean) {
+                showingLeft = left
+                ring.contentDescription = if (left) "${goal - count} ${s.leftToGoal}" else "$count ${s.ofGoalToday(goal)}"
+                rolling?.cancel()
+                val to = if (left) 1f else 0f
+                if (!animationsOn) { ring.roll = to; return }
+                // From wherever it is, so a tap mid-roll just turns it round.
+                rolling = ValueAnimator.ofFloat(ring.roll, to).apply {
+                    duration = ROLL_MS
+                    interpolator = PathInterpolator(0.3f, 0.9f, 0.35f, 1f)
+                    addUpdateListener { ring.roll = it.animatedValue as Float }
+                    start()
+                }
+            }
+            val home = Runnable { show(false) }
+            ring.setOnClickListener {
+                filling?.end() // still counting up: finish now, so it doesn't write over the number
+                filling = null
+                ring.removeCallbacks(home)
+                show(!showingLeft)
+                if (showingLeft) ring.postDelayed(home, LEFT_SHOWN_MS)
+            }
+        }
         if (count >= goal) {
             column.addView(horizontal().apply {
                 background = GradientDrawable().apply {
@@ -232,7 +354,7 @@ class TodayPage(private val host: MainActivity) : ContextWrapper(host), Page {
                 startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             })
         }
-        if (store.stayOnScreen && !Notifier.canStayOnScreen(this)) {
+        if (store.stayOnScreen && !store.answerLater && !Notifier.canStayOnScreen(this)) {
             content.addView(notice(s.fullScreenTitle, s.fullScreenBody, s.allow) {
                 try {
                     startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))

@@ -6,6 +6,7 @@
 # The app starts with sample counts (-demoData) and without the notification permission prompt.
 # Set SCROLL=bottom to see the end of the page, THEME=SAND (or another theme's name) for another theme, and
 # EXTRA_ARGS for more launch options (e.g. EXTRA_ARGS="-open zikrList" or "-adhkarSet m"; see LaunchOptions). Set SKIP_BUILD=1 to reuse the last build. Each simulator name gets its own build folder, so several can run at once.
+# The widgets' faces: EXTRA_ARGS="-open widgets", and "-open widgets -widgetsFrom prayer" to start the list at one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"

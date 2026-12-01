@@ -4,3 +4,8 @@ app/build/
 local.properties
 *.apk
 .kotlin/
+
+# The release key and its passwords (docs/PUBLISHING.md). Never commit them.
+keystore.properties
+*.jks
+*.keystore

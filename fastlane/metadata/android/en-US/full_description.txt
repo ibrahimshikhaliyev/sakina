@@ -1,0 +1,30 @@
+Remember Allah, find stillness.
+
+At your interval, Sakina shows a zikr at the top of the screen: the Arabic, the transliteration and the meaning. Say it and tap the reminder to count it. While you use the phone, it waits at the top instead of hiding in the notification panel.
+
+Gentle with your day
+• Quiet hours for work and sleep, and a pause during namaz
+• Fewer reminders while the phone is locked or you're busy
+• No streaks: a missed day takes nothing away
+
+Everything in one place
+• Tasbih counter: 33 · 33 · 34 after namaz, or count freely
+• Morning and evening adhkar, and the adhkar before sleep
+• 100 a day: four zikr, a hundred times each
+• Sunnah moments: a short dua when you leave or come home, get in the car, or go to sleep
+• My duas, and the times for dua
+• Prayer times, the azan and a Qibla compass
+• Islamic calendar, with reminders for the sunnah fasts
+• Pause before apps: one zikr before the apps you choose
+• Daily goal, this month's garden (a leaf for each day with zikr) and history
+• Home screen widgets, a Pause button in quick settings, and shortcuts
+• Share any zikr or dua as a picture
+• Add your own zikr, and export or import your list
+
+Each reminder can show a virtue of its zikr, with its source. Texts come only from the Qur'an, Sahih al-Bukhari and Sahih Muslim, or hadith graded sahih or hasan, and every one is listed with its source: https://github.com/ibrahimshikhaliyev/zikr-reminder/blob/main/docs/SOURCES.md
+
+Arabic is set in Amiri, a classical Naskh typeface. The app is in English, Russian, Azerbaijani and Turkish.
+
+Private by design: Sakina has no internet access, no account, no ads and no tracking. Everything stays on your phone.
+
+Free and open source (GPL-3.0).

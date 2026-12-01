@@ -1,5 +1,6 @@
 # The iPhone app's Xcode project, described as text. Sakina.xcodeproj is generated from this file and isn't
 # kept in git: after changing this file (or adding a target), run `xcodegen` in this folder. See ios/README.md.
+# Three folders of code: Sakina/ (the app), SakinaWidgets/ (the widgets) and Shared/ (built into both).
 name: Sakina
 options:
   bundleIdPrefix: app.zikrreminder
@@ -26,8 +27,11 @@ targets:
     type: application
     platform: iOS
     sources:
-      # A synced folder: Xcode picks up files added to Sakina/ without running xcodegen again.
+      # Synced folders: Xcode picks up files added to them without running xcodegen again.
+      # Sakina/ is the app alone; Shared/ is also built into the widgets.
       - path: Sakina
+        type: syncedFolder
+      - path: Shared
         type: syncedFolder
     settings:
       base:
@@ -58,6 +62,44 @@ targets:
         BGTaskSchedulerPermittedIdentifiers: [app.zikrreminder.refresh]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
+    # The app and its widgets keep their data in one shared place (Store.appGroup).
+    entitlements:
+      path: Sakina/Sakina.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.zikrreminder]
+    dependencies:
+      - target: SakinaWidgets
+
+  # The home screen and lock screen widgets: Shared/ (the model, store, texts, design and the widget faces,
+  # which the app also has) and SakinaWidgets/ (what only the widgets need).
+  SakinaWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SakinaWidgets
+        type: syncedFolder
+      - path: Shared
+        type: syncedFolder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.zikrreminder.widgets
+        PRODUCT_NAME: SakinaWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: SakinaWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Sakina
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ru, az, tr]
+        UIAppFonts: [Amiri-Regular.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: SakinaWidgets/SakinaWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.zikrreminder]
 
   SakinaTests:
     type: bundle.unit-test
