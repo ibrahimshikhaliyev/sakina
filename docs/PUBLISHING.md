@@ -20,7 +20,7 @@ Everything the stores ask for is in this repo:
 | Screenshots | `fastlane/metadata/android/en-US/images/phoneScreenshots/` |
 | Icon with rounded corners (F-Droid) | `fastlane/metadata/android/en-US/images/icon.png` |
 | Square icons (AppGallery 216 px, Galaxy Store 512 px) | `docs/store/icon-216.png`, `docs/store/icon-512.png` |
-| Privacy policy | `PRIVACY.md`, link: https://github.com/ibrahimshikhaliyev/zikr-reminder/blob/main/PRIVACY.md |
+| Privacy policy | `PRIVACY.md`, link: https://github.com/ibrahimshikhaliyev/sakina/blob/main/PRIVACY.md |
 | License | `LICENSE` (GPL-3.0) |
 
 ---
@@ -101,13 +101,13 @@ Slower alternative without writing the recipe yourself: open an issue at **https
 Categories:
   - Time
 License: GPL-3.0-only
-SourceCode: https://github.com/ibrahimshikhaliyev/zikr-reminder
-IssueTracker: https://github.com/ibrahimshikhaliyev/zikr-reminder/issues
+SourceCode: https://github.com/ibrahimshikhaliyev/sakina
+IssueTracker: https://github.com/ibrahimshikhaliyev/sakina/issues
 
 AutoName: Sakina
 
 RepoType: git
-Repo: https://github.com/ibrahimshikhaliyev/zikr-reminder.git
+Repo: https://github.com/ibrahimshikhaliyev/sakina.git
 
 Builds:
   - versionName: '3.0'

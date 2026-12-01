@@ -21,7 +21,7 @@ Her şey tek yerde
 • Herhangi bir zikri ya da duayı resim olarak paylaşın
 • Kendi zikirlerinizi ekleyin, listenizi dışa ve içe aktarın
 
-Hatırlatmanın altında zikrin fazileti kaynağıyla gösterilebilir. Metinler yalnızca Kur'an'dan, Sahih-i Buhari ve Sahih-i Müslim'den ya da sahih veya hasen derecesindeki hadislerden alınmıştır; hepsi kaynaklarıyla burada listelenir: https://github.com/ibrahimshikhaliyev/zikr-reminder/blob/main/docs/SOURCES.md
+Hatırlatmanın altında zikrin fazileti kaynağıyla gösterilebilir. Metinler yalnızca Kur'an'dan, Sahih-i Buhari ve Sahih-i Müslim'den ya da sahih veya hasen derecesindeki hadislerden alınmıştır; hepsi kaynaklarıyla burada listelenir: https://github.com/ibrahimshikhaliyev/sakina/blob/main/docs/SOURCES.md
 
 Arapça metinler klasik bir nesih yazı tipi olan Amiri ile dizilmiştir. Uygulama Türkçe, İngilizce, Rusça ve Azerbaycan Türkçesi dillerindedir.
 

@@ -21,7 +21,7 @@ Everything in one place
 • Share any zikr or dua as a picture
 • Add your own zikr, and export or import your list
 
-Each reminder can show a virtue of its zikr, with its source. Texts come only from the Qur'an, Sahih al-Bukhari and Sahih Muslim, or hadith graded sahih or hasan, and every one is listed with its source: https://github.com/ibrahimshikhaliyev/zikr-reminder/blob/main/docs/SOURCES.md
+Each reminder can show a virtue of its zikr, with its source. Texts come only from the Qur'an, Sahih al-Bukhari and Sahih Muslim, or hadith graded sahih or hasan, and every one is listed with its source: https://github.com/ibrahimshikhaliyev/sakina/blob/main/docs/SOURCES.md
 
 Arabic is set in Amiri, a classical Naskh typeface. The app is in English, Russian, Azerbaijani and Turkish.
 

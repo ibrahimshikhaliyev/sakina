@@ -52,4 +52,4 @@ Sakina is suitable for all ages and collects no data from anyone, children inclu
 ## Changes and questions
 
 If this policy changes, the new version will be here with a new date. Questions:
-[open an issue on GitHub](https://github.com/ibrahimshikhaliyev/zikr-reminder/issues).
+[open an issue on GitHub](https://github.com/ibrahimshikhaliyev/sakina/issues).

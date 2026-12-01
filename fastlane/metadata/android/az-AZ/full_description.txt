@@ -21,7 +21,7 @@ Hər şey bir yerdə
 • İstənilən zikri və ya duanı şəkil kimi paylaşın
 • Öz zikrinizi əlavə edin, siyahını ixrac və idxal edin
 
-Xatırlatmanın altında zikrin fəziləti mənbəyi ilə göstərilə bilər. Mətnlər yalnız Qurandan, Səhih əl-Buxari və Səhih Müslimdən, ya da səhih və ya həsən dərəcəli hədislərdən götürülüb; hamısı mənbələri ilə burada sadalanır: https://github.com/ibrahimshikhaliyev/zikr-reminder/blob/main/docs/SOURCES.md
+Xatırlatmanın altında zikrin fəziləti mənbəyi ilə göstərilə bilər. Mətnlər yalnız Qurandan, Səhih əl-Buxari və Səhih Müslimdən, ya da səhih və ya həsən dərəcəli hədislərdən götürülüb; hamısı mənbələri ilə burada sadalanır: https://github.com/ibrahimshikhaliyev/sakina/blob/main/docs/SOURCES.md
 
 Ərəb mətni klassik nəsx şrifti olan Amiri ilə yazılıb. Tətbiq Azərbaycan, ingilis, rus və türk dillərindədir.
 
