@@ -87,10 +87,15 @@ build recipe below. Review for a new app usually takes a few weeks.
 ### First submission
 
 1. Create a free account on **gitlab.com**.
-2. Open **https://gitlab.com/fdroid/fdroiddata**, press **Fork**, and in your fork add the file
-   `metadata/app.zikrreminder.yml` with the recipe below (GitLab's web editor is enough).
-3. Open a **merge request** to `fdroid/fdroiddata`, choose the **App inclusion** template and answer its checklist.
-   The recipe is checked automatically; reviewers may ask questions in the merge request. Watch it until it's merged.
+2. Open **https://gitlab.com/fdroid/fdroiddata** and press **Fork**. Keep the fork **public**.
+3. In your fork, on a **new branch** (not `master`), add the file `metadata/app.zikrreminder.yml` with the recipe
+   below. GitLab's web editor is enough: **+ → New file**.
+4. Open a **merge request** from that branch to `fdroid/fdroiddata` `master`, titled **New app: Sakina**. Its
+   description template asks what the app does, why you wrote it, and a checklist; tick what applies and explain
+   the rest.
+5. F-Droid's pipeline builds the app automatically. If GitLab asks for a phone number or credit card to run it, don't
+   give one: leave a note in the merge request and the reviewers start it. Reviewers may ask questions in the
+   merge request; answer them there until it's merged.
 
 Slower alternative without writing the recipe yourself: open an issue at **https://gitlab.com/fdroid/rfp**
 ("Request For Packaging") with the repo link, and a volunteer packages it.
@@ -99,8 +104,9 @@ Slower alternative without writing the recipe yourself: open an issue at **https
 
 ```yaml
 Categories:
-  - Time
+  - Religion
 License: GPL-3.0-only
+AuthorName: Ibrahim Shikhaliyev
 SourceCode: https://github.com/ibrahimshikhaliyev/sakina
 IssueTracker: https://github.com/ibrahimshikhaliyev/sakina/issues
 
@@ -112,7 +118,7 @@ Repo: https://github.com/ibrahimshikhaliyev/sakina.git
 Builds:
   - versionName: '3.0'
     versionCode: 7
-    commit: v3.0
+    commit: 183bdbb2911be97ade8cdc1fddf88342c7a9b248
     subdir: android/app
     gradle:
       - yes
@@ -123,15 +129,19 @@ CurrentVersion: '3.0'
 CurrentVersionCode: 7
 ```
 
-F-Droid reads the name, descriptions, icon, screenshots and changelogs from `fastlane/metadata/android/`, so the
-recipe doesn't repeat them.
+- `commit` is the full hash of the `v3.0` commit: F-Droid doesn't accept tag names there.
+- F-Droid signs the app with **its own key** (decided on 2026-12-02; it can't be switched to your key later without
+  breaking updates for F-Droid users).
+- After the first inclusion, F-Droid's bot adds each new `v…` tag to the recipe by itself; you don't edit it again.
+- F-Droid reads the name, descriptions, icon, screenshots and changelogs from `fastlane/metadata/android/`, so the
+  recipe doesn't repeat them.
+- Checked locally with F-Droid's own tools (`fdroid lint`, `rewritemeta`, `checkupdates`, `scanner`: 0 problems),
+  and their cleaned copy of the source builds. F-Droid builds with its own Gradle, which must be listed in
+  [gradle-transparency-log](https://gitlab.com/fdroid/gradle-transparency-log); 9.9.2 is. Check it there before
+  moving to a newer Gradle.
 
 ### Questions reviewers may ask
 
-- **Category**: if F-Droid's category list has *Religion*, use it instead of (or with) *Time*.
-- **Gradle version**: F-Droid builds with its own copy of Gradle. If the build fails because it doesn't know
-  Gradle 9.9.2 yet, the reviewers will say so; waiting a little or lowering the version in
-  `android/gradle/wrapper/gradle-wrapper.properties` fixes it.
 - **Texts' licenses**: the Qur'an translations shown in the app (Sahih International, Kuliev,
   Məmmədəliyev–Bünyadov, Diyanet) are short quotes from copyrighted works. Reviewers may label the app
   *NonFreeAssets*; the app is still listed, with that note.
