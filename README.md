@@ -80,7 +80,7 @@ knows the Hijri calendar, and can ask you to pause for a breath before you open 
 ### Build and install
 
 ```bash
-cd ~/Desktop/Personal_projects/zikr-reminder
+cd ~/Desktop/Personal_projects/sakina
 ./build.sh --install
 ```
 

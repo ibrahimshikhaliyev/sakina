@@ -52,7 +52,7 @@ The `build/` folder is in `.gitignore`. You can delete it at any time.
 ## Project structure
 
 ```
-zikr-reminder/
+sakina/
 ├── android/                  The Android phone app (separate project, see android/README.md)
 ├── build.sh                  Build and install script
 ├── Resources/

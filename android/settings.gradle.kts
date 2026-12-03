@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ZikrReminder"
+rootProject.name = "Sakina"
 include(":app")
