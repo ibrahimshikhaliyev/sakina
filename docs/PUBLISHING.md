@@ -40,7 +40,7 @@ This key signs every APK you upload to AppGallery and Galaxy Store. **If you los
 update the app there again**; you'd have to publish a new app. Run once, in Terminal:
 
 ```bash
-cd ~/Desktop/Personal_projects/zikr-reminder/android
+cd ~/Desktop/Personal_projects/sakina/android
 /opt/homebrew/opt/openjdk@21/bin/keytool -genkeypair -v -keystore sakina-release.jks -alias sakina \
     -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Sakina"
 ```

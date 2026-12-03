@@ -71,7 +71,7 @@ The app isn't on the Play Store, so you install the app file (`ZikrReminder.apk`
 
 ### Option A: send the file to your phone (easiest)
 
-1. On your Mac, the file is at `~/Desktop/Personal_projects/zikr-reminder/android/ZikrReminder.apk`.
+1. On your Mac, the file is at `~/Desktop/Personal_projects/sakina/android/ZikrReminder.apk`.
 2. Send it to your phone, e.g. to yourself in **Telegram → Saved Messages**, via **Google Drive**, or copy it
    over a USB cable into the phone's *Download* folder.
 3. On the phone, tap the file. When Android says it can't install apps from this source, tap **Settings**,
@@ -86,7 +86,7 @@ The app isn't on the Play Store, so you install the app file (`ZikrReminder.apk`
 1. **Settings → About phone → Software information** → tap **Build number** 7 times.
 2. **Settings → Developer options** → turn on **USB debugging**.
 3. Connect the phone to the Mac and tap **Allow** on the phone.
-4. On the Mac: `cd ~/Desktop/Personal_projects/zikr-reminder/android && ./build-apk.sh --install`
+4. On the Mac: `cd ~/Desktop/Personal_projects/sakina/android && ./build-apk.sh --install`
 
 ---
 
@@ -95,7 +95,7 @@ The app isn't on the Play Store, so you install the app file (`ZikrReminder.apk`
 To try a new version before putting it on your phone, run in Terminal:
 
 ```bash
-cd ~/Desktop/Personal_projects/zikr-reminder/android
+cd ~/Desktop/Personal_projects/sakina/android
 ./try-on-mac.sh
 ```
 
