@@ -102,6 +102,8 @@ abstract class Strings {
     abstract val daysTitle: String
     abstract val sectionGoal: String
     abstract val dailyGoal: String
+    abstract val goalCustom: String // the last choice in the goal list: type any number
+    abstract val goalCustomHint: String
     abstract val sectionZikr: String
     abstract val zikrList: String
     abstract fun zikrInReminders(enabled: Int, total: Int): String
@@ -550,6 +552,8 @@ object En : Strings() {
     override val daysTitle = "Days"
     override val sectionGoal = "Daily goal"
     override val dailyGoal = "Daily goal"
+    override val goalCustom = "Your own number…"
+    override val goalCustomHint = "How many zikr a day? From 1 to 100,000."
     override val sectionZikr = "Zikr"
     override val zikrList = "Zikr list"
     override fun zikrInReminders(enabled: Int, total: Int) = "$enabled of $total in your reminders"
@@ -690,6 +694,7 @@ object En : Strings() {
         "Adhkar" to "4 × 1 · morning or evening, how many you've read",
         "Today" to "2 × 2 · progress to your goal, and days this month",
         "Last 7 days" to "4 × 2 · a bar for each day",
+        "Last 30 days" to "4 × 2 · a bar for each day and your goal line",
         "Reminders" to "2 × 1 · the next reminder and a Pause button",
     )
     override val widgetsHint = "Tap a widget to add it to your home screen. Touch and hold the app icon for Tasbih, adhkar and Remind me now."
@@ -1022,6 +1027,8 @@ object Ru : Strings() {
     override val daysTitle = "Дни"
     override val sectionGoal = "Дневная цель"
     override val dailyGoal = "Дневная цель"
+    override val goalCustom = "Своё число…"
+    override val goalCustomHint = "Сколько зикров в день? От 1 до 100 000."
     override val sectionZikr = "Зикры"
     override val zikrList = "Список зикров"
     override fun zikrInReminders(enabled: Int, total: Int) = "$enabled из $total в напоминаниях"
@@ -1162,6 +1169,7 @@ object Ru : Strings() {
         "Азкары" to "4 × 1 · утренние или вечерние, сколько прочитано",
         "Сегодня" to "2 × 2 · прогресс к цели и дни в этом месяце",
         "Последние 7 дней" to "4 × 2 · столбик на каждый день",
+        "Последние 30 дней" to "4 × 2 · столбик на каждый день и линия цели",
         "Напоминания" to "2 × 1 · следующее напоминание и кнопка паузы",
     )
     override val widgetsHint = "Нажмите на виджет, чтобы добавить его на главный экран. А если удерживать значок приложения, появятся ярлыки: тасбих, азкары и «Напомнить сейчас»."

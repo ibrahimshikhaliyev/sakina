@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
 import android.graphics.drawable.LayerDrawable
 import android.view.View
+import android.view.WindowManager
 import android.app.TimePickerDialog
 import android.content.ContextWrapper
 import android.content.Intent
@@ -21,7 +22,10 @@ import android.location.LocationManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.text.Editable
+import android.text.InputFilter
 import android.text.InputType
+import android.text.TextWatcher
 import android.text.format.DateFormat
 import android.widget.EditText
 import android.widget.ScrollView
@@ -54,6 +58,7 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         const val REQUEST_CAR = 12
         const val REQUEST_ADHAN_SOUND = 13
         const val REQUEST_ADHAN_FAJR_SOUND = 14
+        const val MAX_GOAL = 100_000 // the most a typed daily goal can be, as on the Mac
     }
 
     override fun applyInsets(top: Int, bottom: Int) {
@@ -477,12 +482,53 @@ class SettingsPage(private val host: MainActivity) : ContextWrapper(host), Page 
         choose(store.s.alert, styles.map { alertName(it) }, styles.indexOf(store.alertStyle)) { store.alertStyle = styles[it] }
     }
 
+    /** The usual goals, the user's own number if it's another one, and "Your own number…" to type any. */
     private fun chooseGoal() {
-        val goals = listOf(33, 50, 100, 200, 300, 500, 1000)
-        choose(store.s.dailyGoal, goals.map { store.s.zikrCount(it) }, goals.indexOf(store.dailyGoal)) {
-            store.dailyGoal = goals[it]
-            Widgets.updateAll(this)
+        val s = store.s
+        val current = store.dailyGoal
+        val goals = (listOf(33, 50, 100, 200, 300, 500, 1000) + current).distinct().sorted()
+        choose(s.dailyGoal, goals.map { s.zikrCount(it) } + s.goalCustom, goals.indexOf(current)) {
+            if (it == goals.size) enterGoal() else setGoal(goals[it])
         }
+    }
+
+    private fun setGoal(goal: Int) {
+        store.dailyGoal = goal
+        Widgets.updateAll(this)
+    }
+
+    /** Any daily goal from 1 to [MAX_GOAL], typed in. Save stays off while the number isn't one of those. */
+    private fun enterGoal() {
+        val s = store.s
+        fun valid(text: CharSequence) = text.toString().toIntOrNull()?.takeIf { it in 1..MAX_GOAL }
+        val field = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(InputFilter.LengthFilter(MAX_GOAL.toString().length))
+            isSingleLine = true
+            setText("${store.dailyGoal}")
+            selectAll()
+        }
+        val box = vertical().apply {
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(field)
+        }
+        val dialog = AlertDialog.Builder(host)
+            .setTitle(s.dailyGoal)
+            .setMessage(s.goalCustomHint)
+            .setView(box)
+            .setPositiveButton(s.save) { _, _ -> valid(field.text)?.let { setGoal(it) } }
+            .setNegativeButton(s.cancel, null)
+            .setOnDismissListener { render() }
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        dialog.show()
+        val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        field.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(text: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(text: CharSequence, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(text: Editable) { save.isEnabled = valid(text) != null }
+        })
+        field.requestFocus()
     }
 
     private fun editPeriod(work: Boolean) {

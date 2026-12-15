@@ -16,6 +16,8 @@
     <string name="widget_progress_description">Прогресс к цели на день и сколько дней подряд</string>
     <string name="widget_week_label">Последние 7 дней</string>
     <string name="widget_week_description">Сколько зикров в каждый из последних 7 дней</string>
+    <string name="widget_month_label">Последние 30 дней</string>
+    <string name="widget_month_description">Сколько зикров в каждый из последних 30 дней и ваша дневная цель</string>
     <string name="widget_status_label">Напоминания</string>
     <string name="widget_status_description">Когда следующее напоминание, и кнопка паузы</string>
     <string name="tile_label">Зикр</string>
@@ -34,6 +36,7 @@
     <string name="preview_adhkar_progress">3 из 12</string>
     <string name="preview_week_title">История · 7 дней</string>
     <string name="preview_week_average">В среднем: 52 в день</string>
+    <string name="preview_month_title">История · 30 дней</string>
     <string name="preview_mon">Пн</string>
     <string name="preview_tue">Вт</string>
     <string name="preview_wed">Ср</string>

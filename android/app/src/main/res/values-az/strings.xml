@@ -16,6 +16,8 @@
     <string name="widget_progress_description">Gündəlik hədəfə doğru irəliləyiş və bu ay zikr etdiyiniz günlər</string>
     <string name="widget_week_label">Son 7 gün</string>
     <string name="widget_week_description">Son 7 günün hər birində zikrlərinizin sayı</string>
+    <string name="widget_month_label">Son 30 gün</string>
+    <string name="widget_month_description">Son 30 günün hər birində zikrlərinizin sayı və gündəlik hədəfiniz</string>
     <string name="widget_status_label">Xatırlatmalar</string>
     <string name="widget_status_description">Növbəti xatırlatma nə vaxt gələcək, fasilə düyməsi ilə</string>
     <string name="tile_label">Zikr</string>
@@ -34,6 +36,7 @@
     <string name="preview_adhkar_progress">3 / 12</string>
     <string name="preview_week_title">Tarixçə · 7 gün</string>
     <string name="preview_week_average">Orta hesabla: gündə 52</string>
+    <string name="preview_month_title">Tarixçə · 30 gün</string>
     <string name="preview_mon">Be</string>
     <string name="preview_tue">Ça</string>
     <string name="preview_wed">Çə</string>

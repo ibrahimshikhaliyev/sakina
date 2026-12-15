@@ -37,6 +37,7 @@ object Widgets {
         ADHKAR(AdhkarWidget::class.java),
         PROGRESS(ProgressWidget::class.java),
         WEEK(WeekWidget::class.java),
+        MONTH(MonthWidget::class.java),
         STATUS(StatusWidget::class.java),
     }
 
@@ -49,6 +50,7 @@ object Widgets {
         Kind.ADHKAR -> AdhkarWidget.views(context, store)
         Kind.PROGRESS -> ProgressWidget.views(context, store)
         Kind.WEEK -> WeekWidget.views(context, store)
+        Kind.MONTH -> MonthWidget.views(context, store)
         Kind.STATUS -> StatusWidget.views(context, store)
     }
 
@@ -184,7 +186,7 @@ object Widgets {
     private fun tint(views: RemoteViews, id: Int, method: String, light: Int, dark: Int) =
         views.setColorStateList(id, method, ColorStateList.valueOf(light), ColorStateList.valueOf(dark))
 
-    /** Theme-coloured text (lighter in dark mode), e.g. today in the 7-day widget. */
+    /** Theme-coloured text (lighter in dark mode), e.g. today in the 7-day and 30-day widgets. */
     fun accentText(context: Context, views: RemoteViews, id: Int) {
         if (Build.VERSION.SDK_INT < 31) return views.setTextColor(id, Palette.green(context))
         val (light, dark) = themePair(context)
@@ -198,11 +200,21 @@ object Widgets {
         views.setColorInt(id, "setTextColor", light.gold, dark.gold)
     }
 
-    /** A ring that turns gold when complete, like the rings inside the app. */
+    /** A ring (or bar) that turns gold when complete, like the rings inside the app. */
     fun goldRing(context: Context, views: RemoteViews, id: Int) {
         if (Build.VERSION.SDK_INT < 31) return
         val (light, dark) = themePair(context)
         tint(views, id, "setProgressTintList", light.gold, dark.gold)
+    }
+
+    /**
+     * A bar for a day below the goal, in the theme's leaf colour: in the themes whose accent is itself gold, it keeps
+     * those days apart from the gold ones, as on the Progress page.
+     */
+    fun leafBar(context: Context, views: RemoteViews, id: Int) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val (light, dark) = themePair(context)
+        tint(views, id, "setProgressTintList", light.leaf ?: light.accent, dark.leaf ?: dark.accent)
     }
 
     /** A highlight behind a view: solid theme colour ([soft] = false) or the soft one. */
@@ -345,6 +357,51 @@ class WeekWidget : BaseWidget() {
                 }
             }
             setOnClickPendingIntent(R.id.week_root, Widgets.openApp(context))
+        }
+    }
+}
+
+/**
+ * 4×2: a bar for each of the last 30 days, today on the right. Days that reached the goal are gold, as on the
+ * Progress page, and the goal itself is a dashed line across the bars.
+ */
+class MonthWidget : BaseWidget() {
+    companion object {
+        private const val DAYS = 30
+        private val BARS = listOf(
+            R.id.month_bar0, R.id.month_bar1, R.id.month_bar2, R.id.month_bar3, R.id.month_bar4, R.id.month_bar5,
+            R.id.month_bar6, R.id.month_bar7, R.id.month_bar8, R.id.month_bar9, R.id.month_bar10, R.id.month_bar11,
+            R.id.month_bar12, R.id.month_bar13, R.id.month_bar14, R.id.month_bar15, R.id.month_bar16, R.id.month_bar17,
+            R.id.month_bar18, R.id.month_bar19, R.id.month_bar20, R.id.month_bar21, R.id.month_bar22, R.id.month_bar23,
+            R.id.month_bar24, R.id.month_bar25, R.id.month_bar26, R.id.month_bar27, R.id.month_bar28, R.id.month_bar29,
+        )
+        /** Under the last bar of each five: the 5th, 10th … 30th day (today). */
+        private val LABELS = listOf(R.id.month_day0, R.id.month_day1, R.id.month_day2, R.id.month_day3, R.id.month_day4, R.id.month_day5)
+
+        fun views(context: Context, store: Store) = Widgets.inflate(context, R.layout.widget_month).apply {
+            val s = store.s
+            val values = store.lastDays(DAYS)
+            val goal = store.dailyGoal
+            val top = maxOf(goal, values.max(), 1)
+            setTextViewText(R.id.month_title, "${s.history} · ${s.last30}")
+            setTextViewText(R.id.month_average, s.averagePerDay(values.sum() / DAYS))
+            values.forEachIndexed { i, value ->
+                setProgressBar(BARS[i], top, value, false)
+                if (value >= goal) Widgets.goldRing(context, this, BARS[i]) else Widgets.leafBar(context, this, BARS[i])
+            }
+            setProgressBar(R.id.month_goal, top, goal, false)
+            Widgets.goldRing(context, this, R.id.month_goal)
+            LABELS.forEachIndexed { k, id ->
+                val daysAgo = (DAYS - 1) - (5 * k + 4)
+                val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -daysAgo) }.get(Calendar.DAY_OF_MONTH)
+                if (daysAgo == 0) {
+                    setTextViewText(id, Widgets.bold("$day"))
+                    Widgets.accentText(context, this, id)
+                } else {
+                    setTextViewText(id, "$day")
+                }
+            }
+            setOnClickPendingIntent(R.id.month_root, Widgets.open(context, 11, MainActivity.progress(context, days = DAYS)))
         }
     }
 }

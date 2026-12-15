@@ -17,6 +17,8 @@
     <string name="widget_progress_description">Progress towards your daily goal, and your streak</string>
     <string name="widget_week_label">Last 7 days</string>
     <string name="widget_week_description">Your zikr count for each of the last 7 days</string>
+    <string name="widget_month_label">Last 30 days</string>
+    <string name="widget_month_description">Your zikr count for each of the last 30 days, with your daily goal</string>
     <string name="widget_status_label">Reminders</string>
     <string name="widget_status_description">When the next reminder comes, with a Pause button</string>
     <string name="tile_label">Zikr</string>
@@ -35,6 +37,7 @@
     <string name="preview_adhkar_progress">3 of 12</string>
     <string name="preview_week_title">History · 7 days</string>
     <string name="preview_week_average">Average: 52 a day</string>
+    <string name="preview_month_title">History · 30 days</string>
     <string name="preview_mon">Mon</string>
     <string name="preview_tue">Tue</string>
     <string name="preview_wed">Wed</string>
