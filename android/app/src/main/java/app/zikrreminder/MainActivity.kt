@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     companion object {
         const val EXTRA_TAB = "tab"
         private const val EXTRA_SECTION = "section"
+        private const val EXTRA_HISTORY_DAYS = "historyDays"
         private const val REQUEST_NOTIFICATIONS = 1
         private const val REQUEST_TOUR = 2
 
@@ -36,6 +37,10 @@ class MainActivity : Activity() {
         /** Opens Settings scrolled to [section] (a tip's Try it). */
         fun settings(context: Context, section: SettingsSection): Intent =
             intent(context, Tab.SETTINGS).putExtra(EXTRA_SECTION, section.name)
+
+        /** Opens Progress with the history of the last [days] (7 or 30), e.g. from the 30-day widget. */
+        fun progress(context: Context, days: Int): Intent =
+            intent(context, Tab.PROGRESS).putExtra(EXTRA_HISTORY_DAYS, days)
 
         /** Opens the Adhkar tab on a list ([set]), on morning or evening, or on one sunnah moment's [dhikr]. */
         fun adhkar(context: Context, set: AdhkarSet? = null, evening: Boolean? = null, dhikr: String? = null): Intent =
@@ -150,6 +155,10 @@ class MainActivity : Activity() {
         if (wanted == Tab.SETTINGS && section != null) {
             intent?.removeExtra(EXTRA_SECTION) // only once, not again after a rotation
             (page(Tab.SETTINGS) as SettingsPage).reveal(section)
+        }
+        if (wanted == Tab.PROGRESS && intent?.hasExtra(EXTRA_HISTORY_DAYS) == true) {
+            (page(Tab.PROGRESS) as ProgressPage).showHistory(intent.getIntExtra(EXTRA_HISTORY_DAYS, 7))
+            intent.removeExtra(EXTRA_HISTORY_DAYS) // only once, not again after a rotation
         }
         show(wanted ?: if (current == null) Tab.TODAY else tab, animate)
     }

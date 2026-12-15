@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A vertical bar (fills from the bottom) for the 7-day widget. -->
+<!-- A vertical bar (fills from the bottom) for the 7-day and 30-day widgets. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape><corners android:radius="5dp" /><solid android:color="@color/widget_track" /></shape>

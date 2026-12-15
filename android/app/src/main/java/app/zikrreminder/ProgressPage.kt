@@ -31,6 +31,12 @@ class ProgressPage(private val host: MainActivity) : ContextWrapper(host), Page 
     override val view: View get() = scroll
     private var showMonth = false
 
+    /** Shows the last 7 or 30 days in the history card (the 30-day widget opens Progress on 30). */
+    fun showHistory(days: Int) {
+        showMonth = days == 30
+        render(animate = false)
+    }
+
     private val dark get() = Palette.isDark(this)
     private val bright get() = if (dark) blend(Palette.accent(this), Color.WHITE, 0.22f) else Palette.accent(this)
     private val locale get() = Locale(store.translationLanguage.code)

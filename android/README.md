@@ -566,6 +566,9 @@ the phone points the way; held upright, its back.
   &nbsp;&nbsp;
   <img src="images/widget-week.png" width="300" alt="The Last 7 days widget">
 </p>
+<p align="center">
+  <img src="images/widget-month.png" width="300" alt="The Last 30 days widget">
+</p>
 
 ### Adding a widget
 
@@ -585,6 +588,7 @@ The easy way: **⚙ Settings → Widgets and shortcuts**, tap a widget, then **A
 | **Adhkar** | 4×1 | Morning adhkar in the morning, evening adhkar in the evening, and how many you've read | Opens that list |
 | **Today** | 2×2 | A ring towards your daily goal (gold when reached), and days this month | Opens the app |
 | **Last 7 days** | 4×2 | A bar for each day; today is on the right | Opens the app |
+| **Last 30 days** | 4×2 | A bar for each day, gold on the days you reached your goal, the goal as a dashed line, and your daily average; today is on the right | Opens Progress on the 30-day history |
 | **Reminders** | 2×1 | When the next reminder comes (or *Paused until* / *Quiet until*) | **⏸** pause (30 min / 1 hour / until you resume), **▶** resume |
 
 - A **dot** after *Готово* means a reminder is waiting.
@@ -625,7 +629,8 @@ you get by swiping down from the top of the screen (or add it yourself: open the
 
 ## Daily goal, days this month and history
 
-- **Daily goal** (default 100) in **⚙ Settings → Daily goal**. The ring on the main screen, the reminder
+- **Daily goal** (default 100) in **⚙ Settings → Daily goal**: 33, 50, 100, 200, 300, 500 or 1000, or
+  **Your own number…** for any goal from 1 to 100,000. The ring on the main screen, the reminder
   and the widgets all show your progress. When you reach it, the ring turns gold: *Goal reached — MashaAllah!*
 - **Days this month**: on how many days this month you did at least one zikr, e.g. *17 of 20 days*. It
   replaces the old "streak": missing a day costs one day, not everything, and every month starts fresh.
@@ -750,7 +755,7 @@ form already open.
 | | **Show virtues** | A hadith or verse about the zikr under each reminder |
 | | **Remind less when I'm busy** | After 3 unanswered reminders in a row, ×2 then ×3 the gap for the day |
 | Quiet hours | **Work**, **Sleep** | No reminders during these hours ([details](#quiet-hours-work-and-sleep)) |
-| Daily goal | **Daily goal** | 33 to 1000 a day |
+| Daily goal | **Daily goal** | 33 to 1000 a day, or your own number (1 to 100,000) |
 | Prayer times | **Location, method, Asr** | For calculating prayer times |
 | | **Pause reminders during namaz** | Off, 10, 15, 20, 30 or 45 minutes |
 | | **Tasbih reminder after namaz** | On / off |
@@ -779,7 +784,7 @@ form already open.
 | Reminder | Card in the top-right corner | Pop-up at the top that stays until answered |
 | Done | Button or keyboard shortcut | Tap the reminder, its Готово button, or a widget |
 | When it reminds | Mon–Fri 08:00–17:00 (*active hours*) | Outside quiet hours |
-| Extras | Settings window, history, Hijri date, pause before apps, waits until you stop typing | Tasbih counter, adhkar, 100 a day, before sleep, sunnah moments, fasting reminders, prayer times, my duas and times for dua, share as a picture, 9 widgets, icon shortcuts, quick panel button, month garden, history, pause before apps |
+| Extras | Settings window, history, Hijri date, pause before apps, waits until you stop typing | Tasbih counter, adhkar, 100 a day, before sleep, sunnah moments, fasting reminders, prayer times, my duas and times for dua, share as a picture, 10 widgets, icon shortcuts, quick panel button, month garden, history, pause before apps |
 | Counts and zikr list | Saved on the Mac | Saved on the phone. Lists can be moved with export/import. |
 
 ---

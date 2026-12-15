@@ -105,6 +105,8 @@ object Tr : Strings() {
     override val daysTitle = "Günler"
     override val sectionGoal = "Günlük hedef"
     override val dailyGoal = "Günlük hedef"
+    override val goalCustom = "Kendi sayınız…"
+    override val goalCustomHint = "Günde kaç zikir? 1 ile 100.000 arası."
     override val sectionZikr = "Zikir"
     override val zikrList = "Zikir listesi"
     override fun zikrInReminders(enabled: Int, total: Int) = "Hatırlatmalarda: $enabled / $total"
@@ -245,6 +247,7 @@ object Tr : Strings() {
         "Zikirler" to "4 × 1 · sabah ya da akşam, kaçını okuduğunuz",
         "Bugün" to "2 × 2 · hedefe ilerleme ve bu ayki günler",
         "Son 7 gün" to "4 × 2 · her gün için bir çubuk",
+        "Son 30 gün" to "4 × 2 · her gün için bir çubuk ve hedef çizgisi",
         "Hatırlatmalar" to "2 × 1 · sonraki hatırlatma ve Duraklat düğmesi",
     )
     override val widgetsHint = "Ana ekranınıza eklemek için bir widget'a dokunun. Tesbih, zikirler ve “Şimdi hatırlat” için uygulama simgesine basılı tutun."
